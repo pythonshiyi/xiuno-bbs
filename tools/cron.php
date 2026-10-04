@@ -1,0 +1,46 @@
+<?php
+/*
+ * AIHI.TOP 系统定时任务（CLI）
+ *
+ * 将原「访问 footer 触发的 cron_run()」迁移到系统 cron 执行，避免依赖流量、时序可控。
+ * 幂等：内部依赖 runtime 时间戳 + cache 锁，重复执行不会重复跑任务。
+ *
+ * cron（root，每 5 分钟，以 www 身份运行，保证 tmp 属主一致）：
+ *   每 5 分钟执行：
+ *   runuser -u www -- /usr/bin/php /www/wwwroot/aihi.top/tools/cron.php
+ *   （追加到 /www/backup/aihi/log/cron_web.log）
+ */
+
+if(PHP_SAPI !== 'cli') { http_response_code(403); exit('CLI only'); }
+
+define('DEBUG', 0);
+define('APP_PATH', dirname(__DIR__) . '/');
+define('ADMIN_PATH', APP_PATH . 'admin/');
+define('XIUNOPHP_PATH', APP_PATH . 'xiunophp/');
+
+$conf = (@include APP_PATH . 'conf/conf.php') OR exit("conf/conf.php 缺失\n");
+foreach(array('log_path', 'tmp_path', 'upload_path') as $k) {
+	if(!empty($conf[$k]) && substr($conf[$k], 0, 2) === './') $conf[$k] = APP_PATH . substr($conf[$k], 2);
+}
+$conf['version'] = '4.0.7';
+$_SERVER['conf'] = $conf;
+
+include XIUNOPHP_PATH . 'xiunophp.min.php';
+include APP_PATH . 'model/plugin.func.php';
+include _include(APP_PATH . 'model.inc.php');
+if(is_file(ADMIN_PATH . 'admin.func.php')) include_once ADMIN_PATH . 'admin.func.php';
+
+// 请求上下文（cron_run 依赖 $time/$forumlist/$runtime）
+$lang = include _include(APP_PATH . "lang/" . $conf['lang'] . "/bbs.php");
+$_SERVER['lang'] = $lang;
+$time = time();
+$_SERVER['time'] = $time;
+isset($_SERVER['ip']) OR $_SERVER['ip'] = '127.0.0.1';
+$forumlist = forum_list_cache();
+$grouplist = group_list_cache();
+$runtime = runtime_init();
+
+$t0 = microtime(1);
+echo '[' . date('Y-m-d H:i:s') . '] cron_run 开始' . PHP_EOL;
+cron_run();
+echo '[' . date('Y-m-d H:i:s') . '] cron_run 结束，用时 ' . round(microtime(1) - $t0, 3) . 's' . PHP_EOL;

@@ -8,7 +8,7 @@ function db_new($dbconf) {
 		//print_r($dbconf);
 		// 代码不仅仅是给人看的，更重要的是给编译器分析的，不要玩 $db = new $dbclass()，那样不利于优化和 opcache 。
 		switch ($dbconf['type']) {
-			case 'mysql':      $db = new db_mysql($dbconf['mysql']); 		break;
+			// db_mysql（PHP5 已移除的 mysql_* API）已删除，仅保留 pdo_mysql / pdo_sqlite
 			case 'pdo_mysql':  $db = new db_pdo_mysql($dbconf['pdo_mysql']);	break;
 			case 'pdo_sqlite': $db = new db_pdo_sqlite($dbconf['pdo_sqlite']);	break;
 			// pdo_mongodb：空类，从未实现，已移除

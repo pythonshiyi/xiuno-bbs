@@ -234,7 +234,12 @@ function attach_assoc_post($pid) {
 	// 版块级附件权限校验：即使组级 allowattach 通过，若目标版块关闭附件则拒绝关联
 	if(!empty($sess_tmp_files)) {
 		$assoc_thread = thread_read($tid);
-		if(!empty($assoc_thread) && !forum_access_user($assoc_thread['fid'], $gid, 'allowattach')) {
+		$assoc_gid = 0;
+		if(!empty($uid)) {
+			$assoc_user = user_read($uid);
+			if(!empty($assoc_user)) $assoc_gid = intval($assoc_user['gid']);
+		}
+		if(!empty($assoc_thread) && !forum_access_user($assoc_thread['fid'], $assoc_gid, 'allowattach')) {
 			xn_log("attach_assoc_post: forum allowattach denied, tid:$tid uid:$uid", 'php_error');
 			return;
 		}

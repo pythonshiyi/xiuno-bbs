@@ -122,6 +122,9 @@ return array (
 	  
 	// HTMLPurifier 现代净化器（可选，1=启用）：默认 0，启用前请用 tools/purify_compare.php 评估渲染差异。
 	'htmlpurifier_on' => 0,
+	
+	// 定时任务由系统 cron 执行（tools/cron.php）时为 1，关闭 footer 的访问触发。
+	'cron_external' => 0,
 	  
 	'version' => '4.0.7',
 	'static_version' => '?1.0',

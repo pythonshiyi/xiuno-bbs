@@ -9,6 +9,7 @@ class db_pdo_sqlite {
 	public $errno = 0;
 	public $errstr = '';
 	public $tablepre = '';
+	public $sqls = array(); // 执行的 SQL 记录（调试用）
 	
 	public function __construct($conf) {
 		$this->conf = $conf;

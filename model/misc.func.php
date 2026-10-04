@@ -284,7 +284,6 @@ function xn_html_safe($doc, $arg = array()) {
 		'cellspacing'=>array('range', 0, array(0, 10)),
 		'cellpadding'=>array('range', 0, array(0, 10)),
 		'frameborder'=>array('range', 0, array(0, 10)),
-		'allowfullscreen'=>array('range', 0, array(0, 10)),
 		'align'=>array('list', 'left', array('left', 'center', 'right')),
 		'valign'=>array('list', 'middle', array('middle', 'top', 'bottom')),
         'name'=>array('pcre', '', array($pattern['word'])),
@@ -412,6 +411,21 @@ function xn_html_purify($doc, $arg = array()) {
 	$def->addElement('legend', 'Block', 'Inline', 'Common');
 	$def->addElement('multicol', 'Block', 'Flow', 'Common', array('cols'=>'Number'));
 	$def->addElement('embed', 'Block', 'Empty', 'Common', array('src'=>'URI','type'=>'Text','width'=>'Length','height'=>'Length','wmode'=>'Text','allowscriptaccess'=>'Text','allowfullscreen'=>'Bool'));
+
+	// 补齐 iframe 的 allowfullscreen 与旧引擎允许的内联 CSS 属性（缩小与 HTML_White 的差异）
+	$def->addAttribute('iframe', 'allowfullscreen', 'Bool');
+	$css = $c->getCSSDefinition(TRUE);
+	$css->info['display'] = new HTMLPurifier_AttrDef_Enum(array('block', 'inline', 'inline-block', 'table', 'table-cell', 'flex', 'grid', 'none'));
+	$css->info['overflow'] = new HTMLPurifier_AttrDef_Enum(array('auto', 'scroll', 'hidden', 'visible'));
+	$css->info['overflow-x'] = new HTMLPurifier_AttrDef_Enum(array('auto', 'scroll', 'hidden', 'visible'));
+	$css->info['overflow-y'] = new HTMLPurifier_AttrDef_Enum(array('auto', 'scroll', 'hidden', 'visible'));
+	$css->info['white-space'] = new HTMLPurifier_AttrDef_Enum(array('normal', 'nowrap', 'pre', 'pre-wrap'));
+	$css->info['word-wrap'] = new HTMLPurifier_AttrDef_Enum(array('normal', 'break-word'));
+	$css->info['word-break'] = new HTMLPurifier_AttrDef_Enum(array('normal', 'break-all', 'break-word'));
+	$css->info['float'] = new HTMLPurifier_AttrDef_Enum(array('left', 'right', 'none'));
+	$css->info['border-radius'] = new HTMLPurifier_AttrDef_Text();
+	$css->info['box-shadow'] = new HTMLPurifier_AttrDef_Text();
+	$css->info['letter-spacing'] = new HTMLPurifier_AttrDef_Text();
 
 	// 抑制 HTMLPurifier 定义期的 E_WARNING/NOTICE（不完整定义会打警告，但已被白名单约束）
 	$old = set_error_handler(function () { return TRUE; });

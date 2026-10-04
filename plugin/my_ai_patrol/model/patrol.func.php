@@ -374,7 +374,8 @@ if(!function_exists('patrol_defaults')) {
 			}
 		} else {
 			if(!function_exists('banip_read_by_ip')) {
-				@include_once APP_PATH.'model/banip.func.php';
+				$banip_file = APP_PATH.'plugin/my_ai_patrol/model/banip.func.php';
+				is_file($banip_file) && include_once $banip_file;
 			}
 			if(function_exists('banip_read_by_ip') && function_exists('banip_create')) {
 				$ban = banip_read_by_ip($longip);

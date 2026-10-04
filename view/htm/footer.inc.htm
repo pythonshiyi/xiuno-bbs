@@ -58,4 +58,4 @@
 </html>
 <!--{hook footer_end.htm}-->
 
-<?php echo cron_run();?>
+<?php if(empty($conf['cron_external'])) echo cron_run(); // cron_external=1 时由系统 cron(tools/cron.php) 执行?>

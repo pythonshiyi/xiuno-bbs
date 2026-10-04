@@ -34,4 +34,14 @@ if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
 
+if [ -x vendor/bin/phpstan ]; then
+	echo "== phpstan（静态分析，level 0）=="
+	# 用独立临时目录，避免多用户共享 /tmp/phpstan 的属主冲突
+	PHPSTAN_TMP="$(mktemp -d)"
+	TMPDIR="$PHPSTAN_TMP" php vendor/bin/phpstan analyse --no-progress --configuration=phpstan.neon
+	rm -rf "$PHPSTAN_TMP"
+else
+	echo "== phpstan 跳过（未安装，composer install 后可用）=="
+fi
+
 echo "ALL CHECKS PASSED"

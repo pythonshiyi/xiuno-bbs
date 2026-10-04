@@ -16,6 +16,7 @@ function pinyin($s, $sep = ' ') {
 	if($len < 3) return $s;
 
 	$rs = '';
+	$isfirst = FALSE; // 是否只取首字母
 	for($i = 0; $i < $len; $i++) {
 		$o = ord($s[$i]);
 		if($o < 0x80) {

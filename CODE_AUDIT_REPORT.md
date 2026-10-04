@@ -867,3 +867,45 @@
 - Sentry 需用户提供 DSN 才真正生效。
 - 异地备份需配置 rclone 远端。
 - 备份产物目前仅本机同盘，建议后续接入对象存储/异地。
+
+---
+
+## 23. 运维加固：第三批（2026-10-04）
+
+### 1. Cron 归位（访问触发 → 系统定时）
+- 新增 `tools/cron.php`：CLI 引导（conf → xiunophp.min → plugin.func → model.min → admin.func），设置 `$time/$forumlist/$runtime` 后调用 `cron_run()`。
+- `view/htm/footer.inc.htm` 的 `cron_run()` 改为 `if(empty($conf['cron_external']))`；本站 `conf['cron_external']=1`。
+- 系统 cron：`*/5 * * * * runuser -u www -- /usr/bin/php /www/wwwroot/aihi.top/tools/cron.php`，幂等（runtime 时间戳 + cache 锁）。
+- 修复一个引导陷阱：`tools/cron.php` 必须把 `tmp_path` 绝对化，否则 `_include` 会把编译产物写到 CWD；已处理并验证 `model.min.php` 落在 `tmp/`。
+
+### 2. 静态分析（PHPStan）
+- composer dev：`phpstan/phpstan 2.2.16`；`phpstan.neon`（level 0，排除 hook/模板/vendor/overwrite/tinymce）+ `tools/phpstan/bootstrap.php`（定义常量）。
+- 首次分析 20 error → 修复后 **0 error**，并入 `tools/ci.sh`。
+- 真实问题修复：
+  - `model/attach.func.php` 版块级附件权限校验引用了未定义的 `$gid` → 改为按 `$uid` 读取 gid，避免 PHP 警告与权限判断失效。
+  - `xiunophp/pingyin.func.php` `$isfirst` 未初始化（`pinyin()` 内）→ 初始化 FALSE。
+  - `xiunophp/db.func.php` 移除指向已删除 `db_mysql` 的死分支。
+  - `xiunophp/db_pdo_sqlite.class.php` 声明动态属性 `$sqls`。
+  - `model/misc.func.php` 删除重复的 `allowfullscreen` 白名单键。
+  - `plugin/my_ai_patrol/model/patrol.func.php` 的 `banip.func.php` include 改为存在性判断 + 变量路径。
+- 环境：`php-cli.ini` 的 `memory_limit`/`max_memory_limit` 由 128M 提到 1G（PHPStan 需要）。
+
+### 3. HTMLPurifier parity 补全
+- `xn_html_purify()` 增加 `iframe[allowfullscreen]` 与内联 CSS（`display/overflow*/white-space/word-wrap/word-break/float/border-radius/box-shadow/letter-spacing`）。
+- 对比：video/audio/iframe/table/`border-radius` 等已保留；**残留差异**：内联 `display` 仍会被剥离、base64(data:) 图片被剥离。开关默认 0。
+
+### 4. 异地备份脚手架
+- `tools/install-rclone.sh`（单文件 rclone 安装到 `tools/bin/`）；`tools/backup.sh` 已支持 `BACKUP_REMOTE`（rclone 同步 `db/`+`site/`）。
+
+### 5. 前端构建扩展到主题
+- `tools/build-assets.sh` 追加调用 `plugin/theme_resonance/build.php`（分层 CSS/JS + 内容哈希）；root 运行时自动 `chown www:www`。
+- 实测重建后 hash 与旧值一致（`35c5e8952c`），仅 `built_at` 变化；主题资源 200。
+
+### 验证
+- `bash tools/ci.sh` 全绿（composer validate/audit + php -l + PHPStan 0 error）。
+- `tools/cron.php`（www 身份）执行成功；健康检查 OK；全路由 200；无新增 PHP 错误。
+
+### 遗留
+- HTMLPurifier 仍默认关闭；内联 `display` 等 parity 待补。
+- 异地备份需用户 `rclone config` 后设置 `BACKUP_REMOTE`。
+- 可用 Playwright 无头浏览器做视觉回归（需另行安装浏览器）。

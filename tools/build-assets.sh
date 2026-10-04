@@ -24,4 +24,16 @@ echo "== JS =="
 echo "== CSS =="
 "$ESB" view/css/bootstrap-bbs.css --minify --charset=utf8 --outfile=view/css/bootstrap-bbs.min.css
 
+# 主题（Resonance）使用自带的构建器（分层 CSS/JS + 内容哈希 assets.json）
+if [ -f plugin/theme_resonance/build.php ]; then
+	echo "== Theme (Resonance) =="
+	php plugin/theme_resonance/build.php
+fi
+
+# 以 root 运行时还原属主为 www，避免 PHP-FPM 后续无法覆盖
+if [ "$(id -u)" = "0" ]; then
+	chown www:www view/js/xiuno.min.js view/js/bootstrap-plugin.min.js view/css/bootstrap-bbs.min.css 2>/dev/null || true
+	[ -d plugin/theme_resonance/view ] && chown -R www:www plugin/theme_resonance/view 2>/dev/null || true
+fi
+
 echo "构建完成"
