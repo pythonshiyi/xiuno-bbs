@@ -1179,3 +1179,10 @@
 **结果**：`tmp/` 无 0 字节文件；`model.min.php` 含 `sess_start`；首页/版块/主题/登录/音乐工具箱 200，`/admin/` 302。
 
 **运维约定补充**：**清空 `tmp/` 后不要立刻制造并发**；建议清空后先跑一次 `runuser -u www -- php tools/cron.php` 完成确定性重建，再进行访问。原子写入已从机制上消除该类竞态。
+
+### 补充（同日）：不带 `.icon` 基类的小图标不显示
+- **现象**：`<i class="icon-folder-o">`、`icon-ok` 等"小图标"不显示（带 `.icon icon-music` 的能显示）。
+- **根因**：站内多数用法是**只有 `icon-*`、没有 `icon` 基类**（207 处 vs 67 处带基类）。字形 `content` 由 `.icon-xxx:before` 定义，但 `font-family:FontAwesome` 只由 `.icon` 基类提供；不带基类时 `\fXXX` 用默认字体渲染 → 无图标（豆腐块）。
+- **修复**：在 `view/css/icon-font.min.css` 顶部加 `[class^="icon-"]:before,[class*=" icon-"]:before{font-family:FontAwesome;...}`，使任意 `icon-*` 类自身即可渲染字形（无需基类）。
+- **补齐 FA4.6.3 缺失的图标名**（站内用到但 FA4 无）：`icon-ok`→`\f00c`(check)、`icon-waves`→`\f012`(signal)、`icon-top-1/2/3`→`\f08d`(thumb-tack 置顶)。其余"缺失"均为误报（`icon-192/512` 文件名、`rsn-icon-btn`、文档文本 `icon-class`）。
+- 验证：`icon-folder-o/folder-open-o/ok/waves/top-1/music` 定义齐全；全路由 200；`icon-font.min.css` 由 `xn_asset` 版本化自动失效旧缓存。
