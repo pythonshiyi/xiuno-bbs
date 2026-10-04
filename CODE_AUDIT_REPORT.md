@@ -1099,3 +1099,19 @@
 **核查**：逐一扫描其余 BS5 移除组件（`jumbotron`/`card-columns`/`embed-responsive`/`no-gutters`/`thead-dark`/`close`/`custom-*`/`form-group`/`input-group-prepend`/`ml/mr` 等）在站内模板中的残留——均为 **0**，仅 `.media` 一处遗漏，已修复。
 
 **验证**：`bootstrap-bbs.min.css` 含 `.media{display:flex;align-items:flex-start}`；论坛列表/帖子页/回复表单恢复横向布局；全路由 200，无新增错误。
+
+---
+
+## 31. 性能审计与优化：移除无效字体预加载（2026-10-04）
+
+**性能基线实测**（本机 HTTPS）：
+- TTFB：首页 29–40ms、版块页 26–42ms、主题页 31–35ms（后端已非常快）。
+- HTML 已 Brotli 压缩；HTTP/2 生效（`http_version=2`）；静态资源全部带 `?v=<mtime>` 版本戳。
+- 关键资源 Brotli 后传输：bootstrap.min.css 28KB、resonance.min.css 24KB、jquery 30KB、bootstrap.bundle 23KB、xiuno 9KB。
+- 前端已含：内容图片懒加载 + `fetchpriority`（主题 content 岛）、代码高亮去 CDN、编辑器 defer。
+
+**发现的问题**：主题 `plugin/theme_resonance/hook/header_link_after.htm` **每页高优先级预加载 `font/fontawesome-webfont.woff2`（72KB）**，但全站 CSS **无任何 `@font-face` / `icon-*` 字形定义**（`resonance.css` 仅设 `font-size/color`），`view/font/*` 无任何引用 → **纯无效预加载**，占用关键带宽与字体优先级。
+
+**修复**：移除该 `<link rel="preload" as="font">`（保留 `resonance.min.css` 的 style 预加载）。`view/font/*`（约 900KB）为死资源，暂不删除（不影响运行时，留待主题确认）。
+
+**验证**：首页不再出现 `fontawesome-webfont.woff2`；全路由 200，无新增错误。
