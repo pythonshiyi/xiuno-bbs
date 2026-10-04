@@ -1115,3 +1115,28 @@
 **修复**：移除该 `<link rel="preload" as="font">`（保留 `resonance.min.css` 的 style 预加载）。`view/font/*`（约 900KB）为死资源，暂不删除（不影响运行时，留待主题确认）。
 
 **验证**：首页不再出现 `fontawesome-webfont.woff2`；全路由 200，无新增错误。
+
+---
+
+## 32. 性能优化：Bootstrap 裁剪 + 静态缓存/版本化（2026-10-04）
+
+响应「让速度起飞」。先实测基线：TTFB 25–42ms、HTML Brotli、HTTP/2、资源版本化——应用层已近优。本轮做资源瘦身与缓存：
+
+### ① 低风险项
+- **静态缓存 12h → 30d**：nginx `location ~ .*\.(js|css)?$` 的 `expires` 改为 `30d`（资源均有 `?v=<mtime>` 版本戳，安全）。实测 `cache-control: max-age=2592000`。
+- **语言包版本化**：`view/htm/footer.inc.htm`、`admin/view/htm/footer.inc.htm` 的 `lang/<lang>/bbs.js` 改用 `xn_asset()`，使全部 js/css 均带版本戳。
+- **移除无效字体预加载**（见 §31）：主题每页预加载 72KB FontAwesome，但全站无 `@font-face`/`icon-*` 字形定义，纯浪费。
+
+### ② Bootstrap 5 CSS 裁剪（PurgeCSS）
+- 工具：`purgecss@8`（apt 安装 npm 后全局安装）。
+- 内容源：全部 `view/htm`、`admin/view/htm`、`plugin/*/view|hook`、主题 `overwrite`、核心/插件/主题 JS，以及 13 个**实际渲染**的公开页面 HTML。
+- 安全名单：Bootstrap JS 动态状态类（`show/fade/collapsing/active/disabled/modal-open/offcanvas-backdrop/was-validated/is-valid/is-invalid/...`）+ 组件类 + deep 正则（`tooltip/popover/carousel/toast/spinner/placeholder/ratio/offcanvas/modal` 前缀、`is-/valid-/invalid-`）。
+- 结果：`view/css/bootstrap.min.css` **232KB → 99KB（-57%）**（Brotli 后约 28KB → ~12KB）。
+- **自动校验**：提取渲染页 + 模板中用到的 871 个类名，逐一确认「原 Bootstrap 定义且被使用」的类在裁剪后仍存在（含其他样式表）→ **0 个误删**。仅 `.accordion`（站内未使用）被移除。
+- 部署：保留完整版于 git（可 `git checkout` 回退），文件 mtime 变化自动 `?v=` 失效缓存。
+
+### 验证
+- 全路由 200、`/admin/` 302、`bootstrap.min.css` 200；`lang/zh-cn/bbs.js?v=…`、`bootstrap.min.css?v=…` 版本戳生效；`tools/ci.sh` 全绿，无新增错误。
+
+### 备注
+- 裁剪基于「渲染页 + 模板 + JS」的类名并集与动态类安全名单，已做 0 误删校验；但仍在无浏览器环境完成，建议管理员过一遍关键页（尤其后台表单/弹窗）确认视觉无回归。回退：`git checkout -- view/css/bootstrap.min.css`。

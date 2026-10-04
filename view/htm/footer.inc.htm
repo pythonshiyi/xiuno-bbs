@@ -32,7 +32,7 @@
 	<?php if($browser['name'] == 'ie') { ?>
 	<script src="<?php echo xn_asset('view/js/es6-shim.js');?>"></script>
 	<?php } ?>
-	<script src="lang/<?php echo $conf['lang'];?>/bbs.js"></script>
+	<script src="<?php echo xn_asset('lang/'.$conf['lang'].'/bbs.js');?>"></script>
 	<script src="<?php echo xn_asset('view/js/jquery-3.7.1.min.js');?>"></script>
 	<script src="<?php echo xn_asset('view/js/bootstrap.bundle.min.js');?>"></script>
 	<script src="<?php echo xn_asset('view/js/xiuno.min.js');?>"></script>
