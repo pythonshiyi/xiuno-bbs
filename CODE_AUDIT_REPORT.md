@@ -821,3 +821,49 @@
 ### 遗留
 - CSP 目前 Report-Only；待观察 inline script/外链情况后再决定是否强制。
 - 尚无自动备份、错误追踪（Sentry）、Uptime 监控；属后续批次。
+
+---
+
+## 22. 运维加固：第二批（2026-10-04）
+
+补齐「备份 / 监控告警 / 错误追踪 / 安全内核 / 前端工程化 / 邮件送达率」。
+
+### 1. 自动备份 + 恢复演练
+- `tools/backup.sh`：mysqldump（`--single-transaction --quick --routines --triggers --events --no-tablespaces`）+ 站点 tar（排除 `tmp/log/.git/.user.ini`），`gzip -t` 完整性校验，每日 7 份 / 每周（周日）4 份，日志 `/www/backup/aihi/log/`；支持 `BACKUP_REMOTE` 走 rclone 异地。
+- 最小权限：MySQL 账号 `bbs_backup`（`SELECT, LOCK TABLES, SHOW VIEW, EVENT, TRIGGER ON xiuno4.*`），凭据 `/www/backup/aihi/.my.cnf`（600，root）。**未使用 root**。
+- `tools/restore.sh <db|site> <archive>`（带确认）；恢复演练：导入临时库得 31 表 / 14 用户 / 174 帖，随后删除。
+- cron：`30 3 * * *`。
+
+### 2. 健康检查 + 告警
+- `tools/healthcheck.php`：HTTPS 首页与 DB 路由（`?sitemap.htm`）、PDO MySQL、Redis PING、磁盘 <90%、`tmp` 可写。
+- 状态机 `health.state`：OK→FAIL 立即邮件；持续 FAIL 每 6 次（≈30 分钟）复提醒，避免风暴。
+- `tools/lib_mail.php` 复用站内 163 SMTP 与 `vendor/autoload.php`（PHPMailer 7.1.1）；实测告警邮件发送成功。
+- cron：`*/5 * * * *`。
+
+### 3. 错误摘要告警
+- `tools/error_digest.php`：按上次时间戳增量扫描 `log/YYYYMM/php_error.php`，归一化聚合后邮件；实测 154 条历史错误汇总发送成功。
+- cron：`10 * * * *`。
+
+### 4. Sentry（可选）
+- composer 引入 `sentry/sentry 4.32.0`（+7 依赖）。
+- `index.php`：在 `SENTRY_DSN` 或 `conf['sentry_dsn']` 存在时 `\Sentry\init`（`traces_sample_rate=0.05`），否则完全惰性；`conf.default.php` 增 `sentry_dsn` 占位。
+
+### 5. HTMLPurifier（可选安全内核）
+- composer 引入 `ezyang/htmlpurifier 4.19.1`。
+- `model/misc.func.php` 新增 `xn_html_purify()`：注册 HTML5 元素（video/audio/source/track/mark/figure/details/section/fieldset/legend/embed/multicol…）、iframe 站点白名单、`Attr.AllowedFrameTargets`、`CSS.AllowTricky`。
+- `xn_html_safe()` 通过 `conf['htmlpurifier_on']`（默认 0）在旧引擎与 HTMLPurifier 之间切换；hook 点位不变。
+- `tools/purify_compare.php` 对比工具。**已知差异**：base64(data:) 图片、部分不常见 CSS 属性、iframe `allowfullscreen` 会被剥离——故默认仍用旧引擎，待评估后再切。
+
+### 6. 前端工程化
+- `package.json`（scripts + `devDependencies.esbuild`）；`tools/install-esbuild.sh` 直接下载单文件 esbuild 0.28.2（免 npm），`tools/bin/esbuild` 入 `.gitignore`。
+- `tools/build-assets.sh` 重建 `view/js/xiuno.min.js`（34.7→26.0KB）、`bootstrap-plugin.min.js`（5.5→4.8KB）、`bootstrap-bbs.min.css`（→3.8KB）；`node --check` 通过，站点 200。
+
+### 7. 邮件送达率
+- 核查：`aihi.top` 无 SPF/DMARC/MX，发信域名实为 **163.com**（网易已配 SPF/DKIM）。
+- 产出 `docs/email-dns.md`：DMARC（先 `p=none`）、SPF（`v=spf1 -all` 或 `include:spf.163.com`）、DKIM（网易企业邮后台生成）与验证命令。
+
+### 遗留
+- HTMLPurifier 全量切换需补齐 CSS/属性 parity 与视觉评估。
+- Sentry 需用户提供 DSN 才真正生效。
+- 异地备份需配置 rclone 远端。
+- 备份产物目前仅本机同盘，建议后续接入对象存储/异地。

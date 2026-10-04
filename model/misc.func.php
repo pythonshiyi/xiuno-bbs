@@ -352,14 +352,75 @@ function xn_html_safe($doc, $arg = array()) {
 	);
 	
 	// hook model_xn_html_safe_new_before.php
-	$safehtml = new HTML_White($white_tag, $white_value, $white_css, $arg);
+	$use_purifier = !empty($GLOBALS['conf']['htmlpurifier_on']) && class_exists('HTMLPurifier');
 	
 	// hook model_xn_html_safe_parse_before.php
-	$result = $safehtml->parse($doc);
+	if($use_purifier) {
+		// 可选：使用 HTMLPurifier（需 composer 安装 ezyang/htmlpurifier 且开关开启）
+		$result = xn_html_purify($doc, $arg);
+	} else {
+		$safehtml = new HTML_White($white_tag, $white_value, $white_css, $arg);
+		$result = $safehtml->parse($doc);
+	}
 	
 	// hook model_xn_html_safe_end.php
 	
 	return $result;
+}
+
+/*
+ * 现代 HTML 净化器（HTMLPurifier 封装）。
+ * 通过 conf['htmlpurifier_on']=1 启用；默认关闭，保留旧引擎以维持既有渲染与 feature 一致。
+ * 已注册 HTML5 元素（video/audio/source/track/mark/figure/details/...）与 iframe 站点白名单。
+ * 已知与旧引擎的差异（启用前请评估）：base64(data:) 图片、部分不常见 CSS 属性、
+ * iframe allowfullscreen 属性可能被移除。
+ */
+function xn_html_purify($doc, $arg = array()) {
+	$c = HTMLPurifier_Config::createDefault();
+	$c->set('HTML.Doctype', 'HTML 4.01 Transitional');
+	$c->set('Cache.SerializerPath', rtrim($GLOBALS['conf']['tmp_path'], '/') . '/');
+	$c->set('Cache.DefinitionImpl', NULL); // 自定义定义不落缓存，避免权限/失效问题
+	$c->set('HTML.DefinitionID', 'aihi-html5');
+	$c->set('HTML.DefinitionRev', 1);
+	$c->set('HTML.SafeIframe', TRUE);
+	$c->set('URI.SafeIframeRegexp', '%^https://(www\.)?(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|bilibili\.com|youku\.com|iqiyi\.com|tudou\.com|qq\.com|v\.qq\.com|ixigua\.com|douyin\.com)/%');
+	$c->set('Attr.AllowedFrameTargets', array('_blank', '_self'));
+	$c->set('CSS.AllowTricky', TRUE);
+	$c->set('HTML.TidyLevel', 'none');
+	$c->set('HTML.Allowed', 'a[href|target|title|name|class],b,i,u,font[color|size|face],strong,em,span[class|style],'
+		. 'table[width|border|cellspacing|cellpadding|align|class],tr[align|valign],td[width|height|colspan|rowspan|align|valign|class],'
+		. 'th[width|height|colspan|rowspan|align|valign|class],tbody,thead,tfoot,caption,ol,ul,li,dl,dt,dd,menu,multicol,'
+		. 'h1,h2,h3,h4,h5,h6,hr,p[align|class|style],div[align|class|style],pre[class],br,img[src|width|height|alt|title|class],'
+		. 'area[href|alt],embed[src|type|width|height|wmode|allowscriptaccess|allowfullscreen],code[class],blockquote,section,'
+		. 'fieldset,legend,del,s,ins,mark,sup,sub,small,figure,figcaption,details,summary,abbr[title],'
+		. 'video[src|controls|preload|muted|loop|playsinline|poster|width|height|class],audio[src|controls|preload|muted|loop|class],'
+		. 'source[src|type],track[src|kind|srclang|label],iframe[src|width|height|frameborder|allowfullscreen|class]');
+
+	// 注册 HTML5 元素（HTML 4.01 定义中不存在），避免被剥离
+	$def = $c->getHTMLDefinition(TRUE);
+	$def->addElement('video', 'Block', 'Flow', 'Common', array('controls'=>'Bool','preload'=>'Enum#none,metadata,auto','muted'=>'Bool','loop'=>'Bool','playsinline'=>'Bool','poster'=>'URI','width'=>'Length','height'=>'Length','src'=>'URI'));
+	$def->addElement('audio', 'Block', 'Flow', 'Common', array('controls'=>'Bool','preload'=>'Enum#none,metadata,auto','muted'=>'Bool','loop'=>'Bool','src'=>'URI'));
+	$def->addElement('source', 'Block', 'Empty', 'Common', array('src'=>'URI','type'=>'Text'));
+	$def->addElement('track', 'Block', 'Empty', 'Common', array('src'=>'URI','kind'=>'Enum#subtitles,captions,descriptions,chapters,metadata','srclang'=>'Text','label'=>'Text'));
+	$def->addElement('mark', 'Inline', 'Inline', 'Common');
+	$def->addElement('figure', 'Block', 'Flow', 'Common');
+	$def->addElement('figcaption', 'Block', 'Flow', 'Common');
+	$def->addElement('details', 'Block', 'Flow', 'Common', array('open'=>'Bool'));
+	$def->addElement('summary', 'Block', 'Inline', 'Common');
+	$def->addElement('section', 'Block', 'Flow', 'Common');
+	$def->addElement('fieldset', 'Block', 'Flow', 'Common');
+	$def->addElement('legend', 'Block', 'Inline', 'Common');
+	$def->addElement('multicol', 'Block', 'Flow', 'Common', array('cols'=>'Number'));
+	$def->addElement('embed', 'Block', 'Empty', 'Common', array('src'=>'URI','type'=>'Text','width'=>'Length','height'=>'Length','wmode'=>'Text','allowscriptaccess'=>'Text','allowfullscreen'=>'Bool'));
+
+	// 抑制 HTMLPurifier 定义期的 E_WARNING/NOTICE（不完整定义会打警告，但已被白名单约束）
+	$old = set_error_handler(function () { return TRUE; });
+	try {
+		$purifier = new HTMLPurifier($c);
+	} finally {
+		set_error_handler($old);
+	}
+	return $purifier->purify((string)$doc);
 }
 
 // hook model_misc_end.php

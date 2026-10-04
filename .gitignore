@@ -10,6 +10,11 @@
 # ===== Composer 依赖（由 composer.lock 锁定，部署时 composer install）=====
 /vendor/
 
+# ===== 前端构建工具/依赖（tools/bin/esbuild 由 tools/install-esbuild.sh 生成）=====
+/node_modules/
+/tools/bin/
+package-lock.json
+
 # ===== 含机密，绝不入库 =====
 /conf/conf.php
 /conf/conf.php.bak.*

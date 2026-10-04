@@ -117,6 +117,12 @@ return array (
 	// 禁止插件
 	'disabled_plugin' => 0, 
 	  
+	// Sentry 错误追踪（可选）：填入 DSN 即启用，留空则惰性关闭。也可用环境变量 SENTRY_DSN 覆盖。
+	'sentry_dsn' => '',
+	  
+	// HTMLPurifier 现代净化器（可选，1=启用）：默认 0，启用前请用 tools/purify_compare.php 评估渲染差异。
+	'htmlpurifier_on' => 0,
+	  
 	'version' => '4.0.7',
 	'static_version' => '?1.0',
 	'installed' => 0,

@@ -30,8 +30,25 @@ substr($conf['upload_path'], 0, 2) == './' AND $conf['upload_path'] = APP_PATH.$
 
 $_SERVER['conf'] = $conf;
 
-// Composer 自动加载（PHP 依赖：PHPMailer 等）。不存在时回退到手工 include，保证兼容。
+// Composer 自动加载（PHP 依赖：PHPMailer、Sentry 等）。不存在时回退到手工 include，保证兼容。
 is_file(APP_PATH.'vendor/autoload.php') AND include APP_PATH.'vendor/autoload.php';
+
+// Sentry 错误追踪（可选）：配置 conf['sentry_dsn'] 或环境变量 SENTRY_DSN 后自动启用。
+// 未配置时完全惰性，不影响站点。
+$sentry_dsn = getenv('SENTRY_DSN');
+empty($sentry_dsn) AND !empty($conf['sentry_dsn']) AND $sentry_dsn = $conf['sentry_dsn'];
+if($sentry_dsn && function_exists('Sentry\\init')) {
+	try {
+		Sentry\init(array(
+			'dsn' => $sentry_dsn,
+			'environment' => DEBUG ? 'development' : 'production',
+			'release' => 'xiuno-'.(isset($conf['version']) ? $conf['version'] : '4.0.7'),
+			'traces_sample_rate' => 0.05,
+		));
+	} catch (Throwable $e) {
+		// 追踪初始化失败不应影响站点
+	}
+}
 
 if(DEBUG > 1) {
 	include XIUNOPHP_PATH.'xiunophp.php';
