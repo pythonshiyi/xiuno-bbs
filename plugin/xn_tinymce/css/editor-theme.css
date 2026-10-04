@@ -133,3 +133,39 @@
 
 /* 链接/图片对话框中的选择框与下拉箭头 */
 .tox .tox-listbox__select-chevron svg,.tox .tox-selectfield__select + .tox-selectfield__icon svg{ fill:currentColor !important; }
+
+/* ---------- 精修：焦点环 / 工具栏间距 / 粘性表头 / 滚动条 ---------- */
+.tox-tinymce:focus-within{
+	border-color:var(--accent-primary) !important;
+	box-shadow:0 0 0 3px var(--accent-glow) !important;
+}
+.tox .tox-editor-header{
+	position:relative;
+	z-index:3;
+}
+.tox .tox-editor-header--sticky,
+.tox .tox-editor-header[style*="position: fixed"]{
+	background:var(--bg-card) !important;
+	backdrop-filter:saturate(1.4) blur(8px);
+	box-shadow:0 2px 10px rgba(0,0,0,.06);
+	border-bottom:1px solid var(--border-color) !important;
+}
+.tox .tox-toolbar__primary,
+.tox .tox-toolbar__overflow,
+.tox .tox-toolbar-overlord{
+	padding:2px 4px;
+}
+.tox .tox-tbtn{ margin:1px 0; }
+.tox .tox-tbtn--select{ margin:1px 2px; }
+.tox .tox-toolbar__group{ padding:0 3px; }
+
+/* 编辑器内部滚动条 */
+.tox .tox-edit-area__iframe{ background:var(--bg-card) !important; }
+.tox ::-webkit-scrollbar{ width:10px; height:10px; }
+.tox ::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:8px; border:2px solid transparent; background-clip:padding-box; }
+.tox ::-webkit-scrollbar-thumb:hover{ background:var(--text-muted); background-clip:padding-box; }
+.tox ::-webkit-scrollbar-track{ background:transparent; }
+
+/* 状态栏更轻量 */
+.tox .tox-statusbar{ font-size:12px; }
+.tox .tox-statusbar__text-container{ gap:8px; }

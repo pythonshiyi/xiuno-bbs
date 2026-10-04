@@ -1,7 +1,7 @@
 {
     "name": "修罗中国TinyMCE编辑器（本地图片版)",
-    "brief": "TinyMCE 8.9.2 富文本编辑器（本地/粘贴图片上传），集成 Markdown 双模式：实时预览 + 服务端 Parsedown 1.8.0 渲染（doctype=2），支持标题/表格/代码块(Prism 1.30)/任务列表等，并完成对 Resonance 主题的浅深色适配。",
-    "version": "3.1.0",
+    "brief": "TinyMCE 8.9.2 富文本编辑器（本地/粘贴图片上传），集成 Markdown 双模式：实时预览 + 服务端 Parsedown 1.8.0 渲染（doctype=2）。已优化：内核/主题预加载+defer 不阻塞首屏、代码高亮改用本站 Prism（不再走 CDN）、精简插件、内容区样式按 mtime 版本化，并对 Resonance 主题浅深色适配。",
+    "version": "3.2.0",
     "bbs_version": "4.0.4",
     "installed": 1,
     "enable": 1,

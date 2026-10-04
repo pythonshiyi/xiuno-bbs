@@ -1038,3 +1038,31 @@
 - 全部改动 `php -l` 通过；`view/htm` + `admin/view/htm` 编译自检 54/54 通过。
 - 渲染核查：thread 页含 `interaction.css?v=1790911721`、`notice.css?v=1790842624`、`md.js?v=1791018319`、`xiuno.min.js?v=1791084612` 等；aimusic 含 `toolbox.css?v=1790918284`；首页 `%3F` 出现次数 **0**。
 - 全路由 200，无新增 PHP 错误；`tools/ci.sh` 全绿。
+
+---
+
+## 28. 编辑器插件（xn_tinymce）性能 / 样式升级（2026-10-04）
+
+反馈：编辑器「很卡」、样式有问题。
+
+### 根因
+1. `post_js.htm` 以**同步**方式加载 `tinymce.min.js`（476KB）+ `init.js`，阻塞首屏解析。
+2. `codesample` 插件默认从 **CDN（jsdelivr）拉取 Prism**，国内慢/易超时，且与本站既有 Prism 重复。
+3. 加载了未在工具栏出现的 `help` 插件（额外体积）。
+4. `content_css` 写死 `style.css?v=2.4`，改动后浏览器命中旧缓存（nginx css expires 12h）。
+
+### 优化
+- **加载**：`prism.js`/`tinymce.min.js`/`init.js` 全部 `defer`（保序，不阻塞）；对 `tinymce.min.js` 与 TinyMCE 动态加载的 `themes/silver/theme.min.js`、`models/dom/model.min.js` 加 `preload`（内部加载不带查询串，预加载 URL 与之一致，避免重复下载）。
+- **代码高亮**：`codesample_global_prismjs=true` + `codesample_languages`，本地 `prism.css`/`prism.js`（`xn_asset` 版本化），彻底移除 CDN 依赖。
+- **精简**：移除 `help` 插件。
+- **内容样式版本**：`window.XN_TINYMCE_VER = filemtime(style.css)`（`post_js.htm` 注入），`init.js` 的 `content_css` 据此加 `?v=`，样式改动即时生效。
+- **样式精修**（`editor-theme.css`）：`:focus-within` 焦点环、粘性工具栏毛玻璃+阴影、工具栏间距、编辑器滚动条；内容区 `.md-dark` 深浅色规则随版本生效。
+- **版本**：插件 `3.1.0 → 3.2.0`。
+
+### 验证
+- `php -l post_js.htm`、`node --check init.js` 通过；编译 `post.htm` 自检通过，含 4 处 `defer` 与 `XN_TINYMCE_VER`、prism/tinymce/init 的 `xn_asset` 调用。
+- 静态资源 200（theme.min.js 449KB、model.min.js 96KB）；thread 页 `prism.js?v=…`、`md.js?v=…` 正常；全路由 200，无新增 PHP 错误。
+
+### 遗留
+- 首次（未缓存）仍需下载 TinyMCE 内核+主题+模型约 1MB；已用 preload + defer 降低感知延迟。可进一步做「点击后再加载编辑器」的懒初始化，但会增加实现复杂度。
+- 富文本/Markdown 切换条在编辑器初始化前位于文本区下方、初始化后上移，存在轻微布局跳动，可后续用占位容器消除。

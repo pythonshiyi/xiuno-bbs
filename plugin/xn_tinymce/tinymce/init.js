@@ -40,7 +40,7 @@
 		selector: 'textarea#message',
 		license_key: 'gpl',
 		skin: isDark() ? 'oxide-dark' : 'oxide',
-		content_css: ['plugin/xn_tinymce/tinymce/style.css?v=2.4'],
+		content_css: ['plugin/xn_tinymce/tinymce/style.css?v=' + (window.XN_TINYMCE_VER || '3')],
 		language_url: 'plugin/xn_tinymce/tinymce/langs/zh-CN.js',
 		language: 'zh-CN',
 
@@ -60,7 +60,22 @@
 		paste_data_images: true,
 		images_upload_handler: uploadHandler,
 
-		plugins: 'advlist autolink autoresize charmap code codesample fullscreen help image link lists media quickbars searchreplace table wordcount xiunoimgup',
+		plugins: 'advlist autolink autoresize charmap code codesample fullscreen image link lists media quickbars searchreplace table wordcount xiunoimgup',
+
+		// 代码块高亮复用本站 Prism（post_js.htm 已本地加载），避免 codesample 从 CDN 拉取
+		codesample_global_prismjs: true,
+		codesample_languages: [
+			{ text: 'PHP', value: 'php' },
+			{ text: 'JavaScript', value: 'javascript' },
+			{ text: 'HTML/XML', value: 'markup' },
+			{ text: 'CSS', value: 'css' },
+			{ text: 'Python', value: 'python' },
+			{ text: 'Java', value: 'java' },
+			{ text: 'C', value: 'c' },
+			{ text: 'SQL', value: 'sql' },
+			{ text: 'JSON', value: 'json' },
+			{ text: 'Bash', value: 'bash' }
+		],
 
 		toolbar: narrow ? toolbarNarrow : toolbarFull,
 
