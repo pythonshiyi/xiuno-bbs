@@ -1,0 +1,52 @@
+<?php
+// 首页侧栏：炼丹池速报 —— 复用主题侧栏设计系统 .side-*
+if(!function_exists('my_alchemy_global_stats')) {
+	include_once APP_PATH.'plugin/my_inspiration_alchemy/model/alchemy.func.php';
+}
+$al_setting = function_exists('my_alchemy_setting') ? my_alchemy_setting() : array('broadcast_on'=>1);
+$al_g = my_alchemy_global_stats();
+$al_lg = my_alchemy_recent_legendary(3);
+$al_grades = $GLOBALS['alchemy_grades'];
+?>
+<div class="side-card" data-side-id="alchemy">
+	<div class="side-head">
+		<i class="icon icon-fire"></i>
+		<span class="side-head-title">灵感炼丹池</span>
+		<a class="side-head-more" href="<?php echo url('alchemy');?>">去炼丹 <i class="icon icon-angle-right"></i></a>
+	</div>
+	<div class="side-stats cols-3">
+		<div class="side-stat">
+			<span class="side-stat-num"><?php echo intval($al_g['total']);?></span>
+			<span class="side-stat-label">总炉数</span>
+		</div>
+		<div class="side-stat">
+			<span class="side-stat-num is-accent"><?php echo intval($al_g['legendary']);?></span>
+			<span class="side-stat-label">仙丹</span>
+		</div>
+		<div class="side-stat">
+			<span class="side-stat-num is-accent"><?php echo intval($al_g['today']);?></span>
+			<span class="side-stat-label">今日</span>
+		</div>
+	</div>
+	<?php if($al_lg) { ?>
+	<ul class="side-list">
+		<?php $i=0; foreach($al_lg as $r) {
+			$i++;
+			$g = isset($al_grades[$r['grade']]) ? $al_grades[$r['grade']] : $al_grades[4];
+			$un = isset($r['user']['username']) ? $r['user']['username'] : ('用户#'.$r['uid']);
+		?>
+		<li>
+			<span class="side-list-idx"><?php echo $i;?></span>
+			<span class="side-list-main">
+				<a class="side-list-title" href="<?php echo url('alchemy-view-'.$r['id']);?>">
+					<span style="color:var(--rc-<?php echo $g['key'];?>)">【<?php echo $g['name'];?>】</span><?php echo htmlspecialchars($r['name'], ENT_QUOTES);?>
+				</a>
+				<span class="side-list-meta"><?php echo htmlspecialchars($un, ENT_QUOTES);?></span>
+			</span>
+		</li>
+		<?php } ?>
+	</ul>
+	<?php } else { ?>
+	<div class="side-card-body"><div class="side-brief">还没有人炼出仙丹，等你来破纪录～</div></div>
+	<?php } ?>
+</div>

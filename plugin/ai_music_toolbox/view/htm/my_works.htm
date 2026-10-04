@@ -1,0 +1,48 @@
+<link rel="stylesheet" href="plugin/ai_music_toolbox/view/css/toolbox.css?v=2.0.1">
+<template include="./view/htm/my.template.htm">
+	<slot name="my_body">
+		<?php $tb_type_names = array('lyrics'=>'歌词','prompts'=>'提示词','polish'=>'润色','song'=>'词+曲'); ?>
+		<div class="tb">
+			<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+				<span class="tb-meta">共 <?php echo intval($total);?> 件作品</span>
+				<span class="tb-actions">
+					<a class="tb-btn tb-btn-sm" href="<?php echo url('aimusic-plaza');?>"><i class="icon-globe"></i> 作品广场</a>
+					<a class="tb-btn tb-btn-primary tb-btn-sm" href="<?php echo url('aimusic');?>"><i class="icon-magic"></i> 去创作</a>
+				</span>
+			</div>
+			<?php if(!empty($list)) { ?>
+			<div class="tb-panel">
+				<div class="tb-list">
+					<?php foreach($list as $w) { $wid = intval($w['id']); $tn = isset($tb_type_names[$w['type']]) ? $tb_type_names[$w['type']] : $w['type']; ?>
+					<div class="tb-item" data-wid="<?php echo $wid;?>">
+						<div class="tb-item-body">
+							<a class="tb-item-title" href="<?php echo url('aimusic-work-'.$wid);?>"><?php echo htmlspecialchars($w['title'] !== '' ? $w['title'] : '（无标题）', ENT_QUOTES);?></a>
+							<span class="tb-badge" style="margin-left:8px"><?php echo htmlspecialchars($tn, ENT_QUOTES);?></span>
+							<span class="tb-badge" style="margin-left:6px"><?php echo empty($w['is_public']) ? '私密' : '公开';?></span>
+							<div class="tb-item-brief"><?php echo htmlspecialchars(mb_substr((string)$w['input'], 0, 70), ENT_QUOTES);?></div>
+							<div class="tb-item-meta">
+								<a href="javascript:void(0);" class="work-like<?php echo !empty($acts['mine'][$wid]['like'])?' is-active':'';?>" data-id="<?php echo $wid;?>" style="color:inherit"><i class="icon-thumbs-up"></i> <span class="cnt"><?php echo isset($acts['like'][$wid])?intval($acts['like'][$wid]):0;?></span></a>
+								<a href="javascript:void(0);" class="work-fav<?php echo !empty($acts['mine'][$wid]['fav'])?' is-active':'';?>" data-id="<?php echo $wid;?>" style="color:inherit"><i class="icon-star"></i> <span class="cnt"><?php echo isset($acts['fav'][$wid])?intval($acts['fav'][$wid]):0;?></span></a>
+								<span><?php echo date('Y-m-d H:i', intval($w['create_date']));?></span>
+							</div>
+						</div>
+						<div class="tb-item-side">
+							<a class="tb-iconbtn" href="<?php echo url('aimusic-work-'.$wid);?>"><i class="icon-eye"></i></a>
+							<a href="javascript:void(0);" class="tb-iconbtn work-delete" data-id="<?php echo $wid;?>" style="color:var(--tb-danger);border-color:var(--tb-danger)"><i class="icon-remove"></i></a>
+						</div>
+					</div>
+					<?php } ?>
+				</div>
+			</div>
+			<div class="tb-pagination"><?php echo $pagination;?></div>
+			<?php } else { ?>
+			<div class="tb-panel"><div class="tb-panel-body"><div class="tb-empty"><span class="ic">📁</span><div class="t">还没有作品，去 <a href="<?php echo url('aimusic');?>">AI 音乐工具箱</a> 创作第一首吧</div></div></div></div>
+			<?php } ?>
+		</div>
+	</slot>
+</template>
+
+<script>
+$('a[data-active="my-works"]').addClass('active');
+</script>
+<script src="plugin/ai_music_toolbox/view/js/aimusic_work.js?v=2.0.0"></script>

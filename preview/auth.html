@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-cn" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>登录 / 注册 · 共鸣概念稿</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+
+<header class="topbar">
+	<div class="container topbar-in">
+		<a class="brand" href="index.html"><span class="mark"><svg><use href="icons.svg#logo"></use></svg></span>共鸣</a>
+		<nav class="nav"><a href="index.html">发现</a><a href="forum.html">版块</a><a href="thread.html">帖子</a></nav>
+		<div class="top-actions"><button class="icon-btn" data-theme-toggle aria-label="切换主题"><svg class="i"><use href="icons.svg#moon"></use></svg></button></div>
+	</div>
+</header>
+
+<div class="container">
+	<div class="auth">
+		<div class="side">
+			<div>
+				<a class="brand" href="index.html" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.2)"><svg><use href="icons.svg#logo"></use></svg></span>共鸣</a>
+				<h1>让每一次创作<br>都被听见</h1>
+				<p>加入 AI 音乐社区，分享作品、交流工具、遇见同频。</p>
+				<ul class="pts">
+					<li><svg><use href="icons.svg#check"></use></svg> 发布作品，收获真实反馈</li>
+					<li><svg><use href="icons.svg#check"></use></svg> 与创作者拆解编曲与混音</li>
+					<li><svg><use href="icons.svg#check"></use></svg> AI 摘要与标签，快速了解内容</li>
+				</ul>
+			</div>
+			<div class="small" style="opacity:.8">© 2026 共鸣 Resonance</div>
+		</div>
+
+		<div class="form">
+			<span class="badge ai" style="align-self:flex-start">欢迎回来</span>
+			<h2 style="font-size:1.7rem;margin:12px 0 6px">登录你的账号</h2>
+			<p class="muted small">还没有账号？<a href="#" style="color:var(--primary);font-weight:700">立即注册</a></p>
+
+			<div class="mt24">
+				<div class="field">
+					<label>邮箱 / 用户名</label>
+					<div class="input"><svg><use href="icons.svg#user"></use></svg><input placeholder="you@example.com"></div>
+				</div>
+				<div class="field">
+					<label>密码</label>
+					<div class="input"><svg><use href="icons.svg#settings"></use></svg><input type="password" placeholder="••••••••"></div>
+				</div>
+				<div class="between mt8">
+					<label class="row small muted" style="gap:8px"><input type="checkbox"> 记住我</label>
+					<a href="#" class="small" style="color:var(--primary);font-weight:700">忘记密码？</a>
+				</div>
+				<button class="btn btn-primary btn-block mt24">登录</button>
+				<div class="center muted small mt16">或使用第三方登录</div>
+				<div class="grid-2 mt16">
+					<button class="btn btn-ghost">微信</button>
+					<button class="btn btn-ghost">GitHub</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="mock.js"></script>
+</body>
+</html>

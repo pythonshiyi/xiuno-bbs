@@ -1,0 +1,13 @@
+/* ============================== 18 · BACK TO TOP ============================== */
+#back-to-top{
+	position:fixed; right:24px; bottom:26px; z-index:1050;
+	display:flex; align-items:center; justify-content:center; width:48px; height:48px;
+	border-radius:50%; background:var(--bg-elevated); border:1px solid var(--border-color);
+	color:var(--accent-primary); box-shadow:var(--shadow-card); cursor:pointer;
+	opacity:0; transform:translateY(16px); pointer-events:none;
+	transition:opacity var(--dur) var(--ease), transform var(--dur) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+#back-to-top.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+#back-to-top:hover{ background:var(--accent-primary); color:#fff; }
+[data-theme="dark"] #back-to-top:hover{ color:#0b0d12; }
+

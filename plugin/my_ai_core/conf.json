@@ -1,0 +1,10 @@
+{
+    "name": "AI 核心网关",
+    "brief": "全站统一的 AI 调用网关：统一配置 API 地址/密钥/模型，兼容 Chat Completions 与 Responses 接口及 DeepSeek 4.x 推理模型；其他插件直接调用 my_ai_chat / my_ai_text / my_ai_json，无需各自实现网关。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": []
+}

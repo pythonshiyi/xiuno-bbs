@@ -1,0 +1,139 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+
+<?php
+$auth_site  = isset($conf['sitename']) ? $conf['sitename'] : 'AIHI';
+$auth_logo  = !empty($conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : ($conf['view_url'].'img/logo.png');
+?>
+
+<div class="auth-wrap">
+	<div class="auth-shell">
+
+		<aside class="auth-aside">
+			<div>
+				<a class="auth-brand" href=".">
+					<span class="auth-brand-badge"><i class="icon icon-check-circle"></i></span>
+					<img src="<?php echo $auth_logo;?>" alt="<?php echo htmlspecialchars($auth_site, ENT_QUOTES);?>">
+				</a>
+				<h1><?php echo lang('user_resetpw');?><br>设置新密码</h1>
+				<p>验证已通过，请设置一个新的登录密码。</p>
+				<ul class="auth-points">
+					<li><i class="icon icon-check"></i> 建议使用字母、数字组合</li>
+					<li><i class="icon icon-check"></i> 设置后可用新密码登录</li>
+				</ul>
+			</div>
+			<div class="auth-foot">© <?php echo date('Y');?> <?php echo htmlspecialchars($auth_site, ENT_QUOTES);?></div>
+		</aside>
+
+		<section class="auth-main">
+			<span class="auth-pill"><i class="icon icon-lock"></i> <?php echo lang('user_resetpw');?></span>
+			<h2 class="auth-title">设置新密码</h2>
+			<p class="auth-sub">为账号 <b><?php echo htmlspecialchars(isset($email) ? $email : '', ENT_QUOTES);?></b> 设置新密码</p>
+
+			<div class="auth-alert" id="auth_alert" role="alert"></div>
+
+			<form action="<?php echo url('user-resetpw_complete');?>" method="post" id="form" novalidate>
+				<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>" />
+				<input type="hidden" name="email" value="<?php echo htmlspecialchars(isset($email) ? $email : '', ENT_QUOTES);?>" />
+
+				<!--{hook user_create_card_title.htm}-->
+
+				<div class="auth-field">
+					<label><?php echo lang('email');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-envelope"></i></span>
+						<input type="text" value="<?php echo htmlspecialchars(isset($email) ? $email : '', ENT_QUOTES);?>" disabled>
+					</div>
+				</div>
+
+				<div class="auth-field" data-field="password">
+					<label for="password"><?php echo lang('password_new');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-lock"></i></span>
+						<input type="password" autocomplete="new-password" placeholder="<?php echo lang('password_new');?>" id="password" name="password">
+						<span class="auth-suffix">
+							<button type="button" class="auth-eye" data-target="password" aria-label="显示密码"><i class="icon icon-eye"></i></button>
+						</span>
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+
+				<div class="auth-field" data-field="password2">
+					<label for="password2"><?php echo lang('password_new_repeat');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-lock"></i></span>
+						<input type="password" autocomplete="new-password" placeholder="<?php echo lang('password_new_repeat');?>" id="password2">
+						<span class="auth-suffix">
+							<button type="button" class="auth-eye" data-target="password2" aria-label="显示密码"><i class="icon icon-eye"></i></button>
+						</span>
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+
+				<button type="submit" class="auth-submit" id="submit" data-loading-text="<?php echo lang('submiting');?>..." <?php if(!$conf['user_resetpw_on']) { ?>disabled<?php } ?>>
+					<span class="auth-spin"></span><span class="auth-label"><?php echo lang('next_step');?></span>
+				</button>
+
+				<div class="auth-meta">
+					<span class="auth-muted">返回 <a href="<?php echo url('user-login');?>"><?php echo lang('user_login');?></a></span>
+				</div>
+			</form>
+		</section>
+
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script src="<?php echo $conf['view_url'];?>js/md5.js"></script>
+
+<script>
+(function () {
+	var jform = $('#form');
+	var jsubmit = $('#submit');
+	var jpassword = $('#password');
+	var jpassword2 = $('#password2');
+
+	$(document).on('click', '.auth-eye', function () {
+		var t = $(this).data('target');
+		var $inp = $('#' + t);
+		var toText = $inp.attr('type') === 'password';
+		$inp.attr('type', toText ? 'text' : 'password');
+		$(this).find('i').toggleClass('icon-eye icon-eye-slash');
+	});
+
+	function fieldError(name, msg) {
+		var $f = jform.find('[data-field="' + name + '"]');
+		if ($f.length) { $f.addClass('is-invalid').find('.invalid-feedback').text(msg); $f.find('input').first().focus(); }
+		else { $('#auth_alert').addClass('show').text(msg); }
+	}
+	function clearErrors() {
+		jform.find('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+		$('#auth_alert').removeClass('show').text('');
+	}
+	jform.find('input').on('input', function () {
+		$(this).closest('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+	});
+
+	jform.on('submit', function () {
+		clearErrors();
+		if (!jpassword.val()) { fieldError('password', '<?php echo lang('please_input_password');?>'); return false; }
+		if (jpassword.val() != jpassword2.val()) { fieldError('password2', '<?php echo lang('repeat_password_incorrect');?>'); return false; }
+
+		jsubmit.addClass('is-loading').prop('disabled', true);
+		var postdata = jform.serializeObject();
+		postdata.password = $.md5(postdata.password);
+		$.xpost(jform.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				jsubmit.find('.auth-label').text(message);
+				setTimeout(function () { location.href = xn.url('user-login'); }, 900);
+			} else if (xn.is_number(code)) {
+				$('#auth_alert').addClass('show').text(message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			} else {
+				fieldError(code, message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			}
+		});
+		return false;
+	});
+})();
+</script>

@@ -1,0 +1,23 @@
+/* ============================== 12 · FORMS ============================== */
+.form-control,.custom-select{
+	background:var(--bg-input) !important;
+	border:1px solid transparent !important;
+	border-radius:var(--radius-btn) !important;
+	color:var(--text-main) !important;
+	padding:.5rem .9rem;
+	transition:border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+textarea.form-control{ padding:.7rem .9rem; }
+.form-control:focus,.custom-select:focus{
+	background:var(--bg-card) !important;
+	border-color:var(--accent-primary) !important;
+	box-shadow:0 0 0 3px var(--accent-glow) !important;
+}
+.form-control::placeholder{ color:var(--text-muted); }
+.input-group-text{ background:var(--bg-input) !important; border-color:transparent !important; color:var(--text-muted) !important; border-radius:var(--radius-btn); }
+.custom-radio .custom-control-label::before,
+.custom-checkbox .custom-control-label::before{ background-color:var(--bg-input); border-color:var(--border-strong); }
+.custom-control-input:checked ~ .custom-control-label::before{ background-color:var(--accent-primary); border-color:var(--accent-primary); }
+.custom-control-input:focus ~ .custom-control-label::before{ box-shadow:0 0 0 3px var(--accent-glow); }
+.invalid-feedback{ color:var(--c-danger); }
+

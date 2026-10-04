@@ -1,0 +1,525 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">AI音乐制作工具箱 - 设置</h4>
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#basic">基本设置</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#advanced">高级微调</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#category">工具类目</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#prompt">提示词管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#menu">菜单管理</a>
+                    </li>
+                </ul>
+                
+                <div class="tab-content">
+                    <!-- 基本设置 -->
+                    <div class="tab-pane fade show active" id="basic">
+                        <div class="alert alert-warning">
+                            AI 接口（地址 / Key / 模型）已统一由「<a href="<?php echo url('plugin-setting-my_ai_core');?>" target="_blank">AI 核心网关</a>」管理，本页 API 字段已不再生效，可忽略。
+                        </div>
+                        <?php if(isset($usage)) { ?>
+                        <div class="alert alert-info">
+                            近 30 天：共 <b><?php echo intval($usage['total']);?></b> 次 · 消耗积分 <b><?php echo intval($usage['cost']);?></b> · 今日 <b><?php echo intval($usage['today']);?></b> 次
+                            <?php if(!empty($usage['by_type'])) { ?>
+                            <span class="ml-2 text-muted small">
+                                <?php foreach($usage['by_type'] as $tk=>$tv) { echo htmlspecialchars($tk, ENT_QUOTES).' '.intval($tv['count']).' 次 &nbsp;'; } ?>
+                            </span>
+                            <?php } ?>
+                            <a class="ml-2" href="<?php echo url('aimusic-plaza');?>" target="_blank">查看作品广场</a>
+                        </div>
+                        <?php } ?>
+                        <form action="<?php echo url('plugin-setting-ai_music_toolbox');?>" method="post" id="form_basic">
+                            <h5 class="mb-3 text-primary"><i class="icon-cogs"></i> 计费（按类型，写 0 即免费）</h5>
+                            <div class="form-row">
+                                <div class="form-group col-md-3">
+                                    <label class="small">AI生成歌词</label>
+                                    <input type="number" name="cost_lyrics" class="form-control" min="0" value="<?php echo intval($setting['cost_lyrics']);?>">
+                                </div>
+                                <div class="form-group col-md-3">
+                                    <label class="small">AI生成提示词</label>
+                                    <input type="number" name="cost_prompts" class="form-control" min="0" value="<?php echo intval($setting['cost_prompts']);?>">
+                                </div>
+                                <div class="form-group col-md-3">
+                                    <label class="small">AI歌词润色</label>
+                                    <input type="number" name="cost_polish" class="form-control" min="0" value="<?php echo intval($setting['cost_polish']);?>">
+                                </div>
+                                <div class="form-group col-md-3">
+                                    <label class="small">一键词+曲</label>
+                                    <input type="number" name="cost_song" class="form-control" min="0" value="<?php echo intval($setting['cost_song']);?>">
+                                </div>
+                            </div>
+
+                            <h5 class="mb-3 mt-3 text-primary"><i class="icon-tachometer"></i> 限流与权限</h5>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">每分钟上限：</label>
+                                <div class="col-sm-4"><input type="number" name="rate_limit_per_min" class="form-control" min="0" value="<?php echo intval($setting['rate_limit_per_min']);?>"></div>
+                                <label class="col-sm-2 col-form-label">每日上限：</label>
+                                <div class="col-sm-4"><input type="number" name="rate_limit_per_day" class="form-control" min="0" value="<?php echo intval($setting['rate_limit_per_day']);?>"></div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">可用用户组：</label>
+                                <div class="col-sm-10">
+                                    <input type="text" name="allow_gids" class="form-control" value="<?php echo htmlspecialchars($setting['allow_gids'], ENT_QUOTES);?>" placeholder="留空=全部用户组；如 1,2,3">
+                                    <small class="form-text text-muted">限制可使用工具箱的用户组 ID（管理员组通常为 1），留空不限制。</small>
+                                </div>
+                            </div>
+
+                            <h5 class="mb-3 mt-3 text-primary"><i class="icon-wrench"></i> 功能开关</h5>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">内联演唱标签：</label>
+                                <div class="col-sm-10"><?php echo form_radio_yes_no('inline_tags', $setting['inline_tags']);?>
+                                    <small class="text-muted d-block">允许歌词中出现 [whisper]/[female]/[build] 等内联标签（Suno v4+）。</small></div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">作品广场：</label>
+                                <div class="col-sm-10"><?php echo form_radio_yes_no('plaza_on', $setting['plaza_on']);?></div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">新作品默认公开：</label>
+                                <div class="col-sm-10"><?php echo form_radio_yes_no('plaza_public_default', $setting['plaza_public_default']);?></div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">输出合规检查：</label>
+                                <div class="col-sm-10"><?php echo form_radio_yes_no('moderate_output', $setting['moderate_output']);?>
+                                    <small class="text-muted d-block">复用「AI巡逻」关键词做输出侧扫描（不惩罚用户）。</small></div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">流式输出：</label>
+                                <div class="col-sm-10"><?php echo form_radio_yes_no('stream_on', $setting['stream_on']);?>
+                                    <small class="text-muted d-block">歌词/润色逐字显示（需「AI 核心网关」支持 SSE；关闭则一次性返回）。</small></div>
+                            </div>
+                            
+                            <hr>
+                            <h5 class="mb-3 text-primary"><i class="icon-random"></i> 自动分发设置</h5>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">AI歌词发布板块ID：</label>
+                                <div class="col-sm-10">
+                                    <?php echo form_text('forum_fid_lyrics', $setting['forum_fid_lyrics']);?>
+                                    <small class="form-text text-muted">【AI生成歌词】默认发布到该板块 (填 0 为不限制)</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">AI提示词发布板块ID：</label>
+                                <div class="col-sm-10">
+                                    <?php echo form_text('forum_fid_prompts', $setting['forum_fid_prompts']);?>
+                                    <small class="form-text text-muted">【AI生成提示词】默认发布到该板块 (填 0 为不限制)</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">AI润色发布板块ID：</label>
+                                <div class="col-sm-10">
+                                    <?php echo form_text('forum_fid_polish', $setting['forum_fid_polish']);?>
+                                    <small class="form-text text-muted">【AI歌词润色】默认发布到该板块 (填 0 为不限制)</small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group row">
+                                <div class="col-sm-10 offset-sm-2">
+                                    <button type="submit" class="btn btn-primary btn-block" id="submit_basic" data-loading-text="正在提交...">保存设置</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 高级微调 -->
+                    <div class="tab-pane fade" id="advanced">
+                         <form action="<?php echo url('plugin-setting-ai_music_toolbox');?>" method="post" id="form_advanced">
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">作词温度：</label>
+                                <div class="col-sm-10">
+                                    <input type="number" class="form-control" name="temperature" value="<?php echo htmlspecialchars($setting['temperature'], ENT_QUOTES);?>" step="0.05" min="0" max="2">
+                                    <small class="form-text text-muted">作词段随机性，建议 1.0 - 1.3。</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">作曲温度：</label>
+                                <div class="col-sm-10">
+                                    <input type="number" class="form-control" name="temperature_compose" value="<?php echo htmlspecialchars($setting['temperature_compose'], ENT_QUOTES);?>" step="0.05" min="0" max="2">
+                                    <small class="form-text text-muted">作曲/提示词段需更稳，建议 0.9 - 1.1。</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">生成屏蔽词：</label>
+                                <div class="col-sm-10">
+                                    <textarea class="form-control" name="block_words" rows="3" placeholder="每行或逗号一个；命中则本次生成驳回并退回积分，留空不启用"><?php echo htmlspecialchars($setting['block_words'], ENT_QUOTES);?></textarea>
+                                    <small class="form-text text-muted">对所有生成结果（歌词/提示词/润色/一键词曲）生效。</small>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            <h5 class="text-primary">系统提示词 (System Prompts)</h5>
+                            <small class="text-muted d-block mb-3">自定义内容会<strong>追加</strong>到内置规则之后（不会替换），用于补充人设与偏好；段落标签与 JSON 格式约束始终保留。</small>
+                            
+                            <div class="form-group">
+                                <label><b>1. 歌词生成任务 (Lyrics Generation)</b></label>
+                                <textarea class="form-control" name="prompt_lyrics" rows="6" placeholder="追加要求，例如：多用方言、避免英文词..."><?php echo htmlspecialchars($setting['prompt_lyrics'], ENT_QUOTES);?></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><b>2. 提示词生成任务 (Prompt Generation)</b></label>
+                                <textarea class="form-control" name="prompt_prompts" rows="4" placeholder="追加要求，例如：优先 Dream Pop、女声..."><?php echo htmlspecialchars($setting['prompt_prompts'], ENT_QUOTES);?></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><b>3. 歌词润色任务 (Polishing)</b></label>
+                                <textarea class="form-control" name="prompt_polish" rows="4" placeholder="追加要求，例如：保持口语化、少用形容词..."><?php echo htmlspecialchars($setting['prompt_polish'], ENT_QUOTES);?></textarea>
+                            </div>
+                            
+                            <div class="form-group row">
+                                <div class="col-sm-12">
+                                    <button type="submit" class="btn btn-primary btn-block" id="submit_advanced" data-loading-text="正在提交...">保存高级设置</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 工具类目 -->
+                    <div class="tab-pane fade" id="category">
+                        <form action="<?php echo url('plugin-setting-ai_music_toolbox-category');?>" method="post" id="form_category_add">
+                            <input type="hidden" name="op" value="add" />
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">新增类目：</label>
+                                <div class="col-sm-8">
+                                    <input type="text" name="cat_name" class="form-control" placeholder="类目名称" />
+                                </div>
+                                <div class="col-sm-2">
+                                    <button type="submit" class="btn btn-success btn-block" id="submit_category_add">添加</button>
+                                </div>
+                            </div>
+                        </form>
+                        <hr>
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th width="100">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach($setting['categories'] as $cat) { ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($cat['name'], ENT_QUOTES);?></td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm delete-category" data-id="<?php echo htmlspecialchars($cat['id'], ENT_QUOTES);?>">删除</button>
+                                    </td>
+                                </tr>
+                                <?php } ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 提示词管理 -->
+                    <div class="tab-pane fade" id="prompt">
+                        <form action="<?php echo url('plugin-setting-ai_music_toolbox-prompt');?>" method="post" id="form_prompt_add">
+                            <input type="hidden" name="op" value="add" />
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">新增提示词：</label>
+                                <div class="col-sm-3">
+                                    <select name="cat_id" class="form-control">
+                                        <option value="">选择类目</option>
+                                        <?php foreach($setting['categories'] as $cat) { ?>
+                                        <option value="<?php echo htmlspecialchars($cat['id'], ENT_QUOTES);?>"><?php echo htmlspecialchars($cat['name'], ENT_QUOTES);?></option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="col-sm-5">
+                                    <textarea name="prompt_content" class="form-control" placeholder="提示词内容" rows="1"></textarea>
+                                </div>
+                                <div class="col-sm-2">
+                                    <button type="submit" class="btn btn-success btn-block" id="submit_prompt_add">添加</button>
+                                </div>
+                            </div>
+                        </form>
+                        <hr>
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="150">所属类目</th>
+                                    <th>内容</th>
+                                    <th width="100">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach($setting['prompts'] as $prompt) { 
+                                    $cat_name = isset($setting['categories'][$prompt['cat_id']]) ? $setting['categories'][$prompt['cat_id']]['name'] : '未知类目';
+                                ?>
+                                <tr>
+                                    <td><?php echo $cat_name;?></td>
+                                    <td><?php echo htmlspecialchars($prompt['content'], ENT_QUOTES);?></td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm delete-prompt" data-id="<?php echo $prompt['id'];?>">删除</button>
+                                    </td>
+                                </tr>
+                                <?php } ?>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 菜单管理 -->
+                    <div class="tab-pane fade" id="menu">
+                        <form action="<?php echo url('plugin-setting-ai_music_toolbox-menu');?>" method="post" id="form_menu_add">
+                            <input type="hidden" name="op" value="add" />
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">新增菜单项：</label>
+                                <div class="col-sm-2">
+                                    <input type="text" name="name" class="form-control" placeholder="名称" />
+                                </div>
+                                <div class="col-sm-2">
+                                    <select name="type" class="form-control">
+                                        <option value="link">外部链接</option>
+                                        <option value="tab">内部Tab</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <input type="text" name="target" class="form-control" placeholder="链接地址或Tab ID" />
+                                </div>
+                                <div class="col-sm-1">
+                                    <input type="text" name="icon" class="form-control" placeholder="图标Class" value="icon-link" />
+                                </div>
+                                <div class="col-sm-1">
+                                    <input type="number" name="sort" class="form-control" placeholder="排序" value="99" />
+                                </div>
+                                <div class="col-sm-1">
+                                    <button type="submit" class="btn btn-success btn-block" id="submit_menu_add">添加</button>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted mb-3 offset-sm-2">如果是Tab，填写如 #lyrics_tab；如果是链接，填写完整URL。图标请参考FontAwesome。</small>
+                        </form>
+                        <hr>
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="80">排序</th>
+                                    <th width="150">名称</th>
+                                    <th width="100">类型</th>
+                                    <th>目标/链接</th>
+                                    <th width="100">图标</th>
+                                    <th width="100">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php 
+                                // Ensure sorted by sort order
+                                $menu_items = isset($setting['menu_items']) ? $setting['menu_items'] : array();
+                                uasort($menu_items, function($a, $b) { return $a['sort'] - $b['sort']; });
+                                foreach($menu_items as $item) { 
+                                ?>
+                                <tr>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm update-sort" data-id="<?php echo $item['id'];?>" value="<?php echo $item['sort'];?>" style="width: 60px;">
+                                    </td>
+                                    <td><?php echo htmlspecialchars($item['name'], ENT_QUOTES);?></td>
+                                    <td>
+                                        <?php if($item['type'] == 'tab') { ?>
+                                            <span class="badge badge-info">Tab</span>
+                                        <?php } else { ?>
+                                            <span class="badge badge-secondary">链接</span>
+                                        <?php } ?>
+                                    </td>
+                                    <td><?php echo htmlspecialchars(isset($item['url']) && $item['type'] == 'link' ? $item['url'] : $item['target'], ENT_QUOTES);?></td>
+                                    <td><i class="<?php echo htmlspecialchars($item['icon'], ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($item['icon'], ENT_QUOTES);?></td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm delete-menu" data-id="<?php echo $item['id'];?>">删除</button>
+                                    </td>
+                                </tr>
+                                <?php } ?>
+                            </tbody>
+                        </table>
+
+                        <hr>
+                        <h5 class="text-primary mt-4">音乐导航外链</h5>
+                        <small class="text-muted d-block mb-2">每行一条：<code>名称|图标(FontAwesome class)|描述|URL</code>；留空则恢复内置默认。</small>
+                        <form action="<?php echo url('plugin-setting-ai_music_toolbox');?>" method="post" id="form_nav">
+                            <div class="form-group">
+                                <textarea name="nav_links_text" class="form-control" rows="8" placeholder="谱乐AI|icon-headphones|国内优秀的AI音乐创作平台|https://..."><?php
+                                $nav_lines = array();
+                                foreach(my_aimusic_nav_links($setting) as $l) {
+                                    $nav_lines[] = $l['name'].'|'.(isset($l['icon'])?$l['icon']:'icon-link').'|'.(isset($l['desc'])?$l['desc']:'').'|'.$l['url'];
+                                }
+                                echo htmlspecialchars(implode("\n", $nav_lines), ENT_QUOTES);
+                                ?></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="submit_nav" data-loading-text="保存中...">保存导航</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+// 基本设置保存
+var jform_basic = $("#form_basic");
+var jsubmit_basic = $("#submit_basic");
+jform_basic.on('submit', function(){
+    jform_basic.reset();
+    jsubmit_basic.button('loading');
+    var postdata = jform_basic.serialize();
+    $.xpost(jform_basic.attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            jsubmit_basic.button(message).delay(1000).button('reset');
+        } else {
+            $.alert(message);
+            jsubmit_basic.button('reset');
+        }
+    });
+    return false;
+});
+
+// 高级设置保存
+var jform_advanced = $("#form_advanced");
+var jsubmit_advanced = $("#submit_advanced");
+jform_advanced.on('submit', function(){
+    jform_advanced.reset();
+    jsubmit_advanced.button('loading');
+    var postdata = jform_advanced.serialize();
+    $.xpost(jform_advanced.attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            jsubmit_advanced.button(message).delay(1000).button('reset');
+        } else {
+            $.alert(message);
+            jsubmit_advanced.button('reset');
+        }
+    });
+    return false;
+});
+
+// 添加类目
+var jform_cat = $("#form_category_add");
+var jsubmit_cat = $("#submit_category_add");
+jform_cat.on('submit', function(){
+    jsubmit_cat.button('loading');
+    var postdata = jform_cat.serialize();
+    $.xpost(jform_cat.attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            setTimeout(function() { window.location.reload(); }, 1000);
+        } else {
+            $.alert(message);
+            jsubmit_cat.button('reset');
+        }
+    });
+    return false;
+});
+
+// 删除类目
+$('.delete-category').on('click', function() {
+    var id = $(this).data('id');
+    if(confirm('确定要删除该类目吗？这将同时删除该类目下的所有提示词！')) {
+        $.xpost('<?php echo url("plugin-setting-ai_music_toolbox-category");?>', {op: 'delete', cat_id: id}, function(code, message) {
+            if(code == 0) {
+                $.alert(message);
+                setTimeout(function() { window.location.reload(); }, 1000);
+            } else {
+                $.alert(message);
+            }
+        });
+    }
+});
+
+// 添加提示词
+var jform_prompt = $("#form_prompt_add");
+var jsubmit_prompt = $("#submit_prompt_add");
+jform_prompt.on('submit', function(){
+    jsubmit_prompt.button('loading');
+    var postdata = jform_prompt.serialize();
+    $.xpost(jform_prompt.attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            setTimeout(function() { window.location.reload(); }, 1000);
+        } else {
+            $.alert(message);
+            jsubmit_prompt.button('reset');
+        }
+    });
+    return false;
+});
+
+// 删除提示词
+$('.delete-prompt').on('click', function() {
+    var id = $(this).data('id');
+    if(confirm('确定要删除该提示词吗？')) {
+        $.xpost('<?php echo url("plugin-setting-ai_music_toolbox-prompt");?>', {op: 'delete', prompt_id: id}, function(code, message) {
+            if(code == 0) {
+                $.alert(message);
+                setTimeout(function() { window.location.reload(); }, 1000);
+            } else {
+                $.alert(message);
+            }
+        });
+    }
+});
+
+// 添加菜单项
+var jform_menu = $("#form_menu_add");
+var jsubmit_menu = $("#submit_menu_add");
+jform_menu.on('submit', function(){
+    jsubmit_menu.button('loading');
+    var postdata = jform_menu.serialize();
+    $.xpost(jform_menu.attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            setTimeout(function() { window.location.reload(); }, 1000);
+        } else {
+            $.alert(message);
+            jsubmit_menu.button('reset');
+        }
+    });
+    return false;
+});
+
+// 删除菜单项
+$('.delete-menu').on('click', function() {
+    var id = $(this).data('id');
+    if(confirm('确定要删除该菜单项吗？')) {
+        $.xpost('<?php echo url("plugin-setting-ai_music_toolbox-menu");?>', {op: 'delete', id: id}, function(code, message) {
+            if(code == 0) {
+                $.alert(message);
+                setTimeout(function() { window.location.reload(); }, 1000);
+            } else {
+                $.alert(message);
+            }
+        });
+    }
+});
+
+// 更新菜单排序
+$('.update-sort').on('change', function() {
+    var id = $(this).data('id');
+    var sort = $(this).val();
+    $.xpost('<?php echo url("plugin-setting-ai_music_toolbox-menu");?>', {op: 'update_sort', id: id, sort: sort}, function(code, message) {
+        if(code != 0) {
+            $.alert(message);
+        }
+    });
+});
+
+// 音乐导航保存
+var jform_nav = $("#form_nav"), jsubmit_nav = $("#submit_nav");
+jform_nav.on('submit', function(){
+    jsubmit_nav.button('loading');
+    $.xpost(jform_nav.attr('action'), jform_nav.serialize(), function(code, message){
+        window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+        jsubmit_nav.button('reset');
+    });
+    return false;
+});
+
+</script>

@@ -1,0 +1,159 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body">
+				<h4 class="card-title">热门聚合设置</h4>
+				<form action="<?php echo url('plugin-setting-xn_hot_threads');?>" method="post" id="form">
+					
+                    <div class="form-group row">
+						<label class="col-sm-3 col-form-label">默认时间范围：</label>
+						<div class="col-sm-9">
+							<select name="time_range" class="form-control custom-select">
+								<option value="1" <?php echo $setting['time_range'] == 1 ? 'selected' : '';?>>最近 1 天 (Today)</option>
+								<option value="3" <?php echo $setting['time_range'] == 3 ? 'selected' : '';?>>最近 3 天</option>
+								<option value="7" <?php echo $setting['time_range'] == 7 ? 'selected' : '';?>>最近 7 天</option>
+								<option value="30" <?php echo $setting['time_range'] == 30 ? 'selected' : '';?>>最近 30 天</option>
+								<option value="0" <?php echo $setting['time_range'] == 0 ? 'selected' : '';?>>所有时间</option>
+							</select>
+                            <small class="text-muted">前端用户未选择时默认显示的时间范围。</small>
+						</div>
+					</div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">前台时间筛选：</label>
+                        <div class="col-sm-9">
+                            <label class="custom-control custom-checkbox custom-control-inline">
+                                <input type="checkbox" class="custom-control-input" name="frontend_filter_enable" value="1" <?php echo !empty($setting['frontend_filter_enable']) ? 'checked' : '';?>>
+                                <span class="custom-control-label">允许用户在前台切换时间范围</span>
+                            </label>
+                            <div class="text-muted small">如果不勾选，前台将不显示时间筛选栏，强制使用上方设置的“默认时间范围”。</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">排除版块：</label>
+                        <div class="col-sm-9">
+                            <div class="row">
+                                <?php if($forumlist_all) { foreach($forumlist_all as $_fid => $_forum) { ?>
+                                <div class="col-md-4">
+                                    <label class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" class="custom-control-input" name="exclude_fids[]" value="<?php echo $_fid;?>" <?php echo !empty($setting['exclude_fids']) && in_array($_fid, $setting['exclude_fids']) ? 'checked' : '';?>>
+                                        <span class="custom-control-label"><?php echo $_forum['name'];?></span>
+                                    </label>
+                                </div>
+                                <?php }} ?>
+                            </div>
+                            <small class="text-muted">选中的版块将不会出现在热门列表中（如公告区、灌水区）。</small>
+                        </div>
+                    </div>
+
+                    <h5 class="mt-4 mb-3">热度权重算法设置</h5>
+                    <div class="alert alert-info">
+                        热度分 = (浏览量 × 浏览权重) + (回复数 × 回复权重) + (最新回复加分)<br>
+                        注：如果帖子有最新回复（1天内），将获得额外加分。
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">浏览量权重：</label>
+                        <div class="col-sm-9">
+                            <input type="number" class="form-control" name="weights[views]" value="<?php echo $setting['weights']['views'];?>">
+                            <small class="text-muted">建议值：1。每 1 个浏览增加的分数。</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">回复数权重：</label>
+                        <div class="col-sm-9">
+                            <input type="number" class="form-control" name="weights[posts]" value="<?php echo $setting['weights']['posts'];?>">
+                            <small class="text-muted">建议值：20。每 1 个回复增加的分数（相当于抵消 20 个浏览）。</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">最新回复加分：</label>
+                        <div class="col-sm-9">
+                            <input type="number" class="form-control w-input" name="weights[lastpid]" value="<?php echo $setting['weights']['lastpid'];?>">
+                            <small class="text-muted">建议值：50-100。帖子在加分窗口内有新回复则加分。</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">新帖加分：</label>
+                        <div class="col-sm-9">
+                            <input type="number" class="form-control w-input" name="weights[newthread]" value="<?php echo $setting['weights']['newthread'];?>">
+                            <small class="text-muted">建议值：30-50。帖子在窗口内发布则加分，给新帖上榜机会。</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">加分窗口（小时）：</label>
+                        <div class="col-sm-4">
+                            <input type="number" class="form-control" name="reply_window_hours" value="<?php echo intval($setting['reply_window_hours']);?>" min="1">
+                            <small class="text-muted">最新回复加分窗口</small>
+                        </div>
+                        <div class="col-sm-5">
+                            <input type="number" class="form-control" name="newthread_window_hours" value="<?php echo intval($setting['newthread_window_hours']);?>" min="1">
+                            <small class="text-muted">新帖加分窗口</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">候选池大小：</label>
+                        <div class="col-sm-4">
+                            <input type="number" class="form-control" name="candidate_limit" value="<?php echo intval($setting['candidate_limit']);?>" min="50" max="1000">
+                            <small class="text-muted">每个维度取多少条候选（越大越准，越耗性能）</small>
+                        </div>
+                        <label class="col-sm-2 col-form-label">缓存秒数：</label>
+                        <div class="col-sm-3">
+                            <input type="number" class="form-control" name="cache_ttl" value="<?php echo intval($setting['cache_ttl']);?>" min="60" max="3600">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-secondary">
+                        <strong>分数预览：</strong> 热度分 = 浏览 × <span id="pv"><?php echo intval($setting['weights']['views']);?></span>
+                        + 回复 × <span id="pp"><?php echo intval($setting['weights']['posts']);?></span>
+                        + 近期回复 <span id="pl"><?php echo intval($setting['weights']['lastpid']);?></span>
+                        + 新帖 <span id="pn"><?php echo intval($setting['weights']['newthread']);?></span>
+                    </div>
+
+					<div class="form-group row">
+						<div class="col-sm-12">
+							<button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在保存...">保存设置</button>
+							<button type="submit" name="reset_weights" value="1" class="btn btn-outline-secondary btn-block mt-2" id="reset_weights">重置权重为默认值</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+var jform = $("#form");
+var jsubmit = $("#submit");
+jform.on('submit', function(){
+	jform.reset();
+	jsubmit.button('loading');
+	var postdata = jform.serialize();
+	if(this.id === 'reset_weights') postdata += '&reset_weights=1';
+	$.xpost(jform.attr('action'), postdata, function(code, message) {
+		if(code == 0) {
+			$.alert(message);
+			setTimeout(function(){ window.location.reload(); }, 800);
+		} else {
+			$.alert(message);
+			jsubmit.button('reset');
+		}
+	});
+	return false;
+});
+
+// 权重实时预览
+$('.w-input').on('input', function(){
+	$('#pv').text($('input[name="weights[views]"]').val() || 0);
+	$('#pp').text($('input[name="weights[posts]"]').val() || 0);
+	$('#pl').text($('input[name="weights[lastpid]"]').val() || 0);
+	$('#pn').text($('input[name="weights[newthread]"]').val() || 0);
+});
+</script>

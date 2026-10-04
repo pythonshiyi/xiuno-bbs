@@ -1,0 +1,8 @@
+{
+    "name": "AI音乐制作工具箱",
+    "brief": "【aihi.top 开发维护：十一AICG】AI 音乐创作工作台：歌词生成、英文提示词（含 Exclude/BPM/Key）、歌词润色、一键词曲；作品自动入库、个人创作中心与作品广场（点赞/收藏）、按类型计费与限流、输出合规。基于 AI 核心网关（DeepSeek）。访问：?aimusic.htm",
+    "version": "3.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1
+}

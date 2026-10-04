@@ -1,0 +1,17 @@
+<script>
+/* Resonance: 发帖成功后跳转到服务端返回的新主题内容页 */
+(function () {
+	if (!window.jQuery) return;
+	jQuery(document).on('ajaxComplete.rsnPostRedirect', function (e, xhr, settings) {
+		try {
+			if (!settings || !settings.url) return;
+			if (String(settings.url).indexOf('thread-create') === -1) return;
+			if (!xhr || !xhr.responseText) return;
+			var r = JSON.parse(xhr.responseText);
+			if (r && String(r.code) === '0' && r.rsn_redirect) {
+				window.location.href = r.rsn_redirect;
+			}
+		} catch (err) {}
+	});
+})();
+</script>

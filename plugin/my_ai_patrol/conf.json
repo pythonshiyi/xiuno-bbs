@@ -1,0 +1,10 @@
+{
+    "name": "AI巡逻卫士",
+    "brief": "全站内容安全防护：新用户沙箱、发帖频率限制、敏感词过滤、违规自动封禁（默认关闭）。支持观察模式，避免误伤正常用户。",
+    "version": "2.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": []
+}

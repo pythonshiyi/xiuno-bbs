@@ -1,0 +1,78 @@
+<?php
+/* Resonance · 个人中心共享布局（内容创作中心） */
+include _include(APP_PATH.'view/htm/header.inc.htm');
+$pf_uid = intval($user['uid']);
+$pf_active = isset($active) ? (string)$active : '';
+$pf_credits = function_exists('my_credits_balance') ? my_credits_balance($pf_uid) : null;
+$pf_xi = function_exists('my_interaction_setting') ? my_interaction_setting() : array();
+$pf_show_flw = !empty($pf_xi['enable']) && !empty($pf_xi['enable_follow']);
+$pf_show_like = !empty($pf_xi['enable']) && !empty($pf_xi['enable_like']);
+$pf_show_fav = !empty($pf_xi['enable']) && !empty($pf_xi['enable_favorite']);
+$pf_following = $pf_show_flw ? my_interaction_following_count($pf_uid) : 0;
+$pf_followers = $pf_show_flw ? my_interaction_follower_count($pf_uid) : 0;
+$h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES); };
+?>
+<div class="rsn-pf" id="my_profile">
+
+	<section class="rsn-pf-hero">
+		<div class="rsn-pf-hero-bg" aria-hidden="true"></div>
+		<div class="rsn-pf-hero-main">
+			<a class="rsn-pf-avatar" href="<?php echo url("user-$pf_uid");?>"><img src="<?php echo $h($user['avatar_url']);?>" alt=""></a>
+			<div class="rsn-pf-id">
+				<h1 class="rsn-pf-name"><?php echo $h(strip_tags($user['username']));?> <span class="rsn-pf-badge"><?php echo $h($user['groupname']);?></span></h1>
+				<p class="rsn-pf-meta">
+					<i class="icon-calendar-o" aria-hidden="true"></i> 注册于 <?php echo $h($user['create_date_fmt']);?>
+					<span class="rsn-pf-dot" aria-hidden="true"></span>
+					<i class="icon-clock-o" aria-hidden="true"></i> 最近登录 <?php echo $h($user['login_date_fmt']);?>
+				</p>
+				<div class="rsn-pf-stats">
+					<a class="rsn-pf-stat" href="<?php echo url("my-thread");?>"><b><?php echo intval($user['threads']);?></b><span>主题</span></a>
+					<div class="rsn-pf-stat"><b><?php echo intval($user['posts']);?></b><span>帖子</span></div>
+					<?php if($pf_credits !== null) { ?><div class="rsn-pf-stat"><b><?php echo intval($pf_credits);?></b><span>积分</span></div><?php } ?>
+					<?php if($pf_show_flw) { ?>
+					<a class="rsn-pf-stat" href="<?php echo url("my-following");?>"><b><?php echo intval($pf_following);?></b><span>关注</span></a>
+					<a class="rsn-pf-stat" href="<?php echo url("my-followers");?>"><b><?php echo intval($pf_followers);?></b><span>粉丝</span></a>
+					<?php } ?>
+				</div>
+			</div>
+			<div class="rsn-pf-cta">
+				<a class="btn btn-primary" href="<?php echo url("thread-create");?>"><i class="icon-pencil" aria-hidden="true"></i> 发布主题</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="rsn-pf-quick" aria-label="内容创作中心">
+		<a class="rsn-pf-quick-item" href="<?php echo url("thread-create");?>"><i class="icon-pencil" aria-hidden="true"></i><span>发布主题</span></a>
+		<a class="rsn-pf-quick-item" href="<?php echo url("my-thread");?>"><i class="icon-list-ul" aria-hidden="true"></i><span>我的主题</span></a>
+		<a class="rsn-pf-quick-item" href="<?php echo url("aimusic");?>"><i class="icon-music" aria-hidden="true"></i><span>AI 音乐工具箱</span></a>
+		<a class="rsn-pf-quick-item" href="<?php echo url("alchemy");?>"><i class="icon-fire" aria-hidden="true"></i><span>灵感炼丹</span></a>
+		<a class="rsn-pf-quick-item" href="<?php echo url("my-avatar");?>"><i class="icon-picture-o" aria-hidden="true"></i><span>修改头像</span></a>
+		<a class="rsn-pf-quick-item" href="<?php echo url("my-password");?>"><i class="icon-lock" aria-hidden="true"></i><span>修改密码</span></a>
+	</section>
+
+	<div class="row rsn-pf-body">
+		<div class="col-lg-3 rsn-pf-nav">
+			<nav class="rsn-pf-nav-card" aria-label="个人中心导航">
+				<div class="rsn-pf-nav-list">
+					<a class="rsn-pf-nav-item<?php echo $pf_active === '' ? ' is-active' : '';?>"<?php echo $pf_active === '' ? ' aria-current="page"' : '';?> href="<?php echo url("my");?>"><i class="icon-user" aria-hidden="true"></i> 个人资料</a>
+					<a class="rsn-pf-nav-item<?php echo $pf_active === 'thread' ? ' is-active' : '';?>"<?php echo $pf_active === 'thread' ? ' aria-current="page"' : '';?> href="<?php echo url("my-thread");?>"><i class="icon-comment-o" aria-hidden="true"></i> 我的主题</a>
+					<?php if($pf_show_like) { ?><a class="rsn-pf-nav-item<?php echo $pf_active === 'likes' ? ' is-active' : '';?>"<?php echo $pf_active === 'likes' ? ' aria-current="page"' : '';?> href="<?php echo url("my-likes");?>"><i class="icon-thumbs-up" aria-hidden="true"></i> 我的点赞</a><?php } ?>
+					<?php if($pf_show_fav) { ?><a class="rsn-pf-nav-item<?php echo $pf_active === 'favorites' ? ' is-active' : '';?>"<?php echo $pf_active === 'favorites' ? ' aria-current="page"' : '';?> href="<?php echo url("my-favorites");?>"><i class="icon-star" aria-hidden="true"></i> 我的收藏</a><?php } ?>
+					<?php if($pf_show_flw) { ?>
+					<a class="rsn-pf-nav-item<?php echo $pf_active === 'following' ? ' is-active' : '';?>"<?php echo $pf_active === 'following' ? ' aria-current="page"' : '';?> href="<?php echo url("my-following");?>"><i class="icon-user-plus" aria-hidden="true"></i> 我的关注</a>
+					<a class="rsn-pf-nav-item<?php echo $pf_active === 'followers' ? ' is-active' : '';?>"<?php echo $pf_active === 'followers' ? ' aria-current="page"' : '';?> href="<?php echo url("my-followers");?>"><i class="icon-group" aria-hidden="true"></i> 我的粉丝</a>
+					<?php } ?>
+					<a class="rsn-pf-nav-item<?php echo $pf_active === 'avatar' ? ' is-active' : '';?>"<?php echo $pf_active === 'avatar' ? ' aria-current="page"' : '';?> href="<?php echo url("my-avatar");?>"><i class="icon-picture-o" aria-hidden="true"></i> 修改头像</a>
+					<a class="rsn-pf-nav-item<?php echo $pf_active === 'password' ? ' is-active' : '';?>"<?php echo $pf_active === 'password' ? ' aria-current="page"' : '';?> href="<?php echo url("my-password");?>"><i class="icon-lock" aria-hidden="true"></i> 修改密码</a>
+				</div>
+			</nav>
+		</div>
+		<div class="col-lg-9 rsn-pf-content">
+			<div class="rsn-pf-panel">
+				<div class="card-body"><slot name="my_body" /></div>
+			</div>
+		</div>
+	</div>
+
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

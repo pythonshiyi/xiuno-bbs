@@ -1,0 +1,14 @@
+<style id="xn-hot-threads-css">
+/* 热门导航入口 */
+.hot-nav-item .nav-link{ display:inline-flex; align-items:center; gap:5px; }
+.hot-nav-fire{ transition:color .2s, transform .2s; }
+.hot-nav-item .nav-link.active .hot-nav-fire,
+.hot-nav-fire.burning{ color:#ff6b00; }
+.hot-nav-item .nav-link:hover .hot-nav-fire{ transform:scale(1.15); }
+.hot-nav-badge{
+	display:inline-block; font-size:.6rem; font-weight:800; letter-spacing:.5px;
+	line-height:1; padding:2px 5px; border-radius:6px; margin-left:2px;
+	background:linear-gradient(135deg,#ff9500,#ff2d55); color:#fff;
+	box-shadow:0 2px 8px rgba(255,45,85,.35); vertical-align:middle;
+}
+</style>

@@ -1,0 +1,1 @@
+		case 'aimusic': include _include(APP_PATH.'plugin/ai_music_toolbox/route/aimusic.php'); break;

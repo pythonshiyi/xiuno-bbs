@@ -1,0 +1,135 @@
+@charset "UTF-8";
+/*!
+ * bootstrap5-compat.css —— Bootstrap 4 → 5 兼容层
+ *
+ * 目的：现有 Xiuno BBS 模板/插件按 Bootstrap 4 类名与 jQuery 插件编写，
+ * 升级到 Bootstrap 5 后，本层补齐被移除/改名的类，尽量零改动运行。
+ * 仅做向后兼容，不覆盖站点主题（resonance / bootstrap-bbs）自身的样式。
+ */
+
+/* ============ 1. 间距工具（BS4 .ml/.mr/.pl/.pr → BS5 .ms/.me/.ps/.pe） ============ */
+.ml-0{margin-left:0!important}.ml-1{margin-left:.25rem!important}.ml-2{margin-left:.5rem!important}
+.ml-3{margin-left:1rem!important}.ml-4{margin-left:1.5rem!important}.ml-5{margin-left:3rem!important}
+.mr-0{margin-right:0!important}.mr-1{margin-right:.25rem!important}.mr-2{margin-right:.5rem!important}
+.mr-3{margin-right:1rem!important}.mr-4{margin-right:1.5rem!important}.mr-5{margin-right:3rem!important}
+.pl-0{padding-left:0!important}.pl-1{padding-left:.25rem!important}.pl-2{padding-left:.5rem!important}
+.pl-3{padding-left:1rem!important}.pl-4{padding-left:1.5rem!important}.pl-5{padding-left:3rem!important}
+.pr-0{padding-right:0!important}.pr-1{padding-right:.25rem!important}.pr-2{padding-right:.5rem!important}
+.pr-3{padding-right:1rem!important}.pr-4{padding-right:1.5rem!important}.pr-5{padding-right:3rem!important}
+.ml-auto{margin-left:auto!important}.mr-auto{margin-right:auto!important}
+
+/* ============ 2. 文本 / 浮动（BS4 → BS5） ============ */
+.text-left{text-align:left!important}
+.text-right{text-align:right!important}
+.float-left{float:left!important}
+.float-right{float:right!important}
+.sr-only,.sr-only-focusable:not(:focus):not(:focus-within){
+	position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+	overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+
+/* ============ 3. 表单（BS4 form-group / custom-* → BS5） ============ */
+.form-group{margin-bottom:1rem}
+.form-text{margin-top:.25rem;font-size:.875em;color:var(--bs-secondary-color,#6c757d)}
+.form-row{display:flex;flex-wrap:wrap;margin-right:-5px;margin-left:-5px}
+.form-row>.col,.form-row>[class*=col-]{padding-right:5px;padding-left:5px}
+
+/* 自定义下拉：套用 BS5 .form-select 外观 */
+.custom-select{
+	display:block;width:100%;padding:.375rem 2.25rem .375rem .75rem;font-size:1rem;line-height:1.5;
+	color:var(--bs-body-color,#212529);background-color:var(--bs-body-bg,#fff);
+	background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+	background-repeat:no-repeat;background-position:right .75rem center;background-size:16px 12px;
+	border:1px solid var(--bs-border-color,#ced4da);border-radius:.375rem;appearance:none;
+}
+.custom-select:focus{border-color:#86b7fe;outline:0;box-shadow:0 0 0 .25rem rgba(13,110,253,.25)}
+.custom-select[multiple],.custom-select[size]:not([size="1"]){padding-right:.75rem;background-image:none}
+.custom-select-sm{height:calc(1.5em + .5rem + 2px);padding-top:.25rem;padding-bottom:.25rem;font-size:.875rem}
+.custom-select-lg{height:calc(1.5em + 1rem + 2px);padding-top:.5rem;padding-bottom:.5rem;font-size:1.25rem}
+
+/* 自定义单选/复选：套用 BS5 .form-check 外观 */
+.custom-control{position:relative;display:block;min-height:1.5rem;padding-left:1.5rem;margin-bottom:.25rem}
+.custom-control-inline{display:inline-flex;margin-right:1rem}
+.custom-control-input{position:absolute;left:0;z-index:-1;width:1rem;height:1.25rem;opacity:0}
+.custom-control-label{position:relative;margin-bottom:0;vertical-align:top;cursor:pointer}
+.custom-control-label::before{
+	position:absolute;top:.25rem;left:-1.5rem;display:block;width:1rem;height:1rem;pointer-events:none;
+	content:"";background-color:#fff;border:1px solid #adb5bd;border-radius:.25rem;
+}
+.custom-control-label::after{
+	position:absolute;top:.25rem;left:-1.5rem;display:block;width:1rem;height:1rem;content:"";
+	background:no-repeat 50%/50% 50%;
+}
+.custom-checkbox .custom-control-input:checked~.custom-control-label::before{background-color:#0d6efd;border-color:#0d6efd}
+.custom-checkbox .custom-control-input:checked~.custom-control-label::after{
+	background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+.custom-radio .custom-control-label::before{border-radius:50%}
+.custom-radio .custom-control-input:checked~.custom-control-label::before{background-color:#0d6efd;border-color:#0d6efd}
+.custom-radio .custom-control-input:checked~.custom-control-label::after{
+	background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+}
+.custom-control-input:disabled~.custom-control-label{color:#6c757d}
+.custom-control-input:disabled~.custom-control-label::before{background-color:#e9ecef}
+.custom-switch{padding-left:2.25rem}
+.custom-switch .custom-control-label::before{left:-2.25rem;width:1.75rem;pointer-events:all;border-radius:.5rem}
+.custom-switch .custom-control-label::after{top:calc(.25rem + 2px);left:calc(-2.25rem + 2px);width:calc(1rem - 4px);height:calc(1rem - 4px);background-color:#adb5bd;border-radius:.5rem;transition:transform .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out}
+.custom-switch .custom-control-input:checked~.custom-control-label::after{background-color:#fff;transform:translateX(.75rem)}
+.custom-switch .custom-control-input:checked~.custom-control-label::before{background-color:#0d6efd}
+
+.custom-file{position:relative;display:inline-block;width:100%;height:calc(1.5em + .75rem + 2px);margin-bottom:0}
+.custom-file-input{position:relative;z-index:2;width:100%;height:calc(1.5em + .75rem + 2px);margin:0;opacity:0}
+.custom-file-label{position:absolute;top:0;right:0;left:0;z-index:1;height:calc(1.5em + .75rem + 2px);padding:.375rem .75rem;font-weight:400;line-height:1.5;color:#495057;background-color:#fff;border:1px solid #ced4da;border-radius:.25rem}
+.custom-file-label::after{position:absolute;top:0;right:0;bottom:0;z-index:3;display:block;height:calc(1.5em + .75rem);padding:.375rem .75rem;line-height:1.5;color:#495057;content:"浏览";background-color:#e9ecef;border-left:1px solid #ced4da;border-radius:0 .25rem .25rem 0}
+
+/* input-group 的 prepend/append：BS5 已改用 flex，这里保证布局 */
+.input-group-prepend,.input-group-append{display:flex}
+.input-group-prepend .btn,.input-group-append .btn{position:relative;z-index:2}
+.input-group>.input-group-prepend>.input-group-text,.input-group>.input-group-append>.input-group-text{
+	display:flex;align-items:center;padding:.375rem .75rem;margin-bottom:0;font-size:1rem;font-weight:400;line-height:1.5;
+	color:var(--bs-body-color,#212529);text-align:center;white-space:nowrap;background-color:#e9ecef;
+	border:1px solid var(--bs-border-color,#ced4da);border-radius:.375rem;
+}
+
+/* ============ 4. 按钮 / 关闭按钮 ============ */
+.btn-block{display:block;width:100%}
+.btn-block+.btn-block{margin-top:.5rem}
+.close{
+	float:right;font-size:1.5rem;font-weight:700;line-height:1;color:#000;text-shadow:0 1px 0 #fff;
+	opacity:.5;background:transparent;border:0;padding:0;
+}
+.close:hover{color:#000;text-decoration:none;opacity:.75;cursor:pointer}
+.btn-group-toggle>.btn,.btn-group-toggle>.btn-group>.btn{margin-bottom:0}
+.btn-group-toggle>.btn input[type=radio],.btn-group-toggle>.btn input[type=checkbox],
+.btn-group-toggle>.btn-group>.btn input[type=radio],.btn-group-toggle>.btn-group>.btn input[type=checkbox]{
+	position:absolute;clip:rect(0,0,0,0);pointer-events:none;
+}
+
+/* ============ 5. 下拉菜单 ============ */
+.dropdown-menu-right{right:0;left:auto}
+.dropdown-menu-left{right:auto;left:0}
+.dropdown-toggle::after{display:inline-block;margin-left:.255em;vertical-align:.255em;content:"";border-top:.3em solid;border-right:.3em solid transparent;border-bottom:0;border-left:.3em solid transparent}
+.dropleft .dropdown-toggle::before{display:inline-block;margin-right:.255em;content:"";border-top:.3em solid transparent;border-right:.3em solid;border-bottom:.3em solid transparent}
+.dropright .dropdown-toggle::after{display:inline-block;margin-left:.255em;content:"";border-top:.3em solid transparent;border-bottom:.3em solid transparent;border-left:.3em solid}
+
+/* ============ 6. 卡片 / 媒体 / 其他组件 ============ */
+.card-columns{columns:3;column-gap:1.25rem}
+.card-columns .card{display:inline-block;width:100%}
+.media{display:flex;align-items:flex-start}
+.media-body{flex:1}
+.jumbotron{padding:2rem 1rem;margin-bottom:2rem;background-color:var(--bs-tertiary-bg,#e9ecef);border-radius:.5rem}
+.thead-dark th{color:#fff;background-color:#212529;border-color:#32383e}
+.no-gutters{margin-right:0;margin-left:0}
+.no-gutters>.col,.no-gutters>[class*=col-]{padding-right:0;padding-left:0}
+.embed-responsive{position:relative;display:block;width:100%;padding:0;overflow:hidden}
+.embed-responsive::before{display:block;content:""}
+.embed-responsive-16by9::before{padding-top:56.25%}
+.embed-responsive-4by3::before{padding-top:75%}
+.embed-responsive .embed-responsive-item,.embed-responsive iframe,.embed-responsive embed,.embed-responsive object,.embed-responsive video{position:absolute;top:0;bottom:0;left:0;width:100%;height:100%;border:0}
+.badge-pill{border-radius:10rem;padding-right:.6em;padding-left:.6em}
+
+/* ============ 7. 导航（BS4 nav 语义微调） ============ */
+.nav-fill>.nav-link,.nav-fill .nav-item{flex:1 1 auto;text-align:center}
+.nav-justified>.nav-link,.nav-justified .nav-item{flex-basis:0;flex-grow:1;text-align:center}
+.tab-content>.tab-pane{display:none}
+.tab-content>.active{display:block}

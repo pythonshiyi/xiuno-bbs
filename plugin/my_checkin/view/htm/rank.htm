@@ -1,0 +1,77 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php
+$rank_tabs = array(
+	'streak' => '连续签到榜',
+	'total'  => '累计签到榜',
+	'max'    => '历史最长连续榜',
+);
+$rank_medal = array(1 => '🥇', 2 => '🥈', 3 => '🥉');
+?>
+<div class="row">
+	<div class="col-lg-10 mx-auto">
+		<div class="card">
+			<div class="card-header">
+				<ul class="nav nav-tabs card-header-tabs">
+					<?php foreach($rank_tabs as $_type => $_title) { ?>
+					<li class="nav-item">
+						<a class="nav-link<?php echo $rank_type == $_type ? ' active' : '';?>" href="<?php echo url('checkin-rank', array('type'=>$_type));?>"><?php echo $_title;?></a>
+					</li>
+					<?php } ?>
+					<li class="nav-item ml-auto">
+						<a class="nav-link" href="./"><i class="icon-home"></i> 返回首页</a>
+					</li>
+				</ul>
+			</div>
+			<div class="card-body">
+				<?php if($uid && $my_rank) { ?>
+				<div class="alert alert-info">
+					我在「<?php echo $rank_titles[$rank_type];?>」当前排名：第 <strong><?php echo intval($my_rank);?></strong> 名
+				</div>
+				<?php } ?>
+
+				<div class="table-responsive">
+					<table class="table table-hover align-middle mb-0">
+						<thead>
+							<tr>
+								<th style="width:70px;">排名</th>
+								<th>用户</th>
+								<th style="width:90px;">连续</th>
+								<th style="width:90px;">累计</th>
+								<th style="width:110px;">最长连续</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php if($ranklist) { foreach($ranklist as $i => $row) {
+								$u = $row['user'];
+								$uname = isset($u['username']) ? $u['username'] : ('用户#'.$row['uid']);
+								$uavatar = isset($u['avatar_url']) ? $u['avatar_url'] : '';
+								$no = $i + 1;
+								$is_me = ($uid && intval($row['uid']) == $uid);
+							?>
+							<tr class="<?php echo $is_me ? 'table-active' : '';?>">
+								<td><?php echo isset($rank_medal[$no]) ? $rank_medal[$no] : $no;?></td>
+								<td>
+									<a href="<?php echo url('user-'.$row['uid']);?>" class="d-inline-flex align-items-center text-decoration-none">
+										<?php if($uavatar) { ?><img src="<?php echo htmlspecialchars($uavatar, ENT_QUOTES);?>" class="avatar-1 mr-2" alt="" style="width:24px;height:24px;border-radius:50%;"><?php } ?>
+										<span><?php echo htmlspecialchars($uname, ENT_QUOTES);?><?php echo $is_me ? ' <span class="badge badge-primary">我</span>' : '';?></span>
+									</a>
+								</td>
+								<td><?php echo intval($row['days']);?> 天</td>
+								<td><?php echo intval($row['total_days']);?> 天</td>
+								<td><?php echo intval($row['max_days']);?> 天</td>
+							</tr>
+							<?php }} else { ?>
+							<tr><td colspan="5" class="text-center text-muted py-4">暂无签到数据，快去签到吧～</td></tr>
+							<?php } ?>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="text-muted small mt-3">
+					「连续签到榜」仅统计连续未中断的用户；「累计签到榜」按累计签到天数排序；「历史最长连续榜」按个人历史最长连续天数排序。
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

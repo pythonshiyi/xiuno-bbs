@@ -1,0 +1,25 @@
+{
+    "name": "Resonance 共鸣主题",
+    "brief": "Resonance 共鸣 —— 面向 AI 音乐社区的柔和设计主题：渐变主色与玻璃顶栏、程序化专辑封面卡片、编辑式首页 Hero、文章化帖子页与 AI 摘要、移动端底栏，兼得多视图、图片灯箱、命令面板、即时导航等交互。源码分层 + 一键构建。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "icon": "icon.png",
+    "author": "AI Co-Pilot",
+    "description": "Resonance（共鸣）以「让每一次创作都被听见」为理念：以音乐 App 的视觉语言重构论坛——封面化的内容流、柔和的圆角与层次、音乐优先的表达。与 Prism 主题互不影响，可随时启用/停用。",
+    "update_url": "https://aihi.top/",
+    "installed": 1,
+    "enable": 1,
+    "hooks": {
+        "header_meta_before.htm": "plugin/theme_resonance/hook/header_meta_before.htm",
+        "header_link_after.htm": "plugin/theme_resonance/hook/header_link_after.htm",
+        "header_nav_user_end.htm": "plugin/theme_resonance/hook/header_nav_user_end.htm",
+        "header_nav_end.htm": "plugin/theme_resonance/hook/header_nav_end.htm",
+        "footer_end.htm": "plugin/theme_resonance/hook/footer_end.htm",
+        "footer_footer_right_end.htm": "plugin/theme_resonance/hook/footer_footer_right_end.htm",
+        "model_inc_file.php": "plugin/theme_resonance/hook/model_inc_file.php",
+        "index_route_case_end.php": "plugin/theme_resonance/hook/index_route_case_end.php",
+        "model_xn_html_safe_new_before.php": "plugin/theme_resonance/hook/model_xn_html_safe_new_before.php",
+        "model_xn_html_safe_parse_before.php": "plugin/theme_resonance/hook/model_xn_html_safe_parse_before.php"
+    },
+    "dependencies": []
+}

@@ -1,0 +1,9 @@
+		case 'sidebarorder': include _include(APP_PATH.'plugin/theme_resonance/route/sidebar_order.php'); break;
+		case 'themerebuild': include _include(APP_PATH.'plugin/theme_resonance/route/rebuild.php'); break;
+		case 'linkpreview': include _include(APP_PATH.'plugin/theme_resonance/route/linkpreview.php'); break;
+		case 'aisummary': include _include(APP_PATH.'plugin/theme_resonance/route/aisummary.php'); break;
+		case 'rss': include _include(APP_PATH.'plugin/theme_resonance/route/rss.php'); break;
+		case 'sitemap': include _include(APP_PATH.'plugin/theme_resonance/route/sitemap.php'); break;
+		case 'themekit': include _include(APP_PATH.'plugin/theme_resonance/route/themekit.php'); break;
+		case 'manifest': include _include(APP_PATH.'plugin/theme_resonance/route/manifest.php'); break;
+		case 'rsnsearch': include _include(APP_PATH.'plugin/theme_resonance/route/search.php'); break;

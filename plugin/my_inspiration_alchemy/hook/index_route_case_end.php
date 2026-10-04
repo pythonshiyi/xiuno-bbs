@@ -1,0 +1,1 @@
+		case 'alchemy': include _include(APP_PATH.'plugin/my_inspiration_alchemy/route/alchemy.php'); break;

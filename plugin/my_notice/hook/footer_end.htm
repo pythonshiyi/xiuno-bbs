@@ -1,0 +1,19 @@
+<?php
+// Output settings to JS
+$my_notice_setting = kv_get('my_notice_setting');
+if(!is_array($my_notice_setting)) $my_notice_setting = array();
+$my_notice_setting = array_merge(array(
+    'duration'       => 5000,
+    'position'       => 'top',
+    'enable_credits' => 1,
+    'poll_interval'  => 30000,
+), $my_notice_setting);
+$my_notice_setting['uid'] = intval($uid ?? 0);
+?>
+<script>
+window.my_notice_config = <?php echo json_encode($my_notice_setting); ?>;
+</script>
+
+<?php if(file_exists(APP_PATH.'plugin/my_notice/view/js/notice.js')) { ?>
+<script src="plugin/my_notice/view/js/notice.js?v=2.0.1" defer></script>
+<?php } ?>

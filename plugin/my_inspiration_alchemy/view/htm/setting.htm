@@ -1,0 +1,149 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php if(!function_exists('alh')) { function alh($s){ return htmlspecialchars((string)$s, ENT_QUOTES); } } ?>
+<div class="row">
+	<div class="col-lg-10 mx-auto">
+		<div class="card">
+			<div class="card-header"><b>AI 灵感炼丹池 - 设置</b></div>
+			<div class="card-body">
+				<div class="alert alert-warning">
+					AI 接口（地址 / Key / 模型）已统一由「<a href="<?php echo url('plugin-setting-my_ai_core');?>" target="_blank">AI 核心网关</a>」管理，本页不再需要填写。
+				</div>
+				<div class="alert alert-info">
+					全站已炼丹 <b><?php echo intval($global['total']);?></b> 炉 · 出仙丹/异变 <b><?php echo intval($global['legendary']);?></b> 枚 · 今日 <b><?php echo intval($global['today']);?></b> 炉
+				</div>
+
+				<form action="<?php echo url('plugin-setting-my_inspiration_alchemy');?>" method="post" id="form">
+					<h5 class="mt-3">基础</h5>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">单次消耗积分：</label>
+						<div class="col-sm-9"><input type="number" name="credits_cost" class="form-control" min="0" value="<?php echo intval($setting['credits_cost']);?>"></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">每日免费次数：</label>
+						<div class="col-sm-9"><input type="number" name="daily_free" class="form-control" min="0" value="<?php echo intval($setting['daily_free']);?>">
+							<small class="text-muted">每日前 N 次炼丹不扣积分，用于拉新与留存</small></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">默认发布板块：</label>
+						<div class="col-sm-9">
+							<select name="forum_fid" class="form-control custom-select">
+								<option value="0">不指定</option>
+								<?php foreach($forumlist as $_f) { ?>
+								<option value="<?php echo $_f['fid'];?>" <?php echo intval($setting['forum_fid']) === intval($_f['fid']) ? 'selected' : '';?>><?php echo alh($_f['name']);?></option>
+								<?php } ?>
+							</select>
+						</div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">作词温度：</label>
+						<div class="col-sm-9"><input type="text" name="temperature" class="form-control" value="<?php echo alh($setting['temperature']);?>">
+							<small class="text-muted">作词段创造力（建议 1.0 - 1.3，越低越稳）</small></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">作曲温度：</label>
+						<div class="col-sm-9"><input type="text" name="temperature_compose" class="form-control" value="<?php echo alh($setting['temperature_compose']);?>">
+							<small class="text-muted">作曲段更需稳定（建议 0.9 - 1.1）</small></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">避免近期重复：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('avoid_recent', $setting['avoid_recent']);?>
+							<small class="text-muted d-block">开启后作词段会收到“近期已写过的主题”，降低雷同（会略微增加 token）。</small></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">附加要求（追加）：</label>
+						<div class="col-sm-9"><textarea name="system_prompt" class="form-control" rows="5" placeholder="留空即可；填写后追加到内置作词规则之后，不替换 JSON 契约"><?php echo alh($setting['system_prompt']);?></textarea>
+							<small class="text-muted">此处仅追加作词段的补充要求；作曲段由内置规格负责。</small></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">出丹屏蔽词：</label>
+						<div class="col-sm-9"><textarea name="block_words" class="form-control" rows="3" placeholder="每行或逗号一个；命中则本次炼丹驳回并退回积分，留空不启用"><?php echo alh($setting['block_words']);?></textarea></div>
+					</div>
+
+					<h5 class="mt-4">品阶概率权重</h5>
+					<p class="text-muted small">数值越大越容易出；权重会被「火候 / 丹方 / 空手炼丹」进一步修正。</p>
+					<div class="form-row">
+						<?php
+						$wts = array('w_fan'=>'凡品','w_liang'=>'良品','w_shang'=>'上品','w_zhen'=>'珍品','w_xian'=>'仙丹','w_hidden'=>'异变/失传');
+						foreach($wts as $k=>$label) { ?>
+						<div class="form-group col-md-2 col-4">
+							<label class="small"><?php echo $label;?></label>
+							<input type="number" name="<?php echo $k;?>" class="form-control" min="1" value="<?php echo intval($setting[$k]);?>">
+						</div>
+						<?php } ?>
+					</div>
+
+					<h5 class="mt-4">功能开关</h5>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">开放丹阁（收集）：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('enable_collection', $setting['enable_collection']);?></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">开放仙界榜：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('enable_hall', $setting['enable_hall']);?></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">全站播报仙丹：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('broadcast_on', $setting['broadcast_on']);?>
+							<small class="text-muted d-block">出仙丹/异变时通过「通知中心」全站播报（仙丹有 10 分钟冷却防刷屏，异变不冷却）</small></div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">丹运值保底：</label>
+						<div class="col-sm-9">
+							<input type="number" name="pity" class="form-control" min="0" value="<?php echo intval($setting['pity']);?>">
+							<small class="text-muted">连续 N 炉未出仙丹，则第 N 炉必出（保底）。填 0 关闭保底。</small>
+						</div>
+					</div>
+
+					<h5 class="mt-4">药引池（每行一个；留空则用内置默认）</h5>
+					<?php
+					$pool_fields = array(
+						'themes'   => '[君] 核心主题',
+						'styles'   => '[臣] 风格流派',
+						'moods'    => '[佐] 情感氛围',
+						'scenes'   => '[使] 场景 / 画面',
+						'heavens'  => '[天时]',
+						'detoxes'  => '[排毒] 禁忌',
+						'name_adj' => '丹名字',
+					);
+					foreach($pool_fields as $k => $label) {
+						$val = isset($pools[$k]) ? implode("\n", $pools[$k]) : '';
+					?>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label"><?php echo $label;?>：</label>
+						<div class="col-sm-9"><textarea name="pool_<?php echo $k;?>" class="form-control" rows="4"><?php echo alh($val);?></textarea></div>
+					</div>
+					<?php } ?>
+
+					<h5 class="mt-4">丹方列表（每行：key|名称|风格|情绪|场景|加成|稀有(0/1)|主题(可选)|天时(可选)）</h5>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label">丹方：</label>
+						<div class="col-sm-9">
+							<textarea name="recipes_text" class="form-control" rows="10" placeholder="cyber_rain|赛博夜雨|Synthwave|赛博乡愁|霓虹街头|1.0|0|赛博都市|雷雨"><?php echo alh($recipes_text);?></textarea>
+							<small class="text-muted">「主题 / 天时」为可选弱引导：填了则有 70% 概率沿用，让丹方名实相符；留空则从池中随机。改完记得保存；留空恢复内置丹方。</small>
+						</div>
+					</div>
+
+					<div class="form-group row mt-4">
+						<div class="col-sm-10 offset-sm-2">
+							<button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在保存...">保存设置</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function(){
+	var jform = $('#form'), jsubmit = $('#submit');
+	jform.on('submit', function(){
+		jsubmit.button('loading');
+		$.xpost(jform.attr('action'), jform.serialize(), function(code, message){
+			window.MyNotice ? (code==0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			jsubmit.button('reset');
+		});
+		return false;
+	});
+});
+</script>

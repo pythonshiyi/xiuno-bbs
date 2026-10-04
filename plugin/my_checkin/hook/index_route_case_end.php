@@ -1,0 +1,1 @@
+		case 'checkin': include _include(APP_PATH.'plugin/my_checkin/route/checkin.php'); break;

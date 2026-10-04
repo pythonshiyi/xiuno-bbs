@@ -1,0 +1,153 @@
+<?php
+// ============================================================
+// Resonance 共鸣 —— SEO / 社交分享 / 结构化数据
+// ============================================================
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$theme_setting = theme_resonance_setting();
+
+// 非收录页面：个人中心 / 发帖 / 版主 / 登录注册等（对搜索引擎一律 noindex）
+$resonance_route  = isset($route) ? $route : '';
+$resonance_action = isset($action) ? $action : '';
+$resonance_noindex = in_array($resonance_route, array('my', 'post', 'mod', 'attach'), TRUE)
+	|| ($resonance_route === 'user' && in_array($resonance_action, array('login', 'create', 'resetpw', 'logout'), TRUE));
+if($resonance_noindex) {
+	echo '<meta name="robots" content="noindex,follow">' . "\n";
+}
+
+if(!empty($theme_setting['enable_seo'])):
+
+	// 站点采用 “/?route.htm” 形式，规范链接直接基于当前请求 URI（去掉片段）
+	$seo_base = rtrim(http_url_path(), '/');
+	$seo_request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
+	$seo_hash = strpos($seo_request_uri, '#');
+	$seo_hash !== FALSE AND $seo_request_uri = substr($seo_request_uri, 0, $seo_hash);
+	$seo_url = $seo_base . '/' . ltrim($seo_request_uri, '/');
+
+	$seo_title = !empty($header['title']) ? strip_tags($header['title']) : $conf['sitename'];
+	$seo_description = !empty($header['description']) ? strip_tags($header['description']) : strip_tags($conf['sitebrief']);
+	$seo_keywords = !empty($header['keywords']) ? strip_tags($header['keywords']) : '';
+
+	// 分享图：优先主题自定义 Logo，其次站点 Logo，统一转为绝对地址
+	$seo_logo_src = !empty($theme_setting['logo_url']) ? $theme_setting['logo_url']
+		: (!empty($conf['logo_pc_url']) ? $conf['logo_pc_url'] : 'view/img/logo.png');
+	$seo_image = preg_match('#^https?://#i', $seo_logo_src) ? $seo_logo_src : $seo_base . '/' . ltrim($seo_logo_src, '/');
+
+	$is_thread = ($route == 'thread' && !empty($thread) && !empty($tid));
+	if($is_thread) {
+		$seo_type = 'article';
+		// 优先取正文第一张图片作为分享图
+		if(!empty($first['filelist']) && is_array($first['filelist'])) {
+			foreach($first['filelist'] as $file) {
+				if(!empty($file['isimage']) && !empty($file['url'])) {
+					$img = $file['url'];
+					$seo_image = preg_match('#^https?://#i', $img) ? $img : $seo_base . '/' . ltrim($img, '/');
+					break;
+				}
+			}
+		}
+	} else {
+		$seo_type = 'website';
+	}
+	$seo_sitename = strip_tags($conf['sitename']);
+?>
+<!-- Canonical URL -->
+<link rel="canonical" href="<?php echo htmlspecialchars($seo_url, ENT_QUOTES); ?>" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="<?php echo $seo_type; ?>" />
+<meta property="og:url" content="<?php echo htmlspecialchars($seo_url, ENT_QUOTES); ?>" />
+<meta property="og:title" content="<?php echo htmlspecialchars($seo_title, ENT_QUOTES); ?>" />
+<meta property="og:description" content="<?php echo htmlspecialchars($seo_description, ENT_QUOTES); ?>" />
+<meta property="og:image" content="<?php echo htmlspecialchars($seo_image, ENT_QUOTES); ?>" />
+<meta property="og:image:alt" content="<?php echo htmlspecialchars($seo_title, ENT_QUOTES); ?>" />
+<meta property="og:site_name" content="<?php echo htmlspecialchars($seo_sitename, ENT_QUOTES); ?>" />
+<meta property="og:locale" content="<?php echo $conf['lang'] == 'zh-cn' ? 'zh_CN' : $conf['lang']; ?>" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<?php if(!empty($theme_setting['twitter_site'])) { ?>
+<meta name="twitter:site" content="<?php echo htmlspecialchars($theme_setting['twitter_site'], ENT_QUOTES); ?>" />
+<?php } ?>
+<meta name="twitter:title" content="<?php echo htmlspecialchars($seo_title, ENT_QUOTES); ?>" />
+<meta name="twitter:description" content="<?php echo htmlspecialchars($seo_description, ENT_QUOTES); ?>" />
+<meta name="twitter:image" content="<?php echo htmlspecialchars($seo_image, ENT_QUOTES); ?>" />
+<?php
+// ---------- Schema.org JSON-LD ----------
+// 通过 json_encode 生成合法 JSON，避免手工拼接导致的转义错误。
+$graph = array();
+
+if($is_thread) {
+	$graph[] = array(
+		'@context' => 'https://schema.org',
+		'@type' => 'DiscussionForumPosting',
+		'headline' => strip_tags($thread['subject']),
+		'image' => $seo_image,
+		'url' => $seo_url,
+		'mainEntityOfPage' => array('@type' => 'WebPage', '@id' => $seo_url),
+		'commentCount' => (int)$thread['posts'],
+		'articleSection' => !empty($forum['name']) ? strip_tags($forum['name']) : '',
+		'isPartOf' => !empty($forum) ? array(
+			'@type' => 'Forum',
+			'name' => strip_tags($forum['name']),
+			'url' => $seo_base.'/'.url("forum-$fid"),
+		) : array('@type' => 'WebSite', 'name' => $seo_sitename, 'url' => $seo_base.'/'),
+		'author' => array(
+			'@type' => 'Person',
+			'name' => isset($thread['username']) ? $thread['username'] : '',
+			'url' => $seo_base.'/'.url("user-$thread[uid]"),
+		),
+		'publisher' => array(
+			'@type' => 'Organization',
+			'name' => $seo_sitename,
+			'logo' => array('@type' => 'ImageObject', 'url' => $seo_image),
+		),
+		'datePublished' => date('c', $thread['create_date']),
+		'dateModified' => date('c', $thread['last_date']),
+		'interactionStatistic' => array(
+			'@type' => 'InteractionCounter',
+			'interactionType' => 'https://schema.org/CommentAction',
+			'userInteractionCount' => (int)$thread['posts'],
+		),
+	);
+
+	if(!empty($forum)) {
+		$graph[] = array(
+			'@context' => 'https://schema.org',
+			'@type' => 'BreadcrumbList',
+			'itemListElement' => array(
+				array('@type' => 'ListItem', 'position' => 1, 'name' => '首页', 'item' => $seo_base . '/'),
+				array('@type' => 'ListItem', 'position' => 2, 'name' => strip_tags($forum['name']), 'item' => $seo_base.'/'.url("forum-$fid")),
+				array('@type' => 'ListItem', 'position' => 3, 'name' => strip_tags($thread['subject']), 'item' => $seo_url),
+			),
+		);
+	}
+} else {
+	$graph[] = array(
+		'@context' => 'https://schema.org',
+		'@type' => 'WebSite',
+		'url' => $seo_base . '/',
+		'name' => $seo_sitename,
+		'description' => $seo_description,
+	);
+
+	// 版块页：补面包屑结构化数据
+	if($route == 'forum' && !empty($forum)) {
+		$graph[] = array(
+			'@context' => 'https://schema.org',
+			'@type' => 'BreadcrumbList',
+			'itemListElement' => array(
+				array('@type' => 'ListItem', 'position' => 1, 'name' => '首页', 'item' => $seo_base . '/'),
+				array('@type' => 'ListItem', 'position' => 2, 'name' => strip_tags($forum['name']), 'item' => $seo_base.'/'.url("forum-$fid")),
+			),
+		);
+	}
+}
+
+$json_flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+foreach($graph as $node) {
+	echo '<script type="application/ld+json">'.json_encode($node, $json_flags).'</script>'."\n";
+}
+?>
+<?php endif; ?>

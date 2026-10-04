@@ -1,0 +1,6 @@
+<?php
+if(function_exists('my_interaction_like_button')) {
+	echo my_interaction_like_button('thread', $thread['tid'], $thread['uid']);
+	echo my_interaction_favorite_button($thread['tid'], $thread['uid']);
+}
+?>

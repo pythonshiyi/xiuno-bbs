@@ -1,0 +1,71 @@
+<template include="./view/htm/my.template.htm">
+	<slot name="my_body">
+		<?php
+		$credit_name = htmlspecialchars($setting['credits_name'], ENT_QUOTES);
+		$credit_unit = htmlspecialchars($setting['credits_unit'], ENT_QUOTES);
+		$credit_icon = htmlspecialchars($setting['credits_icon'], ENT_QUOTES);
+		?>
+		<div class="row">
+			<div class="col-12">
+				<div class="row mb-3">
+					<div class="col-4">
+						<div class="card text-center mb-0">
+							<div class="card-body py-3">
+								<div class="text-muted small">当前余额</div>
+								<div class="h4 mb-0 text-primary"><i class="<?php echo $credit_icon;?>"></i> <?php echo intval($user['credits']);?> <small class="text-muted"><?php echo $credit_unit;?></small></div>
+							</div>
+						</div>
+					</div>
+					<div class="col-4">
+						<div class="card text-center mb-0">
+							<div class="card-body py-3">
+								<div class="text-muted small">累计获得</div>
+								<div class="h4 mb-0 text-success">+<?php echo $income;?></div>
+							</div>
+						</div>
+					</div>
+					<div class="col-4">
+						<div class="card text-center mb-0">
+							<div class="card-body py-3">
+								<div class="text-muted small">累计消耗</div>
+								<div class="h4 mb-0 text-danger">-<?php echo $outcome;?></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<table class="table table-striped table-hover small">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>变动</th>
+							<th>余额</th>
+							<th>说明</th>
+							<th>时间</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if($loglist) { foreach($loglist as $log) { ?>
+						<tr>
+							<td><?php echo intval($log['logid']);?></td>
+							<td class="<?php echo $log['credits'] > 0 ? 'text-success' : 'text-danger';?>">
+								<?php echo $log['credits'] > 0 ? '+'.intval($log['credits']) : intval($log['credits']);?>
+							</td>
+							<td><?php echo intval($log['balance']);?></td>
+							<td><?php echo htmlspecialchars($log['message'], ENT_QUOTES);?></td>
+							<td><?php echo date('Y-m-d H:i:s', intval($log['create_date']));?></td>
+						</tr>
+						<?php }} else { ?>
+						<tr><td colspan="5" class="text-center text-muted py-4">还没有<?php echo $credit_name;?>记录，快去参与社区互动吧～</td></tr>
+						<?php } ?>
+					</tbody>
+				</table>
+				<nav><ul class="pagination justify-content-center"><?php echo $pagination; ?></ul></nav>
+			</div>
+		</div>
+	</slot>
+</template>
+
+<script>
+$('a[data-active="my-credits"]').addClass('active');
+</script>

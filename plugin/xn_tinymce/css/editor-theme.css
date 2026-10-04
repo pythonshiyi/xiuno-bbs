@@ -1,0 +1,135 @@
+/* ============================== editor-theme.css ==============================
+   TinyMCE 7 外壳（.tox 位于主文档内）主题适配：全部用主题令牌驱动，
+   自动跟随 <html data-theme> 的深浅色与配色预设。 */
+
+.tox-tinymce{
+	border:1px solid var(--border-color) !important;
+	border-radius:var(--radius-lg) !important;
+	background:var(--bg-card) !important;
+	overflow:hidden;
+	font-family:var(--font-stack);
+	box-shadow:var(--shadow-sm);
+}
+.tox .tox-editor-header{
+	background:var(--bg-card) !important;
+	border-bottom:1px solid var(--border-color) !important;
+	box-shadow:none !important;
+}
+.tox .tox-menubar,
+.tox .tox-toolbar,
+.tox .tox-toolbar-overlord,
+.tox .tox-toolbar__overflow,
+.tox .tox-toolbar__primary{
+	background:var(--bg-card) !important;
+	background-image:none !important;
+	border-color:var(--border-color) !important;
+}
+.tox .tox-tbtn,
+.tox .tox-mbtn{
+	color:var(--text-main) !important;
+	border-radius:var(--radius-sm) !important;
+}
+.tox .tox-tbtn svg,.tox .tox-mbtn svg,.tox .tox-tbtn__select-chevron svg{ fill:currentColor !important; }
+.tox .tox-tbtn:hover,.tox .tox-mbtn:hover:not(:disabled){ background:var(--bg-input) !important; color:var(--text-strong) !important; }
+.tox .tox-tbtn--enabled,.tox .tox-tbtn--enabled:hover,.tox .tox-tbtn:active{
+	background:color-mix(in srgb, var(--accent-primary) 15%, transparent) !important;
+	color:var(--accent-primary) !important;
+}
+.tox .tox-split-button{ border-radius:var(--radius-sm) !important; }
+.tox .tox-tbtn__select-label{ color:inherit !important; }
+
+.tox .tox-statusbar{
+	background:var(--bg-card) !important;
+	border-top:1px solid var(--border-color) !important;
+	color:var(--text-muted) !important;
+}
+.tox .tox-statusbar a,.tox .tox-statusbar__path-item,.tox .tox-statusbar__wordcount{ color:var(--text-muted) !important; }
+.tox .tox-statusbar__resize-handle svg{ fill:var(--text-muted) !important; }
+
+.tox .tox-edit-area,.tox .tox-edit-area__iframe,.tox .tox-sidebar{ background:var(--bg-card) !important; }
+
+/* 下拉 / 集合 / 工具栏浮层 */
+.tox .tox-menu,.tox .tox-collection,.tox .tox-collection__group{ background:var(--bg-elevated) !important; color:var(--text-main) !important; }
+.tox .tox-collection__item{ color:var(--text-main) !important; border-radius:var(--radius-sm) !important; }
+.tox .tox-collection__item-label{ color:inherit !important; }
+.tox .tox-collection__item-accessory{ color:var(--text-muted) !important; }
+.tox .tox-collection__item--active,.tox .tox-collection__item:hover{ background:var(--bg-input) !important; color:var(--text-strong) !important; }
+.tox .tox-collection__item--enabled{ background:color-mix(in srgb, var(--accent-primary) 14%, transparent) !important; color:var(--accent-primary) !important; }
+.tox .tox-collection__item-checkmark svg,.tox .tox-collection__item-icon svg{ fill:currentColor !important; }
+.tox .tox-collection--toolbar .tox-collection__item--active{ background:var(--bg-input) !important; }
+
+/* 对话框 */
+.tox .tox-dialog{
+	background:var(--bg-elevated) !important; color:var(--text-main) !important;
+	border:1px solid var(--border-color) !important; border-radius:var(--radius-lg) !important;
+	box-shadow:var(--shadow-pop) !important;
+}
+.tox .tox-dialog__header,.tox .tox-dialog__footer{ background:var(--bg-elevated) !important; border-color:var(--border-color) !important; }
+.tox .tox-dialog__title{ color:var(--text-strong) !important; }
+.tox .tox-label,.tox .tox-dialog__body-content,.tox .tox-dialog__body-nav-item{ color:var(--text-main) !important; }
+.tox .tox-dialog__body-nav-item--active{ color:var(--accent-primary) !important; border-bottom-color:var(--accent-primary) !important; }
+.tox .tox-textfield,.tox .tox-textarea,.tox .tox-selectfield select,.tox .tox-listboxfield .tox-listbox,.tox .tox-number-input input{
+	background:var(--bg-input) !important; color:var(--text-main) !important;
+	border:1px solid var(--border-color) !important; border-radius:var(--radius-sm) !important;
+}
+.tox .tox-textfield:focus,.tox .tox-textarea:focus,.tox .tox-selectfield select:focus{
+	border-color:var(--accent-primary) !important; box-shadow:0 0 0 2px var(--accent-glow) !important;
+}
+.tox .tox-button{ border-radius:var(--radius-pill) !important; }
+.tox .tox-button--secondary{ background:var(--bg-input) !important; color:var(--text-main) !important; border-color:var(--border-color) !important; }
+.tox .tox-button--secondary:hover{ background:var(--border-strong) !important; }
+.tox .tox-button--primary{ background:var(--grad) !important; color:#fff !important; border:none !important; }
+.tox .tox-button--naked{ color:var(--text-muted) !important; }
+.tox .tox-button--naked:hover{ color:var(--text-strong) !important; }
+.tox .tox-dialog-wrap__backdrop{ background:var(--bg-overlay) !important; }
+
+/* 富文本下拉（字号/字体/块级）在窄屏自适应 */
+.tox .tox-tbtn--bespoke .tox-tbtn__select-label{ width:auto !important; max-width:7rem; }
+
+/* ---------- 对话框内部控件（图片/链接/表格/取色） ---------- */
+.tox .tox-form__group{ margin-bottom:12px; }
+.tox .tox-form__group .tox-label{ color:var(--text-main) !important; }
+.tox .tox-form__grid{ gap:12px; }
+
+/* 复选框 */
+.tox .tox-checkbox__label{ color:var(--text-main) !important; }
+.tox .tox-checkbox__icons .tox-checkbox-icon__unchecked svg,
+.tox .tox-checkbox__icons .tox-checkbox-icon__checked svg,
+.tox .tox-checkbox__icons .tox-checkbox-icon__indeterminate svg{ fill:currentColor !important; }
+.tox .tox-checkbox__input:focus + .tox-checkbox__icons .tox-checkbox-icon__box{ box-shadow:0 0 0 2px var(--accent-glow) !important; }
+
+/* 锚点栏 */
+.tox .tox-anchorbar{ background:var(--bg-elevated) !important; border-bottom:1px solid var(--border-color) !important; }
+.tox .tox-anchorbar .tox-tbtn{ color:var(--text-main) !important; }
+
+/* 插入表格选择器 */
+.tox .tox-insert-table-picker{ background:var(--bg-elevated) !important; }
+.tox .tox-insert-table-picker > div{ border-color:var(--border-color) !important; }
+.tox .tox-insert-table-picker .tox-insert-table-picker__selected{ background:color-mix(in srgb, var(--accent-primary) 30%, transparent) !important; border-color:var(--accent-primary) !important; }
+.tox .tox-insert-table-picker__label{ color:var(--text-muted) !important; }
+
+/* 取色板 */
+.tox .tox-swatches{ background:var(--bg-elevated) !important; }
+.tox .tox-swatches__picker-btn{ color:var(--text-main) !important; }
+.tox .tox-swatch{ border-color:var(--border-color) !important; }
+.tox .tox-swatch:hover,.tox .tox-swatch:focus{ box-shadow:0 0 0 2px var(--accent-glow) !important; }
+.tox .tox-swatch--remove svg{ fill:var(--c-danger) !important; }
+.tox .tox-swatches__row{ background:transparent !important; }
+
+/* 滑杆（图片尺寸 / 不透明度） */
+.tox .tox-slider__rail{ background:var(--bg-input) !important; border-color:var(--border-color) !important; }
+.tox .tox-slider__handle{ background:var(--accent-primary) !important; border-color:var(--accent-primary) !important; }
+.tox .tox-slider__labels{ color:var(--text-muted) !important; }
+
+/* 加载指示 */
+.tox .tox-throbber{ background:var(--bg-overlay) !important; }
+.tox .tox-throbber__busy-spinner{ color:var(--accent-primary) !important; }
+.tox .tox-throbber__busy-spinner svg{ fill:var(--accent-primary) !important; }
+
+/* 集合网格（取色/表情等）与横向工具条 */
+.tox .tox-collection--horizontal,.tox .tox-collection--grid,.tox .tox-collection--list{ background:var(--bg-elevated) !important; }
+.tox .tox-collection--horizontal .tox-collection__group{ border-right-color:var(--border-color) !important; }
+.tox .tox-collection__item-caret svg{ fill:currentColor !important; }
+
+/* 链接/图片对话框中的选择框与下拉箭头 */
+.tox .tox-listbox__select-chevron svg,.tox .tox-selectfield__select + .tox-selectfield__icon svg{ fill:currentColor !important; }

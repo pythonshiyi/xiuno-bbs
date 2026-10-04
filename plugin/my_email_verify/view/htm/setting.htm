@@ -1,0 +1,96 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="card-title">邮箱验证增强 - 设置</h4>
+                <form action="<?php echo url('plugin-setting-my_email_verify');?>" method="post">
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">启用增强：</label>
+                        <div class="col-sm-9">
+                            <label class="custom-control custom-checkbox custom-control-inline">
+                                <input type="checkbox" class="custom-control-input" name="enable" value="1" <?php echo !empty($setting['enable']) ? 'checked' : '';?>>
+                                <span class="custom-control-label">开启安全校验与主题邮件</span>
+                            </label>
+                            <div class="text-muted small">关闭后本插件对所有校验与邮件模板均不生效。</div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">邮箱白名单：</label>
+                        <div class="col-sm-9">
+                            <label class="custom-control custom-checkbox custom-control-inline mb-2">
+                                <input type="checkbox" class="custom-control-input" name="whitelist_enable" value="1" <?php echo !empty($setting['whitelist_enable']) ? 'checked' : '';?>>
+                                <span class="custom-control-label">启用域名白名单限制</span>
+                            </label>
+                            <textarea name="whitelist_domains" class="form-control" rows="3"><?php echo htmlspecialchars($setting['whitelist_domains'], ENT_QUOTES);?></textarea>
+                            <small class="form-text text-muted">使用竖线 |、逗号或空格分隔，例如: qq.com|163.com|gmail.com。留空表示不限制。</small>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">单 IP 每小时限制：</label>
+                        <div class="col-sm-4">
+                            <input type="number" name="limit_ip_hour" class="form-control" value="<?php echo intval($setting['limit_ip_hour']);?>" min="0">
+                            <small class="form-text text-muted">0 = 不限制</small>
+                        </div>
+                        <label class="col-sm-2 col-form-label">单邮箱每小时限制：</label>
+                        <div class="col-sm-3">
+                            <input type="number" name="limit_email_hour" class="form-control" value="<?php echo intval($setting['limit_email_hour']);?>" min="0">
+                            <small class="form-text text-muted">0 = 不限制</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">最小操作间隔（秒）：</label>
+                        <div class="col-sm-4">
+                            <input type="number" name="min_seconds" class="form-control" value="<?php echo intval($setting['min_seconds']);?>" min="0">
+                            <small class="form-text text-muted">从打开注册页到提交/发送需经过的最短时间，用于拦截脚本。0 = 关闭。</small>
+                        </div>
+                        <label class="col-sm-2 col-form-label">验证码有效期（分钟）：</label>
+                        <div class="col-sm-3">
+                            <input type="number" name="code_expire_minutes" class="form-control" value="<?php echo intval($setting['code_expire_minutes']);?>" min="0" max="1440">
+                            <small class="form-text text-muted">超时作废，需重新获取。0 = 不校验。</small>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="mb-3">邮件模板</h5>
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">邮件标题：</label>
+                        <div class="col-sm-9">
+                            <input type="text" name="email_subject" class="form-control" value="<?php echo htmlspecialchars($setting['email_subject'], ENT_QUOTES);?>">
+                            <small class="form-text text-muted">可用占位符：{sitename} {code}</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label">邮件正文 (HTML)：</label>
+                        <div class="col-sm-9">
+                            <textarea name="email_template" class="form-control" rows="10" placeholder="留空则使用内置炼丹主题模板"><?php echo htmlspecialchars($setting['email_template'], ENT_QUOTES);?></textarea>
+                            <small class="form-text text-muted">可用占位符：{code} {sitename} {year} {minutes}。留空使用内置模板。</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-sm-12">
+                            <button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在保存...">保存设置</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$('form').on('submit', function(){
+    var jform = $(this), jsubmit = $('#submit');
+    jsubmit.button('loading');
+    $.xpost(jform.attr('action'), jform.serialize(), function(code, message) {
+        $.alert(message);
+        jsubmit.button('reset');
+    });
+    return false;
+});
+</script>

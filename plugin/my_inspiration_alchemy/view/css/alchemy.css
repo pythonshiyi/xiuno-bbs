@@ -1,0 +1,415 @@
+/* ==========================================================================
+   炼丹池 v3.0 —— 开炉仪式感 UI
+   ========================================================================== */
+:root{
+	--al-primary: var(--accent-primary, #0071e3);
+	--al-secondary: var(--accent-secondary, #5e5ce6);
+	--al-card: var(--bg-card, #fff);
+	--al-text: var(--text-main, #1d1d1f);
+	--al-muted: var(--text-muted, #86868b);
+	--al-border: var(--border-color, rgba(0,0,0,.08));
+	--al-input: var(--bg-input, #f2f2f7);
+	--al-radius: 16px;
+	--al-glow: color-mix(in srgb, var(--al-primary) 55%, transparent);
+	/* 稀有度（浅色：加深以保证对比度） */
+	--rc-fan:#5b6470; --rc-liang:#0f9d58; --rc-shang:#0a66d6; --rc-zhen:#8a2be2; --rc-xian:#a9790a; --rc-hidden:#dc2647;
+	/* 称号等级 */
+	--tier1:#0f9d58; --tier2:#0a66d6; --tier3:#8a2be2; --tier4:#a9790a;
+	/* 药引语义色 */
+	--el-jun:#d92d43; --el-chen:#0f9d58; --el-zuo:#b7791f; --el-shi:#0a66d6; --el-heaven:#7c3aed;
+}
+[data-theme="dark"]{
+	/* 稀有度（深色：霓虹亮色） */
+	--rc-fan:#9aa0a6; --rc-liang:#4cd964; --rc-shang:#0a84ff; --rc-zhen:#bf5af2; --rc-xian:#ffd60a; --rc-hidden:#ff375f;
+	--tier1:#4cd964; --tier2:#0a84ff; --tier3:#bf5af2; --tier4:#ffd60a;
+	--el-jun:#ff4757; --el-chen:#2ed573; --el-zuo:#ffa502; --el-shi:#1e90ff; --el-heaven:#a29bfe;
+}
+/* 稀有度类：设置 --rc，供组件用 currentColor / var(--rc) */
+.rc-fan{--rc:var(--rc-fan)} .rc-liang{--rc:var(--rc-liang)} .rc-shang{--rc:var(--rc-shang)}
+.rc-zhen{--rc:var(--rc-zhen)} .rc-xian{--rc:var(--rc-xian)} .rc-hidden{--rc:var(--rc-hidden)}
+.al-wrap{ color: var(--al-text); }
+.al-card{ background: var(--al-card); border:1px solid var(--al-border); border-radius: var(--al-radius); box-shadow: var(--shadow-card, 0 4px 20px rgba(0,0,0,.05)); }
+.al-muted{ color: var(--al-muted); }
+
+/* ---------------- Hero ---------------- */
+.al-hero{ padding: 22px 20px; margin-bottom: 18px; position: relative; overflow: hidden; }
+.al-hero::after{ content:''; position:absolute; inset:0; background:
+	radial-gradient(600px 200px at 10% -20%, var(--al-glow), transparent 60%),
+	radial-gradient(500px 200px at 100% 0%, color-mix(in srgb, var(--al-secondary) 35%, transparent), transparent 60%);
+	pointer-events:none; opacity:.5; }
+.al-hero h1{ font-size: 1.9rem; font-weight: 900; letter-spacing: 2px; margin:0; }
+.al-hero .al-sub{ color: var(--al-secondary); font-size: .82rem; letter-spacing: 2px; margin-top:6px; }
+.al-hero .al-nav{ position:relative; z-index:1; }
+.al-hero .al-nav a{ color: var(--al-muted); text-decoration:none; margin-left:14px; font-size:.9rem; }
+.al-hero .al-nav a:hover{ color: var(--al-primary); }
+.al-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; position:relative; z-index:1; }
+.al-chipstat{ font-size:.78rem; padding:5px 12px; border-radius:999px; background: var(--al-input); border:1px solid var(--al-border); color: var(--al-muted); }
+.al-chipstat b{ color: var(--al-text); }
+
+/* ---------------- Grid ---------------- */
+.al-grid{ display:grid; grid-template-columns: 1.15fr .85fr; gap:18px; align-items:start; }
+@media (max-width: 992px){ .al-grid{ grid-template-columns: 1fr; } }
+.al-stage{ position: sticky; top: 74px; }
+@media (max-width: 992px){ .al-stage{ position: static; } }
+
+/* ---------------- Forge ---------------- */
+.al-forge{ padding: 16px; }
+.al-furnace-box{
+	position: relative; border-radius: var(--al-radius);
+	background: radial-gradient(120% 120% at 50% -10%, #20124a 0%, #0b0b16 55%, #06060b 100%);
+	padding: 22px 16px 14px; text-align:center;
+}
+.al-furnace-box > *{ position:relative; z-index:1; } /* keep text above effects */
+.al-furnace{ position: relative; width: 190px; height: 190px; margin: 0 auto; display:flex; align-items:center; justify-content:center; }
+.al-core{ width: 104px; height:104px; border-radius:50%;
+	background: radial-gradient(circle at 50% 40%, #fff6, transparent 55%), radial-gradient(circle, var(--al-primary), var(--al-secondary) 70%, transparent);
+	box-shadow: 0 0 45px var(--al-secondary), inset 0 0 30px #fff3; opacity:.9; transition: all .4s; }
+.al-ring{ position:absolute; border-radius:50%; border:2px solid transparent; }
+.al-ring.r1{ width:150px;height:150px; border-top-color: var(--al-primary); border-bottom-color: var(--al-secondary); animation: alSpin 9s linear infinite; }
+.al-ring.r2{ width:188px;height:188px; border-left-color: var(--al-primary); border-right-color: var(--al-secondary); opacity:.5; animation: alSpin 16s linear infinite reverse; }
+.al-ring.r3{ width:120px;height:120px; border-style:dashed; border-color:#ffffff22; animation: alSpin 24s linear infinite; }
+@keyframes alSpin{ to{ transform: rotate(360deg); } }
+.al-spark{ position:absolute; bottom: 40px; width:3px; height:3px; border-radius:50%; background: var(--al-primary); box-shadow:0 0 8px var(--al-primary); opacity:0; }
+.al-furnace.on .al-spark{ animation: alRise 2.6s linear infinite; }
+@keyframes alRise{ 0%{ transform: translateY(0) scale(.6); opacity:0; } 20%{ opacity:.9; } 100%{ transform: translateY(-120px) scale(1.1); opacity:0; } }
+.al-furnace.on .al-core{ animation: alThrob .55s ease-in-out infinite; }
+@keyframes alThrob{ 0%,100%{ transform:scale(1); box-shadow:0 0 45px var(--al-secondary), inset 0 0 30px #fff3; } 50%{ transform:scale(1.09); box-shadow:0 0 120px var(--al-primary), inset 0 0 40px #fff5; } }
+
+.al-stagelog{ min-height: 22px; color:#cfe9ff; font-family: ui-monospace, monospace; font-size:.82rem; letter-spacing:1px; margin-top:10px; opacity:.85; }
+.al-fire-mini{ margin-top:12px; font-size:.72rem; color:#ffffff88; letter-spacing:1px; }
+.al-fire-mini b{ color: var(--al-primary); }
+
+/* ---------------- Section title ---------------- */
+.al-sec{ margin: 16px 0 8px; font-size:.82rem; font-weight:700; letter-spacing:1px; color: var(--al-muted); display:flex; align-items:center; gap:8px; }
+.al-sec::before{ content:''; width:4px; height:14px; border-radius:2px; background: linear-gradient(var(--al-primary),var(--al-secondary)); display:inline-block; }
+
+/* ---------------- Chips (recipes / detox / heaven) ---------------- */
+.al-chips-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.al-pick{ font-size:.82rem; padding:6px 12px; border-radius:999px; border:1px solid var(--al-border); background: var(--al-input); color: var(--al-text); cursor:pointer; transition: all .18s; user-select:none; }
+.al-pick:hover{ border-color: var(--al-primary); color: var(--al-primary); }
+.al-pick.active{ background: linear-gradient(135deg,var(--al-primary),var(--al-secondary)); color:#fff; border-color: transparent; box-shadow: 0 4px 14px var(--al-glow); }
+.al-pick .rare{ font-size:.65rem; opacity:.8; margin-left:4px; }
+.al-pick.daily{ border-color: var(--al-secondary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--al-secondary) 22%, transparent); }
+/* 丹方折叠：默认隐藏超出数量的 chip，展开后显示 */
+.al-chip-extra{ display:none !important; }
+.al-chips-row.expanded .al-chip-extra{ display:inline-block !important; }
+.al-chips-toggle{
+	display:inline-flex; align-items:center; gap:6px;
+	margin-top:10px; padding:6px 14px;
+	font-size:.8rem; font-weight:600; cursor:pointer;
+	color:var(--al-muted); background:transparent;
+	border:1px dashed var(--al-border);
+	transition:color .18s, border-color .18s;
+}
+.al-chips-toggle:hover{ color:var(--al-primary); border-color:var(--al-primary); }
+.al-chips-toggle .caret{ font-size:.8em; line-height:1; transition:transform .2s; }
+.al-chips-toggle.open .caret{ transform:rotate(180deg); }
+.al-pick:focus-visible,.al-cta:focus-visible,.al-slot .dice:focus-visible,.al-mute:focus-visible,.al-fire:focus-visible{ outline:2px solid var(--al-primary); outline-offset:2px; }
+
+/* ---------------- Slots ---------------- */
+.al-slots{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.al-slot{ position:relative; border:1px solid var(--al-border); border-radius:12px; padding:10px 12px; background: var(--al-input); transition: border-color .2s, box-shadow .2s; }
+.al-slot:focus-within{ border-color: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.al-slot .lb{ font-size:.78rem; font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+.al-slot .lb .dot{ width:8px;height:8px;border-radius:50%; background: currentColor; box-shadow:0 0 8px currentColor; }
+.al-slot .dice{ position:absolute; right:8px; top:8px; border:none; background:transparent; color: var(--al-muted); cursor:pointer; font-size:.9rem; padding:2px 5px; border-radius:6px; }
+.al-slot .dice:hover{ color: var(--al-primary); background: rgba(127,127,127,.15); }
+.al-slot input{ border:none !important; background:transparent !important; padding:0 !important; height:auto !important; box-shadow:none !important; color: var(--al-text) !important; font-size:.95rem; }
+.al-slot input::placeholder{ color: var(--al-muted); }
+
+/* ---------------- Fire gauge ---------------- */
+.al-fire-row{ display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; }
+.al-fire{ -webkit-appearance:none; appearance:none; width:100%; height:8px; border-radius:999px; background: linear-gradient(90deg,#4cd964,#ffcc00,#ff375f); outline:none; }
+.al-fire::-webkit-slider-thumb{ -webkit-appearance:none; width:20px;height:20px;border-radius:50%; background:#fff; border:2px solid var(--al-primary); box-shadow:0 0 10px var(--al-glow); cursor:pointer; }
+.al-fire::-moz-range-thumb{ width:18px;height:18px;border-radius:50%; background:#fff; border:2px solid var(--al-primary); cursor:pointer; }
+.al-fire-val{ font-family: ui-monospace, monospace; font-weight:700; color: var(--al-primary); min-width:74px; text-align:right; }
+
+/* ---------------- CTA ---------------- */
+.al-actions{ display:flex; gap:12px; margin-top:16px; }
+.al-cta{ flex:1; border:none; border-radius:12px; padding:14px 18px; font-weight:800; letter-spacing:1px; cursor:pointer; color:#fff;
+	background: linear-gradient(135deg, var(--al-primary), var(--al-secondary)); box-shadow: 0 8px 24px var(--al-glow); transition: transform .12s, opacity .2s; }
+.al-cta:hover{ opacity:.94; }
+.al-cta:active{ transform: scale(.98); }
+.al-cta:disabled{ opacity:.5; cursor:not-allowed; box-shadow:none; }
+.al-cta.ghost{ background:transparent; color: var(--al-primary); border:2px solid var(--al-primary); box-shadow:none; flex:0 0 auto; }
+
+/* ---------------- Stage ---------------- */
+.al-stage-card{ padding: 16px; min-height: 320px; }
+.al-legend{ display:flex; flex-wrap:wrap; gap:6px; }
+.al-legend .lg{ font-size:.72rem; padding:3px 10px; border-radius:999px; border:1px solid currentColor; }
+.al-empty{ text-align:center; padding: 26px 10px; }
+.al-empty .big{ font-size:2.6rem; opacity:.5; }
+.al-empty .t{ margin-top:8px; color: var(--al-muted); font-size:.9rem; }
+.al-recent{ margin-top:16px; border-top:1px dashed var(--al-border); padding-top:12px; text-align:left; }
+.al-recent .it{ display:flex; align-items:center; gap:8px; padding:6px 0; font-size:.82rem; color: var(--al-muted); text-decoration:none; }
+.al-recent .it:hover{ color: var(--al-text); }
+.al-recent .dot{ width:9px;height:9px;border-radius:50%; flex:0 0 auto; }
+.al-recent .nm{ color: var(--al-text); font-weight:600; }
+
+/* ---------------- Result ---------------- */
+.al-result{ display:none; }
+.al-pill{ color: var(--rc, var(--al-primary)); text-align:center; padding: 26px 16px; border-radius: var(--al-radius); border:1px solid currentColor; position:relative; overflow:hidden; margin-bottom:14px; }
+.al-pill::before{ content:''; position:absolute; inset:-40% -10% auto; height:120%; background: radial-gradient(closest-side, currentColor, transparent 70%); opacity:.12; }
+.al-pill .grade{ font-size:1.7rem; font-weight:900; letter-spacing:3px; }
+.al-pill .nm{ font-size:1.25rem; font-weight:800; margin-top:6px; }
+.al-pill .meta{ font-size:.78rem; color: var(--al-muted); margin-top:8px; }
+.al-pill .desc{ margin-top:8px; font-size:.86rem; }
+.al-pill.hi{ animation: alPop .6s cubic-bezier(.2,.9,.2,1), alGlow 1.6s ease-in-out infinite alternate; }
+@keyframes alPop{ 0%{ transform:scale(.9); opacity:0; } 60%{ transform:scale(1.03);} 100%{ transform:scale(1); opacity:1; } }
+@keyframes alGlow{ from{ box-shadow:0 0 10px currentColor; } to{ box-shadow:0 0 34px currentColor; } }
+
+.al-tabs{ display:flex; gap:6px; border-bottom:1px solid var(--al-border); margin-bottom:12px; }
+.al-tabs button{ border:none; background:transparent; color: var(--al-muted); font-weight:600; padding:8px 14px; cursor:pointer; border-bottom:2px solid transparent; }
+.al-tabs button.active{ color: var(--al-primary); border-bottom-color: var(--al-primary); }
+.al-pane{ display:none; }
+.al-pane.active{ display:block; }
+.al-content{ white-space:pre-wrap; line-height:1.85; max-height: 42vh; overflow:auto; }
+.al-content.mono{ font-family: ui-monospace, monospace; font-size:.88rem; background: var(--al-input); padding:12px; border-radius:10px; }
+.al-actions2{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.al-actions2 .btn{ border-radius:10px; }
+.al-titles{ margin-top:10px; }
+
+/* ---------------- Confetti ---------------- */
+.al-confetti{ position:fixed; inset:0; pointer-events:none; z-index:2000; overflow:hidden; }
+.al-confetti i{ position:absolute; top:-12px; width:8px; height:14px; border-radius:2px; opacity:.95; animation: alFall linear forwards; }
+@keyframes alFall{ to{ transform: translateY(105vh) rotate(720deg); opacity:0; } }
+
+/* ---------------- 今日限定 / 丹运值 / 静音 ---------------- */
+.al-daily{ display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:10px; margin-bottom:12px; font-size:.84rem;
+	background: linear-gradient(135deg, color-mix(in srgb, var(--al-primary) 16%, transparent), color-mix(in srgb, var(--al-secondary) 16%, transparent));
+	border:1px solid var(--al-border); }
+.al-daily b{ color: var(--al-secondary); }
+.al-pity{ margin-top:12px; }
+.al-pity .hd{ display:flex; justify-content:space-between; font-size:.76rem; color: var(--al-muted); margin-bottom:5px; }
+.al-pity .bar{ height:8px; border-radius:999px; background: var(--al-input); overflow:hidden; }
+.al-pity .fill{ height:100%; width:0; border-radius:999px; background: linear-gradient(90deg, var(--al-secondary), var(--al-primary)); transition: width .5s ease; }
+.al-mute{ border:1px solid var(--al-border); background: var(--al-input); color: var(--al-muted); border-radius:999px; padding:4px 12px; cursor:pointer; font-size:.75rem; }
+.al-mute:hover{ color: var(--al-primary); border-color: var(--al-primary); }
+
+/* ---------------- 称号 / 图鉴 ---------------- */
+.al-title-wall{ margin-top:10px; line-height:2; }
+.al-title-badge{ display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; border:1px solid currentColor; margin:2px 4px 2px 0; white-space:nowrap; }
+.al-title-badge.off{ opacity:.3; }
+.al-title-badge.tier1{ color:var(--tier1); } .al-title-badge.tier2{ color:var(--tier2); }
+.al-title-badge.tier3{ color:var(--tier3); } .al-title-badge.tier4{ color:var(--tier4); }
+.al-frame{ display:inline-flex; padding:3px; border-radius:50%; border:2px solid currentColor; }
+.al-frame.tier1{ color:var(--tier1); } .al-frame.tier2{ color:var(--tier2); }
+.al-frame.tier3{ color:var(--tier3); } .al-frame.tier4{ color:var(--tier4); }
+
+/* 全屏揭晓始终用霓虹亮色（覆盖浅色主题的加深版） */
+.al-reveal{ --rc-fan:#9aa0a6; --rc-liang:#4cd964; --rc-shang:#0a84ff; --rc-zhen:#bf5af2; --rc-xian:#ffd60a; --rc-hidden:#ff375f; }
+
+/* ======================================================================
+   丹阁 / 仙界榜 / 单丹详情 —— 页面级组件
+   ====================================================================== */
+
+/* 页头标题带 */
+.al-pagehead{ position:relative; overflow:hidden; padding:22px 20px; margin-bottom:16px; }
+.al-pagehead::after{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.5;
+	background:radial-gradient(520px 180px at 8% -30%, var(--al-glow), transparent 60%),
+		radial-gradient(420px 180px at 100% 0%, color-mix(in srgb, var(--al-secondary) 30%, transparent), transparent 60%); }
+.al-pagehead h1{ position:relative; z-index:1; font-size:1.45rem; font-weight:900; margin:0; letter-spacing:1px; }
+.al-pagehead .sub{ position:relative; z-index:1; color:var(--al-muted); font-size:.84rem; margin-top:4px; }
+.al-pagehead .al-links{ position:relative; z-index:1; }
+.al-links a{ color:var(--al-muted); text-decoration:none; margin-left:14px; font-size:.9rem; }
+.al-links a:hover{ color:var(--al-primary); }
+.al-links a i{ margin-right:2px; }
+
+/* 统计卡 */
+.al-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media (max-width:768px){ .al-stats{ grid-template-columns:repeat(2,1fr); } }
+.al-statcard{ border:1px solid var(--al-border); border-radius:var(--al-radius); padding:14px; background:var(--al-input); text-align:center; }
+.al-statcard .v{ font-size:1.5rem; font-weight:900; line-height:1.2; color:var(--text-strong, var(--al-text)); }
+.al-statcard .k{ font-size:.76rem; color:var(--al-muted); margin-top:2px; }
+
+/* 进度条 / 品阶分布 */
+.al-progress{ height:9px; border-radius:999px; background:var(--al-input); overflow:hidden; }
+.al-progress .fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--al-secondary),var(--al-primary)); transition:width .5s ease; }
+.al-gradebar{ display:flex; height:10px; border-radius:999px; overflow:hidden; background:var(--al-input); }
+.al-gradebar span{ height:100%; }
+
+.al-panel{ border:1px solid var(--al-border); border-radius:var(--al-radius); padding:16px; background:var(--al-card); }
+.al-panel + .al-panel{ margin-top:16px; }
+
+/* 收藏卡片 */
+.al-dangrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:768px){ .al-dangrid{ grid-template-columns:1fr; } }
+.al-dancard{ position:relative; display:block; padding:14px 16px; border:1px solid var(--al-border); border-left:3px solid var(--rc, var(--al-border)); border-radius:12px; background:var(--al-card); text-decoration:none; color:inherit; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.al-dancard:hover{ border-color:var(--rc, var(--al-primary)); box-shadow:var(--shadow-card, 0 8px 24px rgba(0,0,0,.1)); transform:translateY(-2px); color:inherit; text-decoration:none; }
+.al-dancard .top{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.al-dancard .nm{ font-weight:800; color:var(--text-strong, var(--al-text)); }
+.al-dancard .grade{ color:var(--rc); font-weight:700; font-size:.78rem; white-space:nowrap; }
+.al-dancard .ex{ color:var(--al-muted); font-size:.82rem; margin-top:6px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.al-dancard .ft{ display:flex; justify-content:space-between; margin-top:8px; font-size:.74rem; color:var(--al-muted); }
+
+/* 筛选 chips */
+.al-filter{ display:flex; gap:8px; flex-wrap:wrap; }
+
+/* 仙界榜领奖台 */
+:root{ --medal1:#e6a700; --medal2:#8a97a6; --medal3:#c07a3c; }
+[data-theme="dark"]{ --medal1:#ffd60a; --medal2:#cbd5e1; --medal3:#e0a06a; }
+.al-podium{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; align-items:end; margin-bottom:16px; }
+@media (max-width:768px){ .al-podium{ gap:8px; } }
+.al-spot{ position:relative; text-align:center; border:1px solid var(--al-border); border-radius:var(--al-radius); padding:16px 10px; background:var(--al-card); }
+.al-spot .crown{ font-size:1.5rem; line-height:1; }
+.al-spot .av{ display:inline-flex; padding:3px; border-radius:50%; border:2px solid currentColor; margin:6px 0; }
+.al-spot .av img{ width:46px; height:46px; border-radius:50%; object-fit:cover; display:block; }
+.al-spot .nm{ font-weight:800; color:var(--text-strong, var(--al-text)); font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.al-spot .v{ font-size:1.6rem; font-weight:900; color:var(--rc-xian); margin-top:4px; line-height:1.1; }
+.al-spot .l{ font-size:.72rem; color:var(--al-muted); }
+.al-spot.p1{ order:2; transform:translateY(-8px); border-color:var(--medal1); box-shadow:0 0 30px -12px var(--medal1); }
+.al-spot.p2{ order:1; border-color:var(--medal2); }
+.al-spot.p3{ order:3; border-color:var(--medal3); }
+.al-spot .badge-title{ font-size:.68rem; }
+
+/* 名次行 */
+.al-rankrow{ display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--al-border); border-radius:12px; margin-bottom:8px; background:var(--al-card); transition:border-color .18s ease; }
+.al-rankrow:hover{ border-color:var(--al-primary); }
+.al-rankrow.me{ border-color:var(--al-primary); background:color-mix(in srgb, var(--al-primary) 8%, transparent); }
+.al-rankrow .no{ width:34px; text-align:center; font-weight:900; color:var(--al-muted); }
+.al-rankrow .av{ width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--al-border); flex:0 0 auto; }
+.al-rankrow .who{ flex:1; min-width:0; }
+.al-rankrow .who .nm{ font-weight:700; color:var(--text-strong, var(--al-text)); }
+.al-rankrow .metrics{ display:flex; gap:18px; font-size:.82rem; color:var(--al-muted); white-space:nowrap; }
+.al-rankrow .metrics b{ color:var(--text-strong, var(--al-text)); }
+.al-rankrow .metrics .lg{ color:var(--rc-xian); font-weight:800; }
+@media (max-width:576px){ .al-rankrow .metrics .hide-sm{ display:none; } }
+
+/* 单丹详情 */
+.al-detail-hero{ position:relative; overflow:hidden; text-align:center; padding:30px 20px; border:1px solid currentColor; border-radius:var(--al-radius); color:var(--rc, var(--al-primary)); }
+.al-detail-hero::before{ content:''; position:absolute; inset:-40% -10% auto; height:120%; background:radial-gradient(closest-side, currentColor, transparent 70%); opacity:.12; }
+.al-detail-hero.hidden-glow{ animation: alGlow 1.6s ease-in-out infinite alternate; }
+.al-detail-hero .g{ font-size:1.9rem; font-weight:900; letter-spacing:4px; }
+.al-detail-hero .n{ font-size:1.3rem; font-weight:800; margin-top:8px; color:var(--text-strong, var(--al-text)); }
+.al-detail-hero .m{ font-size:.8rem; color:var(--al-muted); margin-top:8px; position:relative; }
+.al-detail-hero .d{ margin-top:8px; position:relative; }
+.al-detail-hero .score{ position:relative; display:inline-block; margin-top:10px; padding:3px 12px; border-radius:999px; border:1px solid currentColor; font-weight:800; font-size:.85rem; }
+.al-ing{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.al-ing .tag{ font-size:.78rem; padding:4px 10px; border-radius:999px; border:1px solid var(--al-border); background:var(--al-input); color:var(--al-muted); }
+.al-ing .tag b{ color:var(--text-strong, var(--al-text)); font-weight:700; }
+.al-author{ display:flex; align-items:center; gap:10px; }
+.al-author img{ width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--al-border); }
+.al-author .nm{ font-weight:700; color:var(--text-strong, var(--al-text)); }
+.al-block{ margin-bottom:16px; }
+.al-block .al-label{ font-size:.78rem; font-weight:700; letter-spacing:1px; color:var(--al-muted); display:block; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--al-border); }
+.al-content{ white-space:pre-wrap; line-height:1.9; color:var(--text-main, var(--al-text)); }
+.al-content.mono{ font-family:var(--font-mono, monospace); font-size:.9rem; background:var(--al-input); padding:12px 14px; border-radius:10px; }
+.al-relgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:576px){ .al-relgrid{ grid-template-columns:1fr; } }
+
+/* 空状态 */
+.al-empty-box{ text-align:center; color:var(--al-muted); padding:46px 16px; }
+.al-empty-box .big{ font-size:2.6rem; opacity:.6; }
+
+/* ---------------- 原地投料 + 多阶段编舞 ---------------- */
+.al-throw{ position:fixed; inset:0; pointer-events:none; z-index:1600; overflow:hidden; }
+.al-orb{ position:absolute; transform:translate(-50%,-50%); padding:3px 11px; border-radius:999px; font-size:.78rem; font-weight:700; white-space:nowrap;
+	background:color-mix(in srgb, var(--oc, var(--al-primary)) 16%, var(--al-card)); color:var(--oc, var(--al-primary));
+	border:1px solid var(--oc, var(--al-primary)); box-shadow:0 6px 16px -8px var(--oc, var(--al-primary)); will-change:transform,opacity; }
+
+/* 炉区始终霓虹亮色 */
+.al-furnace-box{ --rc-fan:#9aa0a6; --rc-liang:#4cd964; --rc-shang:#0a84ff; --rc-zhen:#bf5af2; --rc-xian:#ffd60a; --rc-hidden:#ff375f; }
+
+/* 聚气 casting */
+.al-furnace.casting .al-core{ animation: alThrob .42s ease-in-out infinite; }
+/* 烹炼 brewing */
+.al-furnace.brewing .al-core{ animation: alThrob .72s ease-in-out infinite; }
+.al-furnace.brewing .al-ring.r1{ animation-duration:4.5s; }
+.al-furnace.brewing .al-ring.r2{ animation-duration:7s; }
+.al-furnace.brewing::before{ content:''; position:absolute; inset:-8%; border-radius:50%; z-index:0;
+	background:radial-gradient(circle, var(--rc, var(--al-secondary)) 0%, transparent 62%); opacity:.15; animation: alBrew 1.8s ease-in-out infinite; }
+@keyframes alBrew{ 0%,100%{ transform:scale(.9); opacity:.12; } 50%{ transform:scale(1.06); opacity:.32; } }
+/* 蓄力 charging */
+.al-furnace.charging .al-core{ animation: alContract .7s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes alContract{ 0%{ transform:scale(1); filter:brightness(1); } 65%{ transform:scale(.72); filter:brightness(1.8); } 100%{ transform:scale(.8); filter:brightness(2.4); } }
+/* 爆发 burst */
+.al-shock{ position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; border:2px solid var(--rc, var(--al-primary)); opacity:0; pointer-events:none; z-index:3; }
+.al-furnace.burst .al-shock{ animation: alShock 1.05s ease-out forwards; }
+.al-furnace.burst .al-shock.s2{ animation-delay:.14s; }
+.al-furnace.burst .al-shock.s3{ animation-delay:.3s; }
+@keyframes alShock{ 0%{ width:10px; height:10px; margin:-5px 0 0 -5px; opacity:.95; } 100%{ width:440px; height:440px; margin:-220px 0 0 -220px; opacity:0; } }
+.al-rays{ position:absolute; left:50%; top:50%; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; pointer-events:none; opacity:0; z-index:2;
+	background:repeating-conic-gradient(var(--rc, #5e5ce6) 0deg 4deg, transparent 4deg 13deg);
+	-webkit-mask:radial-gradient(circle, #000 6%, transparent 56%); mask:radial-gradient(circle, #000 6%, transparent 56%); }
+.al-furnace.burst .al-rays{ animation: alRays .95s ease-out forwards, alSpin 9s linear infinite; }
+@keyframes alRays{ 0%{ opacity:0; transform:scale(.4) rotate(0);} 28%{ opacity:.5;} 100%{ opacity:0; transform:scale(1.15) rotate(120deg);} }
+.al-float-grade{ position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); z-index:5;
+	font-weight:900; letter-spacing:6px; font-size:clamp(1.6rem,5.5vw,2.5rem); color:var(--rc, var(--al-primary)); opacity:0; pointer-events:none;
+	text-shadow:0 0 26px var(--rc, transparent), 0 0 60px var(--rc, transparent); }
+.al-furnace.burst .al-float-grade{ animation: alGradeSlam 1.7s cubic-bezier(.2,.9,.2,1) forwards; }
+@keyframes alGradeSlam{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(2.6); filter:blur(12px);} 16%{ opacity:1; transform:translate(-50%,-58%) scale(1); filter:none;} 62%{ opacity:1; transform:translate(-50%,-58%) scale(1);} 100%{ opacity:0; transform:translate(-50%,-130%) scale(1.06);} }
+/* 全屏闪光 */
+.al-flash{ position:fixed; inset:0; z-index:2200; pointer-events:none; background:#fff; opacity:0; }
+.al-flash.on{ animation: alFlash .55s ease-out forwards; }
+@keyframes alFlash{ 0%{ opacity:.85; } 100%{ opacity:0; } }
+[data-theme="dark"] .al-flash{ background:#eafcff; }
+/* 震屏 */
+.al-shake{ animation: alShake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes alShake{ 10%,90%{ transform:translate(-2px,1px);} 20%,80%{ transform:translate(4px,-2px);} 30%,50%,70%{ transform:translate(-8px,2px);} 40%,60%{ transform:translate(8px,-1px);} }
+
+@media (prefers-reduced-motion: reduce){
+	.al-ring,.al-core,.al-spark,.al-pill.hi,.al-confetti i,.al-furnace.brewing::before,.al-furnace.burst .al-shock,.al-furnace.burst .al-rays,.al-furnace.burst .al-float-grade,.al-furnace.charging .al-core,.al-shake{ animation:none !important; }
+	.al-float-grade{ opacity:0; }
+}
+
+/* ======================================================================
+   细节打磨层 —— 结果区 / 标签页 / 复制反馈 / 空状态 / 响应式
+   ====================================================================== */
+
+/* 结果标签页：加计数徽章 + 平滑过渡 */
+.al-tabs{ gap:2px; position:relative; }
+.al-tabs button{ display:inline-flex; align-items:center; gap:6px; border-radius:8px 8px 0 0; transition:color .18s, border-color .18s, background .18s; }
+.al-tabs button:hover{ color:var(--al-text); background:color-mix(in srgb, var(--al-primary) 6%, transparent); }
+.al-tabs button .cnt{ font-size:.68rem; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--al-input); color:var(--al-muted); border:1px solid var(--al-border); }
+.al-tabs button.active .cnt{ background:var(--al-primary); color:#fff; border-color:transparent; }
+
+.al-pane{ animation:alPaneIn .26s ease; }
+@keyframes alPaneIn{ from{ opacity:0; transform:translateY(5px); } to{ opacity:1; transform:translateY(0); } }
+
+.al-content{ max-height:42vh; overflow:auto; }
+.al-content::-webkit-scrollbar{ width:8px; }
+.al-content::-webkit-scrollbar-thumb{ background:var(--al-border); border-radius:8px; }
+
+/* 内容元信息（字数 / 行数） */
+.al-cmeta{ display:flex; justify-content:flex-end; gap:10px; font-size:.72rem; color:var(--al-muted); margin-top:8px; }
+.al-cmeta b{ color:var(--al-text); }
+
+/* 复制按钮反馈 */
+.al-copied{ background:#0f9d58 !important; border-color:#0f9d58 !important; color:#fff !important; }
+
+/* 结果操作按钮：统一圆角与间距 */
+.al-actions2 .btn{ display:inline-flex; align-items:center; gap:6px; }
+.al-actions2 .btn i{ margin:0; }
+
+/* 炼丹舞台：投料中的骨架屏 */
+.al-stage-skeleton{ display:none; padding:6px 2px; }
+.al-stage-skeleton.on{ display:block; }
+.al-sk-line{ height:12px; border-radius:6px; margin-bottom:12px;
+	background:linear-gradient(90deg, var(--al-border) 25%, color-mix(in srgb, var(--al-border) 45%, transparent) 37%, var(--al-border) 63%);
+	background-size:400% 100%; animation:alShimmer 1.4s ease infinite; }
+.al-sk-line.w60{ width:60%; } .al-sk-line.w80{ width:80%; } .al-sk-line.w90{ width:90%; }
+@keyframes alShimmer{ 0%{ background-position:100% 0; } 100%{ background-position:0 0; } }
+
+/* 空状态：加一点引导层次 */
+.al-empty .big{ display:block; filter:drop-shadow(0 6px 18px var(--al-glow)); }
+
+/* Hero 内导航按钮与链接对齐 */
+.al-hero .al-nav{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.al-hero .al-nav a{ margin-left:0; display:inline-flex; align-items:center; gap:5px; }
+
+/* 响应式细节 */
+@media (max-width: 992px){
+	.al-hero{ padding:18px 16px; }
+	.al-hero h1{ font-size:1.55rem; letter-spacing:1px; }
+	.al-chips{ gap:6px; }
+	.al-chipstat{ font-size:.72rem; padding:4px 10px; }
+	.al-content{ max-height:none; }
+}
+@media (max-width: 576px){
+	.al-slots{ grid-template-columns:1fr; }
+	.al-actions{ flex-wrap:wrap; }
+	.al-cta.ghost{ flex:1; }
+	.al-tabs button{ padding:8px 10px; font-size:.86rem; }
+	.al-tabs button .cnt{ display:none; }
+	.al-actions2 .btn{ flex:1 1 auto; justify-content:center; }
+}

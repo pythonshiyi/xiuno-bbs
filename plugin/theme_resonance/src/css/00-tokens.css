@@ -1,0 +1,93 @@
+/* ============================== 00 · TOKENS ==============================
+   Resonance 共鸣 —— 音乐优先的柔和设计语言：圆角、渐变、层次阴影、玻璃拟态。 */
+:root{
+	/* surfaces */
+	--bg-body:#f4f5fb;
+	--bg-sunken:#eceefa;
+	--bg-card:#ffffff;
+	--bg-elevated:#ffffff;
+	--bg-input:#f4f5fb;
+	--bg-header:rgba(255,255,255,.78);
+	--bg-overlay:rgba(15,23,42,.5);
+
+	/* text */
+	--text-strong:#0e1320;
+	--text-main:#22293a;
+	--text-muted:#6b7488;
+	--text-invert:#ffffff;
+
+	/* lines */
+	--border-color:rgba(15,23,42,.08);
+	--border-strong:rgba(15,23,42,.15);
+
+	/* brand */
+	--accent-primary:#6d5dfc;
+	--accent-secondary:#a855f7;
+	--accent-glow:rgba(109,93,252,.34);
+	--hover-highlight:#8b7bff;
+
+	/* gradients */
+	--grad:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
+	--grad-2:linear-gradient(135deg,#fb7185,#f59e0b);
+	--grad-3:linear-gradient(135deg,#22d3ee,#6d5dfc);
+
+	/* status */
+	--c-success:#10b981; --c-danger:#ef4444; --c-warning:#f59e0b; --c-info:#0ea5e9;
+
+	/* radius —— 柔和圆角 */
+	--radius-sm:10px; --radius-md:14px; --radius-lg:18px; --radius-xl:26px;
+	--radius-pill:999px; --radius-card:18px; --radius-btn:999px;
+
+	/* elevation */
+	--shadow-sm:0 1px 2px rgba(16,24,40,.05);
+	--shadow-card:0 1px 2px rgba(16,24,40,.04), 0 16px 36px -18px rgba(16,24,40,.2);
+	--shadow-hover:0 2px 6px rgba(16,24,40,.06), 0 28px 56px -22px rgba(16,24,40,.3);
+	--shadow-pop:0 30px 70px -26px rgba(16,24,40,.35);
+
+	/* motion */
+	--dur-fast:.15s; --dur:.25s; --dur-slow:.4s;
+	--ease:cubic-bezier(.2,.7,.2,1);
+
+	/* type */
+	--font-stack:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+	--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+	--transition-speed:.25s;
+
+	/* layout */
+	--container:1240px;
+	--header-h:66px;
+}
+
+[data-theme="dark"]{
+	--bg-body:#080a12;
+	--bg-sunken:#0c1020;
+	--bg-card:#111725;
+	--bg-elevated:#161d2e;
+	--bg-input:#171f31;
+	--bg-header:rgba(12,16,28,.8);
+	--bg-overlay:rgba(0,0,0,.62);
+
+	--text-strong:#eef2fb;
+	--text-main:#d7dceb;
+	--text-muted:#8b93a8;
+	--text-invert:#0b0d12;
+
+	--border-color:rgba(255,255,255,.08);
+	--border-strong:rgba(255,255,255,.16);
+
+	--accent-primary:#8b7bff;
+	--accent-secondary:#c084fc;
+	--accent-glow:rgba(139,123,255,.4);
+	--hover-highlight:#a78bfa;
+
+	--grad:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
+	--grad-2:linear-gradient(135deg,#fb7185,#f59e0b);
+	--grad-3:linear-gradient(135deg,#22d3ee,#6d5dfc);
+
+	--c-success:#34d399; --c-danger:#f87171; --c-warning:#fbbf24; --c-info:#38bdf8;
+
+	--shadow-sm:0 1px 2px rgba(0,0,0,.5);
+	--shadow-card:0 1px 2px rgba(0,0,0,.45), 0 22px 50px -20px rgba(0,0,0,.85);
+	--shadow-hover:0 2px 8px rgba(0,0,0,.55), 0 34px 70px -24px rgba(0,0,0,.95);
+	--shadow-pop:0 36px 90px -30px rgba(0,0,0,.95);
+}

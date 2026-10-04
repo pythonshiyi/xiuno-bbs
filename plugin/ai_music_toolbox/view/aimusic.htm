@@ -1,0 +1,324 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="plugin/ai_music_toolbox/view/css/toolbox.css?v=2.0.1">
+<?php
+$tb_unit = (function_exists('my_credits_setting') && isset(my_credits_setting()['credits_unit'])) ? my_credits_setting()['credits_unit'] : '积分';
+$tb_balance = isset($user['credits']) ? intval($user['credits']) : 0;
+$tb_menu = isset($setting['menu_items']) ? $setting['menu_items'] : array();
+uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
+?>
+<div class="tb">
+
+	<!-- Hero -->
+	<div class="tb-hero">
+		<div class="tb-hero-main">
+			<h1 class="tb-hero-title"><i class="icon-music"></i> AI 音乐工具箱</h1>
+			<p class="tb-hero-sub">作词 · 作曲提示 · 润色 · 一键词曲 —— 把灵感直接变成可用的 Suno / Udio 素材</p>
+		</div>
+		<div class="tb-hero-side">
+			<?php if($uid) { ?>
+			<span class="tb-chipstat"><i class="icon-money"></i> 余额 <b><?php echo $tb_balance;?></b> <?php echo htmlspecialchars($tb_unit, ENT_QUOTES);?></span>
+			<a class="tb-chipstat" href="<?php echo url('my-works');?>"><i class="icon-folder-open"></i> 我的创作 <b><?php echo intval($my_count);?></b></a>
+			<?php if(!empty($setting['plaza_on'])) { ?>
+			<a class="tb-chipstat" href="<?php echo url('aimusic-plaza');?>"><i class="icon-globe"></i> 作品广场</a>
+			<?php } ?>
+			<?php } else { ?>
+			<a class="tb-btn tb-btn-primary tb-btn-sm" href="<?php echo url('user-login');?>"><i class="icon-user"></i> 登录后使用</a>
+			<?php } ?>
+		</div>
+	</div>
+
+	<!-- 工具切换 -->
+	<div class="tb-switch">
+		<ul class="nav nav-pills" id="pills-tab" role="tablist">
+			<?php
+			$tb_first = TRUE;
+			foreach($tb_menu as $item) {
+				$tb_active = ($tb_first && $item['type'] == 'tab') ? 'active' : '';
+				if($tb_first && $item['type'] == 'tab') $tb_first = FALSE;
+				if($item['type'] == 'tab') { ?>
+			<li class="nav-item">
+				<a class="nav-link <?php echo $tb_active;?>" data-toggle="pill" href="<?php echo htmlspecialchars($item['target'], ENT_QUOTES);?>" role="tab">
+					<i class="<?php echo htmlspecialchars($item['icon'], ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($item['name'], ENT_QUOTES);?>
+				</a>
+			</li>
+			<?php } else { ?>
+			<li class="nav-item">
+				<a class="nav-link" href="<?php echo htmlspecialchars($item['url'], ENT_QUOTES);?>" target="_blank">
+					<i class="<?php echo htmlspecialchars($item['icon'], ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($item['name'], ENT_QUOTES);?>
+				</a>
+			</li>
+			<?php } } ?>
+		</ul>
+	</div>
+
+	<div class="tab-content" id="v-pills-tabContent">
+
+		<!-- ============ 歌词 ============ -->
+		<div class="tab-pane fade show active" id="lyrics_tab" role="tabpanel">
+			<div class="tb-workbench">
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-pencil"></i> 输入 · 歌词主题</div>
+						<span class="tb-meta">消耗 <?php echo intval($costs['lyrics']);?> <?php echo htmlspecialchars($tb_unit, ENT_QUOTES);?></span>
+					</div>
+					<div class="tb-panel-body">
+						<form id="lyrics_form">
+							<div class="tb-field">
+								<label class="tb-label">主题 / 描述 <span class="tb-hint">越具体越贴合，可含风格、故事、情感</span></label>
+								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：一首关于失恋的悲伤情歌，流行风格，带一点 R&B 感觉..."></textarea>
+							</div>
+							<label class="tb-check mb-3"><input type="checkbox" id="inline_tags_lyrics" value="1"> 内联演唱标签（[whisper]/[female]/[build] 等）</label>
+							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_lyrics"><i class="icon-play"></i> 开始生成歌词</button>
+						</form>
+					</div>
+				</div>
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-file-text-o"></i> 歌词 <span class="tb-meta" id="lyrics_meta">待生成</span></div>
+						<div class="tb-actions">
+							<button type="button" class="tb-iconbtn btn-post" data-target="#lyrics_result" data-title="AI生成歌词分享" data-fid="<?php echo intval($setting['forum_fid_lyrics']);?>"><i class="icon-share"></i> 发布</button>
+							<button type="button" class="tb-iconbtn btn-copy" data-target="#lyrics_result"><i class="icon-copy"></i> 复制</button>
+						</div>
+					</div>
+					<div class="tb-panel-body">
+						<div class="tb-empty" id="lyrics_empty"><span class="ic">🎼</span><div class="t">输入主题，AI 将为你创作带段落标签的完整歌词</div></div>
+						<div class="tb-skeleton" id="lyrics_skeleton" style="display:none;"><div class="tb-sk-line w60"></div><div class="tb-sk-line w90"></div><div class="tb-sk-line w80"></div><div class="tb-sk-line w90"></div></div>
+						<textarea class="tb-result" id="lyrics_result" rows="14" readonly style="display:none;"></textarea>
+						<div id="lyrics_worklink"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ============ 提示词 ============ -->
+		<div class="tab-pane fade" id="prompts_tab" role="tabpanel">
+			<div class="tb-workbench">
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-language"></i> 输入 · 音乐描述</div>
+						<span class="tb-meta">消耗 <?php echo intval($costs['prompts']);?> <?php echo htmlspecialchars($tb_unit, ENT_QUOTES);?></span>
+					</div>
+					<div class="tb-panel-body">
+						<form id="prompts_form">
+							<div class="tb-field">
+								<label class="tb-label">画面 / 风格 <span class="tb-hint">中文描述即可，AI 转为专业英文标签</span></label>
+								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：史诗般的管弦乐，激昂，电影配乐，Hans Zimmer 风格..."></textarea>
+							</div>
+							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_prompts"><i class="icon-bolt"></i> 生成英文提示词</button>
+						</form>
+					</div>
+				</div>
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-language"></i> 英文提示词 <span class="tb-meta" id="prompts_meta">待生成</span></div>
+						<div class="tb-actions">
+							<button type="button" class="tb-iconbtn btn-post" data-target="#prompts_result" data-title="AI音乐提示词分享" data-fid="<?php echo intval($setting['forum_fid_prompts']);?>"><i class="icon-share"></i> 发布</button>
+							<button type="button" class="tb-iconbtn btn-copy" data-target="#prompts_result"><i class="icon-copy"></i> 复制</button>
+						</div>
+					</div>
+					<div class="tb-panel-body">
+						<div class="tb-empty" id="prompts_empty"><span class="ic">🎛️</span><div class="t">输入描述，生成可直接粘贴到 Suno / Udio 的标签、排除项与维度拆解</div></div>
+						<div class="tb-skeleton" id="prompts_skeleton" style="display:none;"><div class="tb-sk-line w80"></div><div class="tb-sk-line w60"></div></div>
+						<textarea class="tb-result" id="prompts_result" rows="3" readonly style="display:none;"></textarea>
+						<div id="prompts_breakdown"></div>
+						<div id="prompts_worklink"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ============ 润色 ============ -->
+		<div class="tab-pane fade" id="polish_tab" role="tabpanel">
+			<div class="tb-workbench">
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-magic"></i> 输入 · 待润色歌词</div>
+						<span class="tb-meta">消耗 <?php echo intval($costs['polish']);?> <?php echo htmlspecialchars($tb_unit, ENT_QUOTES);?></span>
+					</div>
+					<div class="tb-panel-body">
+						<form id="polish_form">
+							<div class="tb-field">
+								<label class="tb-label">原创歌词 <span class="tb-hint">保留段落标签，效果更好</span></label>
+								<textarea class="tb-input" name="prompt" rows="9" placeholder="在此粘贴你的原创歌词..."></textarea>
+							</div>
+							<div class="tb-row">
+								<div class="tb-field">
+									<label class="tb-label">润色强度</label>
+									<select class="tb-input" name="polish_level">
+										<option value="light">轻度（微调用词韵脚）</option>
+										<option value="medium" selected>中度（优化意象韵律）</option>
+										<option value="strong">重度（大幅重写）</option>
+									</select>
+								</div>
+								<div class="tb-field">
+									<label class="tb-label">保留原意</label>
+									<select class="tb-input" name="polish_keep">
+										<option value="high" selected>高</option>
+										<option value="medium">中</option>
+										<option value="low">低</option>
+									</select>
+								</div>
+								<div class="tb-field">
+									<label class="tb-label">目标风格</label>
+									<select class="tb-input" name="polish_style">
+										<option value="">不改变</option>
+										<option value="国风古典">国风古典</option>
+										<option value="现代流行">现代流行</option>
+										<option value="文艺诗意">文艺诗意</option>
+										<option value="说唱街头">说唱街头</option>
+										<option value="民谣叙事">民谣叙事</option>
+										<option value="电子未来感">电子未来感</option>
+									</select>
+								</div>
+							</div>
+							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_polish"><i class="icon-magic"></i> 开始润色</button>
+						</form>
+					</div>
+				</div>
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-file-text-o"></i> 润色结果 <span class="tb-meta" id="polish_meta">待生成</span></div>
+						<div class="tb-actions">
+							<button type="button" class="tb-iconbtn btn-post" data-target="#polish_result" data-title="AI润色歌词分享" data-fid="<?php echo intval($setting['forum_fid_polish']);?>"><i class="icon-share"></i> 发布</button>
+							<button type="button" class="tb-iconbtn btn-copy" data-target="#polish_result"><i class="icon-copy"></i> 复制</button>
+						</div>
+					</div>
+					<div class="tb-panel-body">
+						<div class="tb-empty" id="polish_empty"><span class="ic">✨</span><div class="t">粘贴歌词，AI 优化韵律与辞藻，并给出修改说明</div></div>
+						<div class="tb-skeleton" id="polish_skeleton" style="display:none;"><div class="tb-sk-line w90"></div><div class="tb-sk-line w80"></div><div class="tb-sk-line w90"></div></div>
+						<textarea class="tb-result" id="polish_result" rows="14" readonly style="display:none;"></textarea>
+						<div id="polish_worklink"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ============ 一键词曲 ============ -->
+		<div class="tab-pane fade" id="song_tab" role="tabpanel">
+			<div class="tb-workbench">
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-fire"></i> 输入 · 歌曲构想</div>
+						<span class="tb-meta">消耗 <?php echo intval($costs['song']);?> <?php echo htmlspecialchars($tb_unit, ENT_QUOTES);?></span>
+					</div>
+					<div class="tb-panel-body">
+						<form id="song_form">
+							<div class="tb-field">
+								<label class="tb-label">主题 / 描述 <span class="tb-hint">先作词，再据词配曲，词曲一步到位</span></label>
+								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：一首关于城市孤独的 Synthwave，赛博乡愁，雨夜天台..."></textarea>
+							</div>
+							<label class="tb-check mb-3"><input type="checkbox" id="inline_tags_song" value="1"> 内联演唱标签</label>
+							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_song"><i class="icon-fire"></i> 一键生成词 + 曲</button>
+						</form>
+					</div>
+				</div>
+				<div class="tb-panel">
+					<div class="tb-panel-head">
+						<div class="tb-panel-title"><i class="icon-music"></i> 词曲成品 <span class="tb-meta" id="song_meta">待生成</span></div>
+					</div>
+					<div class="tb-panel-body">
+						<div class="tb-empty" id="song_empty"><span class="ic">🎶</span><div class="t">输入主题，一次产出「歌名 + 完整歌词 + 英文提示词」</div></div>
+						<div class="tb-skeleton" id="song_skeleton" style="display:none;"><div class="tb-sk-line w60"></div><div class="tb-sk-line w90"></div><div class="tb-sk-line w80"></div><div class="tb-sk-line w90"></div></div>
+						<div class="song-result-block" style="display:none;">
+							<div class="tb-field">
+								<label class="tb-label">歌名</label>
+								<input type="text" class="tb-input" id="song_name" readonly>
+							</div>
+							<div class="tb-field">
+								<div class="tb-label d-flex justify-content-between align-items-center">英文提示词 (Suno/Udio)
+									<span class="tb-actions">
+										<button type="button" class="tb-iconbtn btn-copy" data-target="#song_tags"><i class="icon-copy"></i> 复制</button>
+										<button type="button" class="tb-iconbtn btn-post" data-target="#song_lyric" data-title="AI一键词曲分享" data-fid="<?php echo intval($setting['forum_fid_lyrics']);?>"><i class="icon-share"></i> 发布</button>
+									</span>
+								</div>
+								<textarea class="tb-result" id="song_tags" rows="2" readonly></textarea>
+							</div>
+							<div id="song_breakdown"></div>
+							<div id="song_vibe_box"></div>
+							<div class="tb-field" style="margin-top:16px">
+								<label class="tb-label">歌词</label>
+								<textarea class="tb-result" id="song_lyric" rows="14" readonly></textarea>
+							</div>
+							<div id="song_worklink"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ============ 音乐导航 ============ -->
+		<div class="tab-pane fade" id="nav_tab" role="tabpanel">
+			<div class="tb-nav-grid">
+				<?php foreach(my_aimusic_nav_links($setting) as $t) { ?>
+				<a class="tb-card-link" href="<?php echo htmlspecialchars($t['url'], ENT_QUOTES);?>" target="_blank" rel="noopener">
+					<span class="t"><i class="<?php echo htmlspecialchars(isset($t['icon'])?$t['icon']:'icon-link', ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($t['name'], ENT_QUOTES);?></span>
+					<span class="d"><?php echo htmlspecialchars(isset($t['desc'])?$t['desc']:'', ENT_QUOTES);?></span>
+					<span class="go">立即访问 <i class="icon-external-link"></i></span>
+				</a>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+
+	<!-- 快捷提示词库 -->
+	<?php if(!empty($categories)) { ?>
+	<div class="tb-lib">
+		<div class="tb-block-title"><i class="icon-tags"></i> 快捷提示词</div>
+		<div class="tb-lib-grid">
+			<?php foreach($categories as $cat_id => $cat) { ?>
+			<details class="tb-lib-cat">
+				<summary><span><?php echo htmlspecialchars($cat['name'], ENT_QUOTES);?></span><i class="icon-angle-down"></i></summary>
+				<div class="tb-lib-list">
+					<?php foreach($prompts as $prompt) { if(isset($prompt['cat_id']) && $prompt['cat_id'] == $cat['id']) { ?>
+					<button type="button" class="tb-prompt-item btn-use-prompt" data-content="<?php echo htmlspecialchars($prompt['content'], ENT_QUOTES);?>"><?php echo htmlspecialchars(xn_substr($prompt['content'], 0, 40), ENT_QUOTES);?></button>
+					<?php } } ?>
+				</div>
+			</details>
+			<?php } ?>
+		</div>
+	</div>
+	<?php } ?>
+</div>
+
+<!-- 发布弹窗 -->
+<div class="modal fade tb-modal" id="postModal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" style="font-weight:700"><i class="icon-share mr-2"></i>发布到论坛</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			</div>
+			<div class="modal-body">
+				<form id="post_thread_form">
+					<div class="tb-field">
+						<label class="tb-label">选择版块</label>
+						<select class="tb-input" name="fid">
+							<?php foreach($forumlist_show as $_fid=>$_forum) { ?>
+							<option value="<?php echo intval($_fid);?>"><?php echo htmlspecialchars($_forum['name'], ENT_QUOTES);?></option>
+							<?php } ?>
+						</select>
+					</div>
+					<div class="tb-field">
+						<label class="tb-label">标题</label>
+						<input type="text" class="tb-input" name="subject" value="" placeholder="请输入帖子标题">
+					</div>
+					<input type="hidden" name="message" value="">
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="tb-btn tb-btn-sm" data-dismiss="modal">取消</button>
+				<button type="button" class="tb-btn tb-btn-primary tb-btn-sm" id="btn_submit_post">立即发布</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+window.TOOLBOX = {
+	username: '<?php echo isset($user["username"]) ? addslashes($user["username"]) : "匿名用户"; ?>',
+	streamOn: <?php echo !empty($setting['stream_on']) ? 1 : 0; ?>
+};
+</script>
+<script src="plugin/ai_music_toolbox/view/js/toolbox.js?v=2.0.0"></script>

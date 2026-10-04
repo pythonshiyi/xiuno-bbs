@@ -1,0 +1,1 @@
+APP_PATH.'plugin/my_notice/model/notice.func.php',

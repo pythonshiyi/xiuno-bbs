@@ -1,0 +1,22 @@
+/* ============================== 07 · CARDS ============================== */
+.card{
+	background:var(--bg-card) !important;
+	border:1px solid var(--border-color) !important;
+	border-radius:var(--radius-card) !important;
+	box-shadow:var(--shadow-card) !important;
+	margin-bottom:22px;
+	transition:border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.card-header{
+	background:var(--bg-card) !important;
+	border-bottom:1px solid var(--border-color) !important;
+	border-radius:var(--radius-card) var(--radius-card) 0 0 !important;
+	color:var(--text-strong) !important;
+	font-weight:600;
+	padding:14px 20px !important;
+}
+.card-body{ padding:20px !important; }
+.card-footer{ background:var(--bg-card) !important; border-top:1px solid var(--border-color) !important; }
+.card-title{ font-weight:600; color:var(--text-strong); }
+.card-site-info h5{ font-weight:600; }
+

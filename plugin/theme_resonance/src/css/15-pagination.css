@@ -1,0 +1,9 @@
+/* ============================== 15 · PAGINATION ============================== */
+.pagination .page-item{ margin:0 3px; }
+.pagination .page-link{
+	background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-btn) !important;
+	color:var(--text-main); padding:.42rem .8rem; transition:all var(--dur-fast) var(--ease);
+}
+.pagination .page-link:hover{ background:var(--bg-input); color:var(--accent-primary); border-color:var(--border-strong); }
+.pagination .page-item.active .page-link{ background:var(--accent-primary); border-color:var(--accent-primary); color:#fff; box-shadow:0 6px 16px -8px var(--accent-glow); }
+

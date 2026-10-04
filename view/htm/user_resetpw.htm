@@ -1,0 +1,145 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+
+<?php
+$auth_site  = isset($conf['sitename']) ? $conf['sitename'] : 'AIHI';
+$auth_logo  = !empty($conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : ($conf['view_url'].'img/logo.png');
+?>
+
+<div class="auth-wrap">
+	<div class="auth-shell">
+
+		<aside class="auth-aside">
+			<div>
+				<a class="auth-brand" href=".">
+					<span class="auth-brand-badge"><i class="icon icon-shield"></i></span>
+					<img src="<?php echo $auth_logo;?>" alt="<?php echo htmlspecialchars($auth_site, ENT_QUOTES);?>">
+				</a>
+				<h1><?php echo lang('user_resetpw');?><br>找回密码</h1>
+				<p>输入注册邮箱，我们会将验证码发送到你的邮箱，用于重置密码。</p>
+				<ul class="auth-points">
+					<li><i class="icon icon-check"></i> 邮箱验证，安全可靠</li>
+					<li><i class="icon icon-check"></i> 验证码 5 次尝试内有效</li>
+				</ul>
+			</div>
+			<div class="auth-foot">© <?php echo date('Y');?> <?php echo htmlspecialchars($auth_site, ENT_QUOTES);?></div>
+		</aside>
+
+		<section class="auth-main">
+			<span class="auth-pill"><i class="icon icon-key"></i> <?php echo lang('user_resetpw');?></span>
+			<h2 class="auth-title">找回密码</h2>
+			<p class="auth-sub">验证邮箱后即可设置新密码</p>
+
+			<div class="auth-alert" id="auth_alert" role="alert"></div>
+
+			<form action="<?php echo url('user-resetpw');?>" method="post" id="form" novalidate>
+				<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>" />
+
+				<!--{hook user_resetpw_email_before.htm}-->
+				<div class="auth-field" data-field="email">
+					<label for="email"><?php echo lang('email');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-envelope"></i></span>
+						<input type="email" autocomplete="email" placeholder="name@example.com" name="email" id="email">
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_resetpw_email_after.htm}-->
+
+				<!--{hook user_resetpw_verify_code_before.htm}-->
+				<div class="auth-field" data-field="code">
+					<label for="code"><?php echo lang('verify_code');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-key"></i></span>
+						<input type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="<?php echo lang('verify_code');?>" name="code" id="code">
+						<span class="auth-suffix">
+							<button type="button" class="btn btn-secondary" id="send" data-loading-text="<?php echo lang('sending');?>..." action="<?php echo url('user-send_code-user_resetpw');?>"><?php echo lang('send_verify_code');?></button>
+						</span>
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_resetpw_verify_code_after.htm}-->
+
+				<button type="submit" class="auth-submit" id="submit" data-loading-text="<?php echo lang('submiting');?>...">
+					<span class="auth-spin"></span><span class="auth-label"><?php echo lang('next_step');?></span>
+				</button>
+
+				<div class="auth-meta">
+					<span class="auth-muted">想起来了？<a href="<?php echo url('user-login');?>"><?php echo lang('user_login');?></a></span>
+				</div>
+			</form>
+		</section>
+
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+(function () {
+	var jform = $('#form');
+	var jsubmit = $('#submit');
+	var jsend = $('#send');
+
+	function fieldError(name, msg) {
+		var $f = jform.find('[data-field="' + name + '"]');
+		if ($f.length) { $f.addClass('is-invalid').find('.invalid-feedback').text(msg); $f.find('input').first().focus(); }
+		else { $('#auth_alert').addClass('show').text(msg); }
+	}
+	function clearErrors() {
+		jform.find('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+		$('#auth_alert').removeClass('show').text('');
+	}
+
+	jform.find('input').on('input', function () {
+		$(this).closest('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+	});
+
+	jsend.on('click', function () {
+		clearErrors();
+		var email = $.trim($('#email').val() || '');
+		if (!email) { fieldError('email', '请先填写邮箱'); return false; }
+		jsend.button('loading');
+		var postdata = jform.serialize();
+		$.xpost(jsend.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				$('#code').focus();
+				var t = 60;
+				jsend.button('<?php echo lang('user_send_sucessfully');?> ' + t);
+				var handler = setInterval(function () {
+					jsend.button('<?php echo lang('user_send_sucessfully');?> ' + (--t));
+					if (t == 0) { clearInterval(handler); jsend.button('reset'); }
+				}, 1000);
+			} else if (code < 0) {
+				$('#auth_alert').addClass('show').text(message);
+				jsend.button('reset');
+			} else {
+				fieldError(code, message);
+				jsend.button('reset');
+			}
+		});
+		return false;
+	});
+
+	jform.on('submit', function () {
+		clearErrors();
+		var postdata = jform.serializeObject();
+		if (!postdata.email) { fieldError('email', '请输入邮箱'); return false; }
+		if (!postdata.code) { fieldError('code', '请输入验证码'); return false; }
+
+		jsubmit.addClass('is-loading').prop('disabled', true);
+		$.xpost(jform.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				jsubmit.find('.auth-label').text(message);
+				setTimeout(function () { location.href = xn.url('user-resetpw_complete'); }, 700);
+			} else if (xn.is_number(code)) {
+				$('#auth_alert').addClass('show').text(message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			} else {
+				fieldError(code, message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			}
+		});
+		return false;
+	});
+})();
+</script>

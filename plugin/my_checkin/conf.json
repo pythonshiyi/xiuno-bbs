@@ -1,0 +1,10 @@
+{
+    "name": "每日签到",
+    "brief": "每日签到获取积分，支持连续签到递增、连续达成额外奖励、本月签到日历与统计，含签到排行榜。",
+    "version": "2.1.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": ["my_credits"]
+}

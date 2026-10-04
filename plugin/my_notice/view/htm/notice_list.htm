@@ -1,0 +1,109 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php $types = my_notice_types(); ?>
+
+<style>
+.nl-pagehead{ position:relative; overflow:hidden; }
+.nl-pagehead::after{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.5;
+	background:radial-gradient(520px 180px at 8% -30%, var(--accent-glow, rgba(79,70,229,.3)), transparent 60%),
+		radial-gradient(420px 180px at 100% 0%, color-mix(in srgb, var(--accent-secondary) 30%, transparent), transparent 60%); }
+.nl-pagehead .h{ position:relative; z-index:1; }
+.nl-item{ display:flex; gap:12px; align-items:flex-start; padding:14px 4px; border-bottom:1px solid var(--border-color); }
+.nl-item.unread{ background:color-mix(in srgb, var(--accent-primary) 5%, transparent); }
+.nl-item .dot{ width:8px; height:8px; border-radius:50%; margin-top:7px; flex:0 0 auto; }
+.nl-item .body{ flex:1; min-width:0; }
+.nl-item .top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.nl-badge{ font-size:.7rem; padding:1px 8px; border-radius:999px; border:1px solid currentColor; }
+.nl-time{ font-size:.75rem; color:var(--text-muted); }
+.nl-content{ margin-top:6px; line-height:1.7; color:var(--text-main); word-break:break-word; }
+.nl-content a{ color:var(--accent-primary); }
+.nl-actions{ display:flex; gap:6px; flex:0 0 auto; }
+.nl-empty{ text-align:center; padding:56px 16px; color:var(--text-muted); }
+.nl-empty .big{ font-size:2.6rem; opacity:.55; display:block; margin-bottom:10px; }
+</style>
+
+<div class="container">
+	<div class="card nl-pagehead mb-3">
+		<div class="h d-flex justify-content-between align-items-center flex-wrap">
+			<div>
+				<h4 class="mb-1"><i class="icon-bell mr-1"></i> 通知中心</h4>
+				<div class="text-muted small">共 <?php echo intval($total);?> 条通知</div>
+			</div>
+			<div>
+				<button class="btn btn-sm btn-outline-primary rounded-pill px-3" id="read_all"><i class="icon-check"></i> 全部已读</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="card">
+		<div class="card-body">
+			<?php if($noticelist) { ?>
+				<div id="nl_list">
+				<?php foreach($noticelist as $notice) {
+					$tm = my_notice_type_meta($notice['type']);
+				?>
+					<div class="nl-item <?php echo $notice['is_read'] ? '' : 'unread';?>" id="notice_<?php echo intval($notice['nid']);?>">
+						<span class="dot" style="background:<?php echo $notice['is_read'] ? 'transparent' : 'var(--accent-primary)';?>"></span>
+						<div class="body">
+							<div class="top">
+								<span class="nl-badge" style="color:var(--accent-primary)"><?php echo htmlspecialchars($tm['name'], ENT_QUOTES);?></span>
+								<span class="nl-time"><?php echo date('Y-m-d H:i', intval($notice['create_date']));?></span>
+							</div>
+							<div class="nl-content"><?php echo my_notice_content_html($notice['content'], TRUE);?></div>
+						</div>
+						<div class="nl-actions">
+							<?php if(!$notice['is_read']) { ?>
+							<button class="btn btn-sm btn-outline-secondary btn-read" data-nid="<?php echo intval($notice['nid']);?>">已读</button>
+							<?php } ?>
+							<button class="btn btn-sm btn-outline-danger btn-delete" data-nid="<?php echo intval($notice['nid']);?>">&times;</button>
+						</div>
+					</div>
+				<?php } ?>
+				</div>
+			<?php } else { ?>
+				<div class="nl-empty">
+					<span class="big">🔕</span>
+					<div>暂无通知</div>
+				</div>
+			<?php } ?>
+
+			<?php if($pagination) { ?>
+			<nav class="mt-4"><ul class="pagination justify-content-center"><?php echo $pagination; ?></ul></nav>
+			<?php } ?>
+		</div>
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+$(function () {
+	function toast(msg, type) { if (window.MyNotice) window.MyNotice[type || 'success'](msg); else $.alert(msg); }
+
+	$('#nl_list').on('click', '.btn-read', function () {
+		var btn = $(this), nid = btn.data('nid'), item = $('#notice_' + nid);
+		$.xpost('?notice-read-' + nid + '.htm', function (code, message) {
+			if (code == 0) {
+				item.removeClass('unread').addClass('is-read');
+				item.find('.dot').css('background', 'transparent');
+				btn.remove();
+			} else toast(message, 'error');
+		});
+	});
+
+	$('#read_all').on('click', function () {
+		$.xpost('?notice-read.htm', function (code, message) {
+			if (code == 0) { setTimeout(function () { window.location.reload(); }, 400); }
+			else toast(message, 'error');
+		});
+	});
+
+	$('#nl_list').on('click', '.btn-delete', function () {
+		var btn = $(this), nid = btn.data('nid'), item = $('#notice_' + nid);
+		if (!confirm('确定删除这条通知吗？')) return;
+		$.xpost('?notice-delete-' + nid + '.htm', function (code, message) {
+			if (code == 0) { item.fadeOut(200, function () { item.remove(); }); }
+			else toast(message, 'error');
+		});
+	});
+});
+</script>

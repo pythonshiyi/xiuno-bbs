@@ -1,0 +1,15 @@
+<template include="./plugin/theme_resonance/view/htm/my.layout.template.htm">
+	<slot name="my_body">
+		<h2 class="rsn-pf-h">基本资料</h2>
+		<div class="rsn-pf-info">
+			<div class="rsn-pf-info-item"><span class="k"><?php echo lang('user_group');?></span><span class="v"><?php echo htmlspecialchars($user['groupname'], ENT_QUOTES);?></span></div>
+			<div class="rsn-pf-info-item"><span class="k"><?php echo lang('threads');?></span><span class="v"><?php echo intval($user['threads']);?></span></div>
+			<div class="rsn-pf-info-item"><span class="k"><?php echo lang('posts');?></span><span class="v"><?php echo intval($user['posts']);?></span></div>
+			<div class="rsn-pf-info-item"><span class="k"><?php echo lang('create_date');?></span><span class="v"><?php echo htmlspecialchars($user['create_date_fmt'], ENT_QUOTES);?></span></div>
+			<div class="rsn-pf-info-item"><span class="k"><?php echo lang('last_login_date');?></span><span class="v"><?php echo htmlspecialchars($user['login_date_fmt'], ENT_QUOTES);?></span></div>
+			<div class="rsn-pf-info-item"><span class="k"><?php echo lang('email');?></span><span class="v"><?php echo htmlspecialchars($user['email'], ENT_QUOTES);?></span></div>
+			<!--{hook my_profile_posts_after.htm}-->
+			<!--{hook my_profile_login_date_after.htm}-->
+		</div>
+	</slot>
+</template>

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /plugin-setting
+Disallow: /?my.htm
+Disallow: /?post-
+Disallow: /?mod-
+Disallow: /?user-login
+Disallow: /?user-create
+Disallow: /?user-resetpw
+
+Sitemap: https://aihi.top/?sitemap.htm
+
+Disallow: /preview

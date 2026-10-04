@@ -1,0 +1,5 @@
+/* ============================== 03 · LAYOUT ============================== */
+@media (min-width:1200px){ .container{ max-width:var(--container); } }
+main#body{ padding-top:22px; padding-bottom:34px; min-height:60vh; }
+.line-height-3{ line-height:1.9; }
+

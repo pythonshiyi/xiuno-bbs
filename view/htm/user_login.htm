@@ -1,0 +1,156 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+
+<!--{hook user_login_start.htm}-->
+
+<?php
+// 品牌文案（可被主题配置覆盖，保持柔性降级）
+$auth_site     = isset($conf['sitename']) ? $conf['sitename'] : 'AIHI';
+$auth_brief    = isset($conf['sitebrief']) ? strip_tags($conf['sitebrief']) : '';
+$auth_logo     = !empty($conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : ($conf['view_url'].'img/logo.png');
+?>
+
+<div class="auth-wrap">
+	<div class="auth-shell">
+
+		<!-- 品牌面板 -->
+		<aside class="auth-aside">
+			<div>
+				<a class="auth-brand" href=".">
+					<span class="auth-brand-badge"><i class="icon icon-music"></i></span>
+					<img src="<?php echo $auth_logo;?>" alt="<?php echo htmlspecialchars($auth_site, ENT_QUOTES);?>">
+				</a>
+				<h1><?php echo lang('user_login');?><br>欢迎回来</h1>
+				<p><?php echo $auth_brief ? $auth_brief : '登录后即可参与创作、交流与分享。';?></p>
+				<ul class="auth-points">
+					<li><i class="icon icon-check"></i> AI 音乐创作与灵感工具</li>
+					<li><i class="icon icon-check"></i> 与创作者深度交流互动</li>
+					<li><i class="icon icon-check"></i> 收藏、积分与个性化体验</li>
+				</ul>
+			</div>
+			<div class="auth-foot">© <?php echo date('Y');?> <?php echo htmlspecialchars($auth_site, ENT_QUOTES);?></div>
+		</aside>
+
+		<!-- 表单面板 -->
+		<section class="auth-main">
+			<span class="auth-pill"><i class="icon icon-sign-in"></i> <?php echo lang('login');?></span>
+			<h2 class="auth-title"><?php echo lang('user_login');?></h2>
+			<p class="auth-sub">使用邮箱或用户名登录你的账号</p>
+
+			<div class="auth-alert" id="auth_alert" role="alert"></div>
+
+			<form action="<?php echo url('user-login');?>" method="post" id="form" novalidate>
+				<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>" />
+
+				<div class="auth-field" data-field="email">
+					<label for="email"><?php echo lang('email');?> / <?php echo lang('username');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-user"></i></span>
+						<input type="text" autocomplete="username" placeholder="name@example.com" id="email" name="email">
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_login_email_after.htm}-->
+
+				<div class="auth-field" data-field="password">
+					<label for="password"><?php echo lang('password');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-lock"></i></span>
+						<input type="password" autocomplete="current-password" placeholder="请输入密码" id="password" name="password">
+						<span class="auth-suffix">
+							<button type="button" class="auth-eye" data-target="password" aria-label="显示密码"><i class="icon icon-eye"></i></button>
+						</span>
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_login_password_after.htm}-->
+
+				<button type="submit" class="auth-submit" id="submit" data-loading-text="<?php echo lang('submiting');?>...">
+					<span class="auth-spin"></span><span class="auth-label"><?php echo lang('login');?></span>
+				</button>
+				<!--{hook user_login_submit_after.htm}-->
+
+				<div class="auth-meta">
+					<span class="auth-muted">还没有账号？<a href="<?php echo url('user-create');?>"><?php echo lang('user_create');?></a></span>
+					<?php if(!empty($conf['user_resetpw_on'])) { ?>
+					<a href="<?php echo url('user-resetpw');?>"><?php echo lang('forgot_pw');?></a>
+					<?php } ?>
+					<!--{hook user_login_form_footer_right_start.htm}-->
+				</div>
+				<!--{hook user_login_form_footer_left.htm}-->
+				<!--{hook user_login_form_footer_right_end.htm}-->
+			</form>
+		</section>
+
+	</div>
+</div>
+
+<!--{hook user_login_card_after.htm}-->
+<!--{hook user_login_end.htm}-->
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script src="<?php echo $conf['view_url'];?>js/md5.js"></script>
+
+<script>
+(function () {
+	var jform = $('#form');
+	var jsubmit = $('#submit');
+	var referer = '<?php echo $referer;?>';
+
+	// 密码显隐
+	$(document).on('click', '.auth-eye', function () {
+		var t = $(this).data('target');
+		var $inp = $('#' + t);
+		var toText = $inp.attr('type') === 'password';
+		$inp.attr('type', toText ? 'text' : 'password');
+		$(this).find('i').toggleClass('icon-eye icon-eye-slash');
+	});
+
+	// 字段错误显示
+	function fieldError(name, msg) {
+		var $f = jform.find('[data-field="' + name + '"]');
+		if ($f.length) {
+			$f.addClass('is-invalid').find('.invalid-feedback').text(msg);
+			$f.find('input').first().focus();
+		} else {
+			authAlert(msg);
+		}
+	}
+	function clearErrors() {
+		jform.find('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+		$('#auth_alert').removeClass('show').text('');
+	}
+	function authAlert(msg) {
+		$('#auth_alert').addClass('show').text(msg);
+	}
+
+	jform.find('input').on('input', function () {
+		$(this).closest('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+	});
+
+	jform.on('submit', function () {
+		clearErrors();
+		var postdata = jform.serializeObject();
+		if (!postdata.email) { fieldError('email', '请输入邮箱或用户名'); return false; }
+		if (!postdata.password) { fieldError('password', '请输入密码'); return false; }
+
+		jsubmit.addClass('is-loading').prop('disabled', true);
+		postdata.password = $.md5(postdata.password);
+		$.xpost(jform.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				jsubmit.find('.auth-label').text(message);
+				setTimeout(function () { location.href = referer; }, 700);
+			} else if (xn.is_number(code)) {
+				authAlert(message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			} else {
+				fieldError(code, message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			}
+		});
+		return false;
+	});
+})();
+</script>
+
+<!--{hook user_login_js.htm}-->

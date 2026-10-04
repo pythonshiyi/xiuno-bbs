@@ -1,0 +1,40 @@
+<?php
+// Resonance —— 帖子侧栏「相关讨论」
+// 注意：禁止顶层 return（Hook 内联于模板，会中断整页渲染）。
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$rsn = theme_resonance_setting();
+
+$rsn_items = array();
+if(!empty($rsn['enable_v6_skin']) && !empty($fid) && function_exists('thread_find')) {
+	$rsn_rel = thread_find(array('fid' => intval($fid)), array('lastpid' => -1), 1, 8);
+	$rsn_rel = is_array($rsn_rel) ? $rsn_rel : array();
+	foreach($rsn_rel as $rsn_t) {
+		if(intval($rsn_t['tid']) === intval($tid)) continue;
+		$rsn_items[] = $rsn_t;
+		if(count($rsn_items) >= 5) break;
+	}
+}
+
+if(!empty($rsn_items)):
+?>
+<div class="side-card card-related" data-side-id="related">
+	<div class="side-head">
+		<i class="icon icon-fire"></i>
+		<span class="side-head-title">相关讨论</span>
+		<a class="side-head-more" href="<?php echo url("forum-$fid"); ?>">更多 <i class="icon-angle-right"></i></a>
+	</div>
+	<ul class="side-list">
+		<?php $rsn_i = 0; foreach($rsn_items as $rsn_t) { $rsn_i++; ?>
+		<li>
+			<span class="side-list-idx"><?php echo $rsn_i; ?></span>
+			<span class="side-list-main">
+				<a class="side-list-title" href="<?php echo url("thread-$rsn_t[tid]"); ?>"><?php echo htmlspecialchars(strip_tags($rsn_t['subject']), ENT_QUOTES); ?></a>
+				<span class="side-list-meta"><?php echo intval($rsn_t['posts']); ?> 回复</span>
+			</span>
+		</li>
+		<?php } ?>
+	</ul>
+</div>
+<?php endif; ?>

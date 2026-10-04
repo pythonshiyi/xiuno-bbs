@@ -1,0 +1,17 @@
+/* ============================== 20 · UTILITIES ============================== */
+.text-muted{ color:var(--text-muted) !important; }
+.text-grey{ color:var(--text-muted) !important; }
+.text-success{ color:var(--c-success) !important; }
+.text-danger{ color:var(--c-danger) !important; }
+.text-warning{ color:var(--c-warning) !important; }
+.text-info{ color:var(--c-info) !important; }
+.bg-light{ background:var(--bg-input) !important; }
+.bg-white{ background:var(--bg-card) !important; }
+.border{ border-color:var(--border-color) !important; }
+
+/* scrollbar */
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:var(--radius-pill); border:2px solid transparent; background-clip:padding-box; }
+::-webkit-scrollbar-thumb:hover{ background:var(--text-muted); background-clip:padding-box; }
+

@@ -1,0 +1,28 @@
+<script type="text/javascript">
+var t_external_toolbar = [],
+    t_external_plugins = {};
+</script>
+<script type="text/javascript" src="plugin/xn_tinymce/tinymce/tinymce.min.js?v=8.9.2"></script>
+<script type="text/javascript" src="plugin/xn_tinymce/tinymce/init.js?v=3.1"></script>
+<script type="text/javascript">
+$.require_css('plugin/xn_tinymce/css/editor-theme.css?v=3.1');
+$.require_css('plugin/xn_tinymce/css/md.css?v=3.1');
+
+// 富文本默认按 HTML 存储（Markdown 模式由 md.js 接管 doctype=2）
+if (typeof jform != 'undefined' && jform.length) {
+    jform.find('[name="doctype"]').val(0);
+}
+
+// 提交前同步 TinyMCE 内容（优先级设为最前）
+var xn_sbform = $('#message').parents('form');
+if (xn_sbform.length) {
+    xn_sbform.on('submit', function() {
+        if (window.tinymce && tinymce.activeEditor && !tinymce.activeEditor.isHidden()) tinymce.activeEditor.save();
+    });
+    var xn_sbevents = $._data(xn_sbform[0], 'events');
+    if (xn_sbevents && xn_sbevents.submit) {
+        xn_sbevents.submit.splice(0, 0, xn_sbevents.submit.pop());
+    }
+}
+</script>
+<script type="text/javascript" src="plugin/xn_tinymce/js/md.js?v=3.1"></script>

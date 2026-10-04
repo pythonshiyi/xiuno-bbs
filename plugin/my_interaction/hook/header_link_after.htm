@@ -1,0 +1,7 @@
+<?php
+$xi_conf = function_exists('my_interaction_setting') ? my_interaction_setting() : array('enable' => 0);
+if(!empty($xi_conf['enable'])) {
+?>
+<link rel="stylesheet" href="plugin/my_interaction/view/css/interaction.css?v=1.0.0" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="plugin/my_interaction/view/css/interaction.css?v=1.0.0"></noscript>
+<?php } ?>

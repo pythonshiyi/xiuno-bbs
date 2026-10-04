@@ -1,0 +1,59 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="plugin/ai_music_toolbox/view/css/toolbox.css?v=2.0.1">
+<?php
+$tb_type_names = array('lyrics'=>'歌词','prompts'=>'提示词','polish'=>'润色','song'=>'词+曲');
+$tabs = array(''=>'全部','lyrics'=>'歌词','song'=>'词+曲','prompts'=>'提示词','polish'=>'润色');
+?>
+<div class="tb">
+	<div class="tb-hero">
+		<div class="tb-hero-main">
+			<h1 class="tb-hero-title"><i class="icon-globe"></i> AI 作品广场</h1>
+			<p class="tb-hero-sub">社区公开的歌词、提示词与词曲成品 · 点赞 / 收藏 / 一键复制</p>
+		</div>
+		<div class="tb-hero-side">
+			<a class="tb-btn tb-btn-primary tb-btn-sm" href="<?php echo url('aimusic');?>"><i class="icon-magic"></i> 去创作</a>
+			<a class="tb-btn tb-btn-sm" href="<?php echo url('my-works');?>"><i class="icon-folder-open"></i> 我的创作</a>
+		</div>
+	</div>
+
+	<div class="tb-panel">
+		<div class="tb-panel-head">
+			<div class="tb-filter">
+				<?php foreach($tabs as $k=>$label) { ?>
+				<a class="<?php echo $type === $k ? 'is-active' : '';?>" href="<?php echo url('aimusic-plaza'.($k!==''?'-'.$k:''));?>"><?php echo $label;?></a>
+				<?php } ?>
+			</div>
+			<span class="tb-meta">共 <?php echo intval($total);?> 件</span>
+		</div>
+		<?php if(!empty($list)) { ?>
+		<div class="tb-list">
+			<?php foreach($list as $w) { $wid = intval($w['id']); $tn = isset($tb_type_names[$w['type']]) ? $tb_type_names[$w['type']] : $w['type'];
+				$u = isset($users[$w['uid']]) ? $users[$w['uid']] : array();
+				$uname = isset($u['username']) ? $u['username'] : ('用户#'.$w['uid']);
+				$brief = $w['input'] !== '' ? $w['input'] : $w['lyric'];
+			?>
+			<div class="tb-item" data-wid="<?php echo $wid;?>">
+				<div class="tb-item-body">
+					<a class="tb-item-title" href="<?php echo url('aimusic-work-'.$wid);?>"><?php echo htmlspecialchars($w['title'] !== '' ? $w['title'] : '（无标题）', ENT_QUOTES);?></a>
+					<span class="tb-badge" style="margin-left:8px"><?php echo htmlspecialchars($tn, ENT_QUOTES);?></span>
+					<div class="tb-item-brief"><?php echo htmlspecialchars(mb_substr((string)$brief, 0, 90), ENT_QUOTES);?></div>
+					<div class="tb-item-meta">
+						<a href="<?php echo url('user-'.$w['uid']);?>" style="color:inherit"><?php echo htmlspecialchars($uname, ENT_QUOTES);?></a>
+						<span><?php echo date('Y-m-d H:i', intval($w['create_date']));?></span>
+					</div>
+				</div>
+				<div class="tb-item-side">
+					<a href="javascript:void(0);" class="tb-iconbtn work-like<?php echo !empty($acts['mine'][$wid]['like'])?' is-active':'';?>" data-id="<?php echo $wid;?>"><i class="icon-thumbs-up"></i> <span class="cnt"><?php echo isset($acts['like'][$wid])?intval($acts['like'][$wid]):0;?></span></a>
+					<a href="javascript:void(0);" class="tb-iconbtn work-fav<?php echo !empty($acts['mine'][$wid]['fav'])?' is-active':'';?>" data-id="<?php echo $wid;?>"><i class="icon-star"></i> <span class="cnt"><?php echo isset($acts['fav'][$wid])?intval($acts['fav'][$wid]):0;?></span></a>
+				</div>
+			</div>
+			<?php } ?>
+		</div>
+		<?php } else { ?>
+		<div class="tb-panel-body"><div class="tb-empty"><span class="ic">🌐</span><div class="t">还没有公开作品，去 <a href="<?php echo url('aimusic');?>">创作</a> 并公开你的第一件作品吧</div></div></div>
+		<?php } ?>
+	</div>
+	<div class="tb-pagination"><?php echo $pagination;?></div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script src="plugin/ai_music_toolbox/view/js/aimusic_work.js?v=2.0.0"></script>

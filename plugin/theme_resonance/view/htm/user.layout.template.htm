@@ -1,0 +1,46 @@
+<?php
+/* Resonance · 用户主页共享布局（内容展示中心） */
+include _include(APP_PATH.'view/htm/header.inc.htm');
+$pf_uid = intval($_user['uid']);
+$pf_self = (intval($uid) === $pf_uid);
+$pf_is_thread = (isset($action) && $action === 'thread');
+$h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES); };
+?>
+<div class="rsn-pf rsn-pf-user" id="user_profile">
+
+	<section class="rsn-pf-hero">
+		<div class="rsn-pf-hero-bg" aria-hidden="true"></div>
+		<div class="rsn-pf-hero-main">
+			<a class="rsn-pf-avatar" href="<?php echo url("user-$pf_uid");?>"><img src="<?php echo $h($_user['avatar_url']);?>" alt=""></a>
+			<div class="rsn-pf-id">
+				<h1 class="rsn-pf-name"><?php echo $h(strip_tags($_user['username']));?> <span class="rsn-pf-badge"><?php echo $h($_user['groupname']);?></span></h1>
+				<p class="rsn-pf-meta">
+					<i class="icon-calendar-o" aria-hidden="true"></i> 注册于 <?php echo $h($_user['create_date_fmt']);?>
+					<span class="rsn-pf-dot" aria-hidden="true"></span>
+					<i class="icon-clock-o" aria-hidden="true"></i> 最近登录 <?php echo $h($_user['login_date_fmt']);?>
+				</p>
+				<div class="rsn-pf-stats">
+					<a class="rsn-pf-stat" href="<?php echo url("user-thread-$pf_uid");?>"><b><?php echo intval($_user['threads']);?></b><span>主题</span></a>
+					<div class="rsn-pf-stat"><b><?php echo intval($_user['posts']);?></b><span>帖子</span></div>
+				</div>
+				<!--{hook user_profile_username_after.htm}-->
+			</div>
+			<div class="rsn-pf-cta">
+				<?php if($pf_self) { ?>
+				<a class="btn btn-primary" href="<?php echo url("my");?>"><i class="icon-sliders" aria-hidden="true"></i> 创作中心</a>
+				<?php } ?>
+			</div>
+		</div>
+	</section>
+
+	<nav class="rsn-pf-seg" aria-label="用户内容">
+		<a class="<?php echo $pf_is_thread ? '' : 'is-active';?>"<?php echo $pf_is_thread ? '' : ' aria-current="page"';?> href="<?php echo url("user-$pf_uid");?>">资料</a>
+		<a class="<?php echo $pf_is_thread ? 'is-active' : '';?>"<?php echo $pf_is_thread ? ' aria-current="page"' : '';?> href="<?php echo url("user-thread-$pf_uid");?>">论坛帖子</a>
+	</nav>
+
+	<div class="rsn-pf-panel">
+		<div class="card-body"><slot name="user_body" /></div>
+	</div>
+
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

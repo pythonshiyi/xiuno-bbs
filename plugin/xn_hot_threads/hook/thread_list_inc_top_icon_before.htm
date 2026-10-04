@@ -1,0 +1,7 @@
+<?php if($active == 'hot' && isset($_thread['hot_rank'])) { $hr = intval($_thread['hot_rank']); ?>
+    <?php if($hr <= 3) { ?>
+        <span class="hot-rank hot-rank-<?php echo $hr;?>" title="热门第 <?php echo $hr;?> 名"><?php echo $hr;?></span>
+    <?php } else { ?>
+        <span class="hot-rank hot-rank-n" title="热门第 <?php echo $hr;?> 名"><?php echo $hr;?></span>
+    <?php } ?>
+<?php } ?>

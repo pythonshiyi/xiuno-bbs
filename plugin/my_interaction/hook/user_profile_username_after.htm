@@ -1,0 +1,14 @@
+<?php
+if(function_exists('my_interaction_setting') && !empty($_user) && empty($GLOBALS['my_interaction_profile_rendered'])) {
+	$xi_setting = my_interaction_setting();
+	if(!empty($xi_setting['enable']) && !empty($xi_setting['enable_follow'])) {
+		$GLOBALS['my_interaction_profile_rendered'] = 1;
+		$xi_uid2 = intval($_user['uid']);
+		echo '<div class="xi-profile-follow">'.my_interaction_follow_button($xi_uid2).'</div>';
+		echo '<div class="xi-profile-stats">'
+			.'<a href="'.url("interaction-following-$xi_uid2").'"><b class="xi-stat-num">'.my_interaction_following_count($xi_uid2).'</b> 关注</a>'
+			.'<a href="'.url("interaction-followers-$xi_uid2").'"><b class="xi-stat-num">'.my_interaction_follower_count($xi_uid2).'</b> 粉丝</a>'
+			.'</div>';
+	}
+}
+?>

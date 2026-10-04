@@ -1,0 +1,17 @@
+/* ============================== 26 · ROUNDED (柔和圆角) ==============================
+   Resonance 采用柔和圆角，不再做全局直角锁定。仅对头像/徽标等做圆形化，其余走令牌。 */
+
+/* 移动端浮动主题切换按钮（顶部导航在移动端折叠，故提供常驻入口） */
+.theme-fab{
+	position:fixed; right:16px; bottom:calc(132px + env(safe-area-inset-bottom));
+	z-index:1040; width:46px; height:46px;
+	display:flex; align-items:center; justify-content:center;
+	background:var(--bg-card); color:var(--text-main);
+	border:1px solid var(--border-strong); border-radius:var(--radius-pill);
+	box-shadow:var(--shadow-card);
+	cursor:pointer; transition:color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.theme-fab:hover{ color:var(--accent-primary); border-color:var(--accent-primary); }
+.theme-fab:active{ transform:scale(.96); }
+@media (min-width:768px){ .theme-fab{ display:none !important; } }
+@media (prefers-reduced-motion:reduce){ .theme-fab{ transition:none; } }

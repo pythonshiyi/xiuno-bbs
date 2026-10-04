@@ -1,0 +1,10 @@
+{
+    "name": "全功能积分系统",
+    "brief": "核心积分系统：注册/登录/发帖/回帖/加精/置顶奖励，支持原子扣费、后台手动调整与流水管理。",
+    "version": "2.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": []
+}

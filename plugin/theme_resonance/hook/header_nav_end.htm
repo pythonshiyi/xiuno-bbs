@@ -1,0 +1,84 @@
+<?php
+// ============================================================
+// Resonance 共鸣 —— 二级导航栏（板块/自定义链接）
+// ============================================================
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$theme_setting = theme_resonance_setting();
+
+$secondary_navbar_enable = !empty($theme_setting['secondary_navbar_enable']);
+$secondary_navbar_json   = isset($theme_setting['secondary_navbar_json']) ? $theme_setting['secondary_navbar_json'] : '';
+$menu_items = array();
+
+if($secondary_navbar_enable && !empty($secondary_navbar_json)) {
+	$menu_items = json_decode($secondary_navbar_json, TRUE);
+	if(!is_array($menu_items)) $menu_items = array();
+}
+
+// 未配置或解析失败时，自动使用有权限的版块列表
+if($secondary_navbar_enable && empty($menu_items)) {
+	$menu_items[] = array('name' => lang('index_page'), 'url' => '.', 'icon' => 'icon-home', 'fid' => 0);
+	if(!empty($forumlist_show)) {
+		foreach($forumlist_show as $_forum) {
+			$menu_items[] = array(
+				'name' => $_forum['name'],
+				'url'  => url("forum-$_forum[fid]"),
+				'icon' => 'icon-folder-o',
+				'fid'  => $_forum['fid'],
+			);
+		}
+	}
+}
+
+if($secondary_navbar_enable && !empty($menu_items)) { ?>
+<div class="secondary-navbar" role="navigation" aria-label="版块导航">
+	<div class="container">
+		<ul class="nav">
+			<?php foreach($menu_items as $item) {
+				if(empty($item) || !is_array($item)) continue;
+
+				// 引用版块类型
+				if(isset($item['type']) && $item['type'] == 'forum' && isset($item['fid'])) {
+					$_fid = intval($item['fid']);
+					if(!isset($forumlist[$_fid])) continue; // 跳过无权限/不存在的版块
+					$item['name'] = $forumlist[$_fid]['name'];
+					$item['url']  = url("forum-$_fid");
+					$item['fid']  = $_fid;
+					if(!isset($item['icon'])) $item['icon'] = 'icon-folder-o';
+				}
+
+				$name = isset($item['name']) ? $item['name'] : '';
+				$url  = isset($item['url']) ? $item['url'] : '#';
+				if($name === '') continue;
+
+				$active_class = (isset($item['fid']) && $fid == $item['fid']) ? 'active' : '';
+
+				// 图标：内联 SVG / 图标字体类名 / Emoji
+				$icon_html = '';
+				if(!empty($item['icon']) && is_string($item['icon'])) {
+					if(stripos($item['icon'], '<svg') !== FALSE) {
+						$icon_html = '<span class="nav-icon svg-icon">'.theme_resonance_svg_filter($item['icon']).'</span>';
+					} elseif(preg_match('/^(icon-|fa-)/', $item['icon'])) {
+						$icon_html = '<i class="'.htmlspecialchars($item['icon'], ENT_QUOTES).'"></i>';
+					} else {
+						$icon_html = '<span class="nav-icon emoji-icon">'.htmlspecialchars($item['icon'], ENT_QUOTES).'</span>';
+					}
+				}
+			?>
+			<li class="nav-item <?php echo $active_class; ?>">
+				<a class="nav-link" href="<?php echo htmlspecialchars($url, ENT_QUOTES); ?>" title="<?php echo htmlspecialchars(strip_tags($name), ENT_QUOTES); ?>">
+					<?php echo $icon_html; ?>
+					<?php echo htmlspecialchars(strip_tags($name), ENT_QUOTES); ?>
+				</a>
+			</li>
+			<?php } ?>
+		</ul>
+	</div>
+</div>
+<style>
+/* 启用二级导航时隐藏主导航中的版块入口，避免重复 */
+header.navbar .navbar-nav .nav-item[fid],
+header.navbar .navbar-nav .nav-item.home { display: none !important; }
+</style>
+<?php } ?>

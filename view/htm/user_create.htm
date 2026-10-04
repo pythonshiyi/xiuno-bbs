@@ -1,0 +1,216 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+
+<!--{hook user_create_start.htm}-->
+
+<?php
+$auth_site  = isset($conf['sitename']) ? $conf['sitename'] : 'AIHI';
+$auth_brief = isset($conf['sitebrief']) ? strip_tags($conf['sitebrief']) : '';
+$auth_logo  = !empty($conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : ($conf['view_url'].'img/logo.png');
+?>
+
+<div class="auth-wrap">
+	<div class="auth-shell">
+
+		<!-- 品牌面板 -->
+		<aside class="auth-aside">
+			<div>
+				<a class="auth-brand" href=".">
+					<span class="auth-brand-badge"><i class="icon icon-music"></i></span>
+					<img src="<?php echo $auth_logo;?>" alt="<?php echo htmlspecialchars($auth_site, ENT_QUOTES);?>">
+				</a>
+				<h1><?php echo lang('user_create');?><br>加入我们</h1>
+				<p><?php echo $auth_brief ? $auth_brief : '创建账号，开启你的创作之旅。';?></p>
+				<ul class="auth-points">
+					<li><i class="icon icon-check"></i> 免费注册，即刻开始</li>
+					<li><i class="icon icon-check"></i> 发布作品、获取反馈</li>
+					<li><i class="icon icon-check"></i> 积分成长与社区荣誉</li>
+				</ul>
+			</div>
+			<div class="auth-foot">© <?php echo date('Y');?> <?php echo htmlspecialchars($auth_site, ENT_QUOTES);?></div>
+		</aside>
+
+		<!-- 表单面板 -->
+		<section class="auth-main">
+			<span class="auth-pill"><i class="icon icon-user-plus"></i> <?php echo lang('user_create');?></span>
+			<h2 class="auth-title"><?php echo lang('user_create');?></h2>
+			<p class="auth-sub">仅需几步，即可创建你的账号</p>
+
+			<div class="auth-alert" id="auth_alert" role="alert"></div>
+
+			<form action="<?php echo url('user-create');?>" method="post" id="form" novalidate>
+				<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>" />
+
+				<div class="auth-field" data-field="email">
+					<label for="email"><?php echo lang('email');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-envelope"></i></span>
+						<input type="email" autocomplete="email" placeholder="name@example.com" name="email" id="email">
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_create_email_after.htm}-->
+
+				<div class="auth-field" data-field="username">
+					<label for="username"><?php echo lang('username');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-user"></i></span>
+						<input type="text" autocomplete="nickname" placeholder="<?php echo lang('username');?>" name="username" id="username">
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_create_username_after.htm}-->
+
+				<div class="auth-field" data-field="password">
+					<label for="password"><?php echo lang('password');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-lock"></i></span>
+						<input type="password" autocomplete="new-password" placeholder="设置登录密码" name="password" id="password">
+						<span class="auth-suffix">
+							<button type="button" class="auth-eye" data-target="password" aria-label="显示密码"><i class="icon icon-eye"></i></button>
+						</span>
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<!--{hook user_create_password_after.htm}-->
+
+				<?php if($conf['user_create_email_on']) { ?>
+				<div class="auth-field" data-field="code">
+					<label for="code"><?php echo lang('verify_code');?></label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-shield"></i></span>
+						<input type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="<?php echo lang('verify_code');?>" name="code" id="code">
+						<span class="auth-suffix">
+							<button type="button" class="btn btn-secondary" id="sendcode" data-loading-text="<?php echo lang('sending');?>..." action="<?php echo url('user-send_code-user_create');?>"><?php echo lang('send_verify_code');?></button>
+						</span>
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
+				<?php } ?>
+
+				<button type="submit" class="auth-submit" id="submit" data-loading-text="<?php echo lang('submiting');?>..." <?php if($conf['user_create_email_on']) { ?>disabled<?php } ?>>
+					<span class="auth-spin"></span><span class="auth-label"><?php echo lang('next_step');?></span>
+				</button>
+				<!--{hook user_create_submit_after.htm}-->
+
+				<div class="auth-meta">
+					<span class="auth-muted">已有账号？<a href="<?php echo url('user-login');?>"><?php echo lang('user_login');?></a></span>
+					<?php if(!empty($conf['user_resetpw_on'])) { ?>
+					<a href="<?php echo url('user-resetpw');?>"><?php echo lang('forgot_pw');?></a>
+					<?php } ?>
+					<!--{hook user_create_form_footer_right_start.htm}-->
+				</div>
+				<!--{hook user_create_form_footer_left.htm}-->
+				<!--{hook user_create_form_footer_right_end.htm}-->
+			</form>
+		</section>
+
+	</div>
+</div>
+
+<!--{hook user_create_card_before.htm}-->
+<!--{hook user_create_title_after.htm}-->
+<!--{hook user_create_card_after.htm}-->
+<!--{hook user_create_end.htm}-->
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script src="<?php echo $conf['view_url'];?>js/md5.js"></script>
+
+<script>
+(function () {
+	var jform = $('#form');
+	var jsubmit = $('#submit');
+	var jsend = $('#sendcode');
+	var referer = '<?php echo http_referer();?>';
+	var emailOn = <?php echo $conf['user_create_email_on'] ? 'true' : 'false';?>;
+
+	$(document).on('click', '.auth-eye', function () {
+		var t = $(this).data('target');
+		var $inp = $('#' + t);
+		var toText = $inp.attr('type') === 'password';
+		$inp.attr('type', toText ? 'text' : 'password');
+		$(this).find('i').toggleClass('icon-eye icon-eye-slash');
+	});
+
+	function fieldError(name, msg) {
+		var $f = jform.find('[data-field="' + name + '"]');
+		if ($f.length) {
+			$f.addClass('is-invalid').find('.invalid-feedback').text(msg);
+			$f.find('input').first().focus();
+		} else {
+			authAlert(msg);
+		}
+	}
+	function clearErrors() {
+		jform.find('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+		$('#auth_alert').removeClass('show').text('');
+	}
+	function authAlert(msg) { $('#auth_alert').addClass('show').text(msg); }
+
+	jform.find('input').on('input', function () {
+		$(this).closest('.auth-field').removeClass('is-invalid').find('.invalid-feedback').text('');
+	});
+
+	// 邮箱验证码开启时，校验通过后才解锁提交
+	function syncSubmit() {
+		if (!emailOn) return;
+		var code = $.trim($('#code').val() || '');
+		jsubmit.prop('disabled', code.length === 0);
+	}
+	emailOn && $('#code').on('input', syncSubmit);
+
+	// 发送验证码
+	jsend.on('click', function () {
+		clearErrors();
+		var email = $.trim($('#email').val() || '');
+		if (!email) { fieldError('email', '请先填写邮箱'); return false; }
+
+		jsend.button('loading');
+		var postdata = jform.serialize();
+		$.xpost(jsend.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				$('#code').focus();
+				var t = 60;
+				jsend.button('<?php echo lang('user_send_sucessfully');?> ' + t);
+				var handler = setInterval(function () {
+					jsend.button('<?php echo lang('user_send_sucessfully');?> ' + (--t));
+					if (t == 0) { clearInterval(handler); jsend.button('reset'); syncSubmit(); }
+				}, 1000);
+			} else if (code < 0) {
+				authAlert(message);
+				jsend.button('reset');
+			} else {
+				fieldError(code, message);
+				jsend.button('reset');
+			}
+		});
+		return false;
+	});
+
+	jform.on('submit', function () {
+		clearErrors();
+		var postdata = jform.serializeObject();
+		if (!postdata.email) { fieldError('email', '请输入邮箱'); return false; }
+		if (!postdata.username) { fieldError('username', '请输入用户名'); return false; }
+		if (!postdata.password) { fieldError('password', '请设置密码'); return false; }
+
+		jsubmit.addClass('is-loading').prop('disabled', true);
+		postdata.password = $.md5(postdata.password);
+		$.xpost(jform.attr('action'), postdata, function (code, message) {
+			if (code == 0) {
+				jsubmit.find('.auth-label').text(message);
+				setTimeout(function () { location.href = referer; }, 700);
+			} else if (xn.is_number(code)) {
+				authAlert(message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			} else {
+				fieldError(code, message);
+				jsubmit.removeClass('is-loading').prop('disabled', false);
+			}
+		});
+		return false;
+	});
+})();
+</script>
+
+<!--{hook user_create_js.htm}-->

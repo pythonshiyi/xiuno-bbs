@@ -1,0 +1,17 @@
+{
+    "name": "通知中心",
+    "brief": "统一的通知系统，支持弹幕/Toast通知和站内信。",
+    "version": "2.1.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "hooks": {
+        "header_link_after.htm": "plugin/my_notice/hook/header_link_after.htm",
+        "footer_end.htm": "plugin/my_notice/hook/footer_end.htm",
+        "model_inc_file.php": "plugin/my_notice/hook/model_inc_file.php",
+        "header_nav_user_end.htm": "plugin/my_notice/hook/header_nav_user_end.htm",
+        "index_route_case_end.php": "plugin/my_notice/hook/index_route_case_end.php"
+    },
+    "dependencies": []
+}
