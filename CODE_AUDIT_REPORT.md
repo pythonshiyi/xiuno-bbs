@@ -985,3 +985,8 @@
 - 需管理员登录做**浏览器视觉回归**（侧栏抽屉、表单、插件设置页）。
 - 插件设置页已自动继承新样式，未逐一改结构；后续可加统一的「插件头卡」。
 - 后台危险操作仍由 `bbs.js` 的 `.confirm` 处理，可逐步改 BS5 原生模态。
+
+### 补充：插件设置页统一头卡（同日）
+- `admin/admin.func.php` 新增 `admin_plugin_head($dir)`：读取 `plugin_read_by_dir()`，渲染 `.plugin-head`（图标/名称/版本/简介/返回）。
+- 11 个 `plugin/*/view/htm/setting.htm` 在 header 之后调用；`admin.css` 新增 `.plugin-head*` 样式与「卡片内 `h4/h5` 分区标题」分隔线。
+- 实测（CLI 引导 `plugin_init()`）：`my_ai_core`/`my_checkin`/`ai_music_toolbox` 头卡输出图标、名称、版本、简介正确。

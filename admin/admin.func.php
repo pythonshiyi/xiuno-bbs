@@ -243,6 +243,26 @@ function admin_tab_active($arr, $active) {
 	return $s;
 }
 
+// 插件设置页统一头卡（图标 + 名称 + 版本 + 简介 + 返回）
+function admin_plugin_head($dir) {
+	$p = function_exists('plugin_read_by_dir') ? plugin_read_by_dir($dir) : array();
+	$name  = isset($p['name'])  && $p['name']  !== '' ? $p['name']  : $dir;
+	$brief = isset($p['brief']) ? $p['brief'] : '';
+	$ver   = isset($p['version']) ? $p['version'] : '';
+	$icon  = isset($p['icon_url']) ? $p['icon_url'] : '';
+
+	$h  = '<div class="plugin-head">';
+	if($icon) $h .= '<img class="plugin-head-icon" src="'.htmlspecialchars($icon, ENT_QUOTES).'" alt="">';
+	$h .= '<div class="plugin-head-body"><div class="plugin-head-title">'.htmlspecialchars($name, ENT_QUOTES);
+	if($ver) $h .= ' <span class="plugin-head-ver">v'.htmlspecialchars($ver, ENT_QUOTES).'</span>';
+	$h .= '</div>';
+	if($brief) $h .= '<div class="plugin-head-brief">'.htmlspecialchars($brief, ENT_QUOTES).'</div>';
+	$h .= '</div>';
+	$h .= '<div class="plugin-head-actions"><a class="btn btn-outline-primary btn-sm" href="'.url('plugin-local').'">插件列表</a></div>';
+	$h .= '</div>';
+	return $h;
+}
+
 // hook admin_func_end.php
 
 ?>
