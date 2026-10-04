@@ -55,7 +55,12 @@ if(DEBUG) {
 			$s .= "<?php\r\n".$t."\r\n?>";
 
 		}
-		$r = file_put_contents($model_min_file, $s);
+		// 原子写入，避免并发请求读到半截 / 0 字节的聚合产物
+		if(function_exists('_include_write_atomic')) {
+			$r = _include_write_atomic($model_min_file, $s);
+		} else {
+			$r = file_put_contents_try($model_min_file, $s);
+		}
 		unset($s);
 	}
 	include $model_min_file;

@@ -10,6 +10,17 @@ $official_plugins = array();
 
 define('PLUGIN_OFFICIAL_URL', DEBUG == 4 ? 'http://plugin.x.com/' : 'http://plugin.xiuno.com/');
 
+// 原子写入编译缓存：先写同目录临时文件再 rename，避免并发请求读到半截 / 0 字节
+function _include_write_atomic($file, $s) {
+	$dir = dirname($file);
+	!is_dir($dir) AND @mkdir($dir, 0777, TRUE);
+	$tmp = $file.'.'.getmypid().'_'.mt_rand(100000, 999999).'.tmp';
+	if(@file_put_contents($tmp, $s) === FALSE) return FALSE;
+	@chmod($tmp, 0666);
+	if(!@rename($tmp, $file)) { @unlink($tmp); return FALSE; }
+	return TRUE;
+}
+
 // todo: 对路径进行处理 include _include(APP_PATH.'view/htm/header.inc.htm');
 $g_include_slot_kv = array();
 function _include($srcfile) {
@@ -27,11 +38,12 @@ function _include($srcfile) {
 			$s = preg_replace_callback('#<template\sinclude="(.*?)">(.*?)</template>#is', '_include_callback_1', $s);
 			if(strpos($s, '<template') === FALSE) break;
 		}
-		file_put_contents_try($tmpfile, $s);
+		// 第一遍结果原子落盘（供第二遍读取）
+		_include_write_atomic($tmpfile, $s);
 		
+		// 第二遍：再编译一次（处理嵌套 hook/slot），原子覆盖
 		$s = plugin_compile_srcfile($tmpfile);
-		file_put_contents_try($tmpfile, $s);
-		
+		_include_write_atomic($tmpfile, $s);
 	}
 	return $tmpfile;
 }

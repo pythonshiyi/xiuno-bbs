@@ -1160,3 +1160,22 @@
 **验证**：`icon-font.min.css` 与 woff2 均 200，含 `.icon-music:before{content:"\f001"}`；抽查 home/user/cog/bell/check/lock/fire/star/pencil/copy/eye/comment/music/sign-out/trash 等图标定义齐全；全路由 200，`/admin/` 302，无新增错误。
 
 **约定**：图标统一用 `.icon`（基类）+ `.icon-<name>`；如需新增图标，确认在 `icon-font.min.css`（FA 4.6.3 全集）中存在；加载由前台/后台 header 统一负责。
+
+---
+
+## 34. 事故修复：全站 500（编译缓存并发竞态，0 字节）(2026-10-04)
+
+**现象**：清空 `tmp/` 后全站 HTTP 500，body 为空，日志无新 PHP 错误。
+
+**定位**：CLI 引导（`DEBUG=1`，显示错误）暴露 `Call to undefined function sess_start() in tmp/index.inc.php:7`。检查发现 `tmp/model.inc.php`（`model.inc.php` 的编译缓存）为 **0 字节** → 该文件被 include 时什么都没执行 → 模型（含 `sess_start`）从未加载 → 全站致命错误。
+
+**根因**：`_include()` 用 `file_put_contents_try()` **非原子写入**编译缓存（先 `fopen('wb')` 截断再写）。清空 `tmp/` 后，用户浏览器与资源请求**并发**触发编译，一个进程正处于"已截断、未写完"的窗口，另一个进程 `is_file()` 为真直接 include → 读到 0 字节/半截内容。这是本仓库 `AI_PLUGIN_DEVELOPMENT_GUIDE.md` §1.4 记录过的"0 字节编译缓存"问题的并发根因。
+
+**修复**：
+- `model/plugin.func.php` 新增 `_include_write_atomic($file,$s)`：写同目录唯一临时文件 → `chmod` → `rename()`（同盘原子替换）。`_include()` 的两遍编译均改用原子写入。
+- `model.inc.php` 生成 `tmp/model.min.php` 也改用 `_include_write_atomic()`（回退 `file_put_contents_try`）。
+- 清空 `tmp/` 后用**单进程 CLI**（`tools/cron.php`，www 身份）确定性重建全部缓存。
+
+**结果**：`tmp/` 无 0 字节文件；`model.min.php` 含 `sess_start`；首页/版块/主题/登录/音乐工具箱 200，`/admin/` 302。
+
+**运维约定补充**：**清空 `tmp/` 后不要立刻制造并发**；建议清空后先跑一次 `runuser -u www -- php tools/cron.php` 完成确定性重建，再进行访问。原子写入已从机制上消除该类竞态。
