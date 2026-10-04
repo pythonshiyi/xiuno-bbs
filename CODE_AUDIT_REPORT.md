@@ -782,3 +782,42 @@
 - **无头浏览器缺失**，Bootstrap 5 迁移未做像素级视觉回归；已用兼容层覆盖已知差异，仍建议人工过一遍前台/后台关键页（表单、弹窗、Tab、下拉、折叠、按钮组），异常时可用 `view/js/legacy_bs4/` + 备份包回退。
 - `xn_html_safe` 底层仍是 XML_HTMLSax3 老解析器；本轮仅加固未替换（替换须重写 `HTML_White` 且会改变输出格式，属独立项目）。
 - `xn_zip_old.func.php` 为 ZipArchive 不可用时的回退实现，仍被 `xn_zip.func.php` 引用，未删除。
+
+---
+
+## 21. 运维加固：第一批（2026-10-04）
+
+对「无版本控制、TLS 老旧、缺安全头、JIT 未开」的基础运维短板做了一轮低成本加固。
+
+### 1. nginx TLS 现代化
+- 主 vhost `aihi.top.conf`（已备份 `.bak.20261004105848`）：
+  - `ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3` → **`TLSv1.2 TLSv1.3`**（移除已弃用的 TLSv1.1/TLSv1.0）。
+  - cipher 收紧为 8 个 ECDHE-GCM/CHACHA20 套件（移除 3DES、RSA 密钥交换）。
+  - `ssl_prefer_server_ciphers off`、`ssl_session_tickets off`（前向保密）。
+  - OCSP stapling 因 Let's Encrypt 已停止提供 OCSP 而未启用（避免无效告警）。
+- 验证：`TLS1.1` 握手失败，`TLS1.2/1.3` 正常，首页 200。
+
+### 2. 安全响应头
+- 新增 `extension/aihi.top/security-headers.conf`（server 级）：`X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy`、`Content-Security-Policy-Report-Only`（先观察不阻断）。
+- 验证：响应头全部命中。
+
+### 3. Git 版本控制
+- `git init -b main` + `.gitignore`：排除 `tmp/ log/ upload/ vendor/ 202610/` 与 `conf/conf.php`、`conf/conf.php.bak.*`、`conf/smtp.conf.php`、`.user.ini`。
+- 首次提交 **816 文件**；经校验机密文件均未入库。`.git` 属主 `ubuntu`，`git config --global safe.directory /www/wwwroot/aihi.top` 已添加。
+
+### 4. 死代码
+- 删除无引用的 `view/js/vue.js`、`view/js/upload.js`（全站 0 引用）。`/vendor/` 与 `tmp/` 等不入库经 `.gitignore` 保障。
+
+### 5. OPcache JIT
+- `/www/server/php/85/etc/php.ini`（已备份）追加 `opcache.jit=tracing`、`opcache.jit_buffer_size=64M`；FPM 重载。
+- 实测（本地探针，已删除）：`opcache_get_status()['jit'] = {enabled:true, on:true, kind:5(tracing), buffer_size:64M}`；`opcache.enable_cli=0` 不影响 FPM。
+- `opcache.validate_timestamps=1, revalidate_freq=2`（部署改动 2s 内生效）。
+
+### 6. CI 占位
+- `tools/ci.sh`：`composer validate --strict` + `composer audit --no-interaction` + 全站 `php -l`（跳过 `vendor/tmp/log/upload/TinyMCE`）。
+- `.github/workflows/ci.yml`：PHP 8.5 + composer install + 跑 `tools/ci.sh`。
+- 本地实测：全部通过（`ALL CHECKS PASSED`）。
+
+### 遗留
+- CSP 目前 Report-Only；待观察 inline script/外链情况后再决定是否强制。
+- 尚无自动备份、错误追踪（Sentry）、Uptime 监控；属后续批次。
