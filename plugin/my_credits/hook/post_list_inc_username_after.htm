@@ -3,6 +3,6 @@ $credits_setting = my_credits_setting();
 $credits_user = user_read_cache($_post['uid']);
 $credits_value = isset($credits_user['credits']) ? intval($credits_user['credits']) : 0;
 ?>
-<span class="text-muted ml-2 small" title="<?php echo htmlspecialchars($credits_setting['credits_name'], ENT_QUOTES);?>">
+<span class="text-muted ms-2 small" title="<?php echo htmlspecialchars($credits_setting['credits_name'], ENT_QUOTES);?>">
     <i class="<?php echo htmlspecialchars($credits_setting['credits_icon'], ENT_QUOTES);?>"></i> <?php echo $credits_value;?>
 </span>

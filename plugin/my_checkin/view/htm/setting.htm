@@ -12,27 +12,27 @@
 				</div>
 
 				<form action="<?php echo url('plugin-setting-my_checkin');?>" method="post" id="form">
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">开启签到：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('enable', $setting['enable']);?>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">基础奖励：</label>
 						<div class="col-sm-9">
 							<input type="number" name="credits_base" class="form-control" min="0" value="<?php echo intval($setting['credits_base']);?>">
 							<small class="text-muted">每日签到获得的基础积分</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">连续奖励：</label>
 						<div class="col-sm-9">
 							<input type="number" name="credits_step" class="form-control" min="0" value="<?php echo intval($setting['credits_step']);?>">
 							<small class="text-muted">每多连续一天增加的积分</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">单日上限：</label>
 						<div class="col-sm-9">
 							<input type="number" name="credits_max" class="form-control" min="0" value="<?php echo intval($setting['credits_max']);?>">
@@ -41,14 +41,14 @@
 					</div>
 
 					<h5 class="mt-4">连续签到额外奖励</h5>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">触发天数：</label>
 						<div class="col-sm-9">
 							<input type="number" name="streak_days" class="form-control" min="0" value="<?php echo intval($setting['streak_days']);?>">
 							<small class="text-muted">每当连续签到达到该天数的整数倍时额外奖励；填 0 表示关闭</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">额外积分：</label>
 						<div class="col-sm-9">
 							<input type="number" name="streak_credits" class="form-control" min="0" value="<?php echo intval($setting['streak_credits']);?>">
@@ -56,9 +56,9 @@
 						</div>
 					</div>
 
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<div class="col-sm-10 offset-sm-2">
-							<button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在保存...">保存设置</button>
+							<button type="submit" class="btn btn-primary w-100" id="submit" data-loading-text="正在保存...">保存设置</button>
 						</div>
 					</div>
 				</form>

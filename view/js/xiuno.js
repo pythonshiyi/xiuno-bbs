@@ -1575,11 +1575,15 @@ $.fn.location = function(href) {
 // 在控件上方提示错误信息，如果为手机版，则调用 toast
 $.fn.alert = function(message) {
 	var jthis = $(this);
-	jpthis = jthis.parent('.form-group');
-	jpthis.addClass('has-danger');
-	jthis.addClass('form-control-danger');
+	jthis.addClass('is-invalid');
+	var el = jthis[0];
 	//if(in_mobile) alert(message);
-	jthis.data('title', message).tooltip('show');
+	if(el && window.bootstrap && window.bootstrap.Tooltip) {
+		var t = window.bootstrap.Tooltip.getInstance(el);
+		if(t) t.dispose();
+		el.setAttribute('title', message);
+		try { window.bootstrap.Tooltip.getOrCreateInstance(el).show(); } catch(e) {}
+	}
 	return this;
 };
 
@@ -1701,7 +1705,11 @@ $.fn.attr_name_index = function(rowid) {
 $.fn.reset = function() {
 	var jform = $(this);
 	jform.find('input[type="submit"]').button('reset');
-	jform.find('input').tooltip('dispose');
+	jform.find('input').each(function() {
+		if(window.bootstrap && window.bootstrap.Tooltip) { var t = window.bootstrap.Tooltip.getInstance(this); if(t) t.dispose(); }
+		this.removeAttribute('title');
+		if(this.classList) this.classList.remove('is-invalid');
+	});
 };
 
 // 用来代替 <base href="../" /> 的功能

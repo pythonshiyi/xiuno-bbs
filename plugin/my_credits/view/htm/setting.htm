@@ -20,21 +20,21 @@ if(!function_exists('my_credits_h')) {
             <div class="card-body">
                 <form action="<?php echo url('plugin-setting-my_credits');?>" method="post" id="form">
                     <h5 class="card-title">基础设置</h5>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">积分名称：</label>
                         <div class="col-sm-10">
                             <input type="text" name="credits_name" class="form-control" maxlength="20" value="<?php echo my_credits_h($setting['credits_name']);?>">
                             <small class="text-muted">例如：积分、金币、音符</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">积分单位：</label>
                         <div class="col-sm-10">
                             <input type="text" name="credits_unit" class="form-control" maxlength="10" value="<?php echo my_credits_h($setting['credits_unit']);?>">
                             <small class="text-muted">例如：分、枚、个</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">积分图标：</label>
                         <div class="col-sm-10">
                             <input type="text" name="credits_icon" class="form-control" value="<?php echo my_credits_h($setting['credits_icon']);?>" placeholder="icon-yen">
@@ -45,42 +45,42 @@ if(!function_exists('my_credits_h')) {
                     <hr>
                     <h5 class="card-title">积分策略</h5>
                     <p class="text-muted small">填写正数表示奖励，负数表示扣除，0 表示不启用该项。</p>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">注册奖励：</label>
                         <div class="col-sm-10">
                             <input type="number" name="policy_register" class="form-control" value="<?php echo intval($setting['policy_register']);?>">
                             <small class="text-muted">用户注册成功后获得的积分</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">每日登录：</label>
                         <div class="col-sm-10">
                             <input type="number" name="policy_login" class="form-control" value="<?php echo intval($setting['policy_login']);?>">
                             <small class="text-muted">用户每天首次登录获得的积分</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">发布主题：</label>
                         <div class="col-sm-10">
                             <input type="number" name="policy_thread" class="form-control" value="<?php echo intval($setting['policy_thread']);?>">
                             <small class="text-muted">发布一个新主题获得的积分（删除主题时会同步回收）</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">回复帖子：</label>
                         <div class="col-sm-10">
                             <input type="number" name="policy_post" class="form-control" value="<?php echo intval($setting['policy_post']);?>">
                             <small class="text-muted">回复一个帖子获得的积分（删除回帖时会同步回收）</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">精华主题：</label>
                         <div class="col-sm-10">
                             <input type="number" name="policy_digest" class="form-control" value="<?php echo intval($setting['policy_digest']);?>">
                             <small class="text-muted">主题被加精获得的积分</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">置顶主题：</label>
                         <div class="col-sm-10">
                             <input type="number" name="policy_top" class="form-control" value="<?php echo intval($setting['policy_top']);?>">
@@ -90,14 +90,14 @@ if(!function_exists('my_credits_h')) {
 
                     <hr>
                     <h5 class="card-title">其他</h5>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">变动提示：</label>
                         <div class="col-sm-10">
                             <?php echo form_radio_yes_no('notify', $setting['notify']);?>
                             <small class="text-muted d-block">是否在获得 / 扣除积分时弹出前台提示</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">流水保留：</label>
                         <div class="col-sm-10">
                             <input type="number" name="log_keep_days" class="form-control" min="0" value="<?php echo intval($setting['log_keep_days']);?>">
@@ -105,9 +105,9 @@ if(!function_exists('my_credits_h')) {
                         </div>
                     </div>
 
-                    <div class="form-group row mt-4">
+                    <div class="mb-3 row mt-4">
                         <div class="col-sm-10 offset-sm-2">
-                            <button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在保存...">保存设置</button>
+                            <button type="submit" class="btn btn-primary w-100" id="submit" data-loading-text="正在保存...">保存设置</button>
                         </div>
                     </div>
                 </form>
@@ -115,9 +115,9 @@ if(!function_exists('my_credits_h')) {
                 <hr class="mt-5">
                 <h5 class="card-title text-danger">维护</h5>
                 <form id="clean_form" class="form-inline">
-                    <label class="mr-2">清理早于</label>
-                    <input type="number" name="days" class="form-control mr-2" min="1" value="90" style="width:100px">
-                    <label class="mr-2">天的流水</label>
+                    <label class="me-2">清理早于</label>
+                    <input type="number" name="days" class="form-control me-2" min="1" value="90" style="width:100px">
+                    <label class="me-2">天的流水</label>
                     <button type="submit" class="btn btn-outline-danger" id="clean_submit">立即清理</button>
                 </form>
             </div>

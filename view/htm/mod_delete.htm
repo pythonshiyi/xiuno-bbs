@@ -5,17 +5,17 @@
 	<div class="card-body ajax-body">
 		<form action="<?php echo url("mod-delete");?>" method="post" id="mod_delete_form">
 		<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>" />
-			<div class="form-group row">
-				<label class="col-4 form-control-label text-right"><?php echo lang('total');?>：</label>
+			<div class="mb-3 row">
+				<label class="col-4 form-control-label text-end"><?php echo lang('total');?>：</label>
 				<div class="col-8">
 					<span class="total font-weight-bold text-danger"></span> <?php echo lang('piece');?>
 				</div>
 			</div>
-			<div class="form-group row">
-				<label class="col-4 form-control-label text-right"></label>
+			<div class="mb-3 row">
+				<label class="col-4 form-control-label text-end"></label>
 				<div class="col-8">
-					<button type="submit" class="btn btn-primary mr-2" data-loading-text="<?php echo lang('submiting');?>..."><?php echo lang('confirm');?></button>
-					<button type="button" class="btn btn-secondary" data-dismiss="modal"><?php echo lang('close');?></button>
+					<button type="submit" class="btn btn-primary me-2" data-loading-text="<?php echo lang('submiting');?>..."><?php echo lang('confirm');?></button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo lang('close');?></button>
 				</div>
 			</div>
 		</form>
@@ -49,7 +49,7 @@ jform.on('submit', function() {
 		if(code == 0) {
 			jsubmit.button(message);
 			setTimeout(function() {
-				if(jmodal) jmodal.modal('dispose');
+				if(jmodal) xn.modalDispose(jmodal);
 				if(callback) callback(message);
 				window.location.reload();
 			}, 1000);

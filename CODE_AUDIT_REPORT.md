@@ -909,3 +909,40 @@
 - HTMLPurifier 仍默认关闭；内联 `display` 等 parity 待补。
 - 异地备份需用户 `rclone config` 后设置 `BACKUP_REMOTE`。
 - 可用 Playwright 无头浏览器做视觉回归（需另行安装浏览器）。
+
+---
+
+## 24. 全面升级：去兼容层（2026-10-04）
+
+目标：不再靠兼容层，做真正的 BS5 原生迁移与净化器切换。
+
+### 1. 前端 Bootstrap 5 原生迁移（66 个模板）
+- 属性：`data-toggle/target/dismiss/ride/parent/slide/...` → `data-bs-*`。
+- 类：`form-group→mb-3`、`custom-select→form-select`、`custom-control/inline/input/label → form-check/form-check-inline/-input/-label`、`custom-file → form-control/form-label`、`btn-block→w-100`、`text-left/right→text-start/end`、`float-left/right→float-start/end`、`mr/ml/pr/pl-N→me/ms/pe/ps-N`、`badge-pill→rounded-pill`、`sr-only→visually-hidden`、`thead-dark→table-dark`、`no-gutters→g-0`、`dropdown-menu-right→dropdown-menu-end`、`input-group-prepend/append` 去除。
+- `close` 按钮 → `btn-close`（去 `<span>&times;</span>`）。
+- **关键坑**：批量 `data-target` 误命中了**自定义属性**（`toolbox.js` 的复制/发布按钮、`auth-eye`、`checkall`）。修正规则：仅当同一标签**同时含 `data-bs-toggle`**（Bootstrap 组件）才保留 `data-bs-target`，否则回退 `data-target`。单引号形式的 `data-target='...'`（checkall）未被误改。
+- 核查：模板中 BS4-only 模式 0 残留；渲染 HTML 无 `data-toggle`/`form-group`/`custom-*`。
+
+### 2. 移除兼容层
+- 删除 `view/js/bootstrap5-compat.js`、`view/css/bootstrap5-compat.css` 及前后台 header/footer 引用。
+- `bootstrap-plugin.js`：`$.alert/$.confirm/$.ajax_modal` 改为 BS5 原生 `bootstrap.Modal`，新增 `xn.modal()/xn.modalDispose()`；动态模态在 `hidden.bs.modal` 时移除。
+- `xiuno.js`：`$.fn.alert` 改用原生 Tooltip（去 `.form-group/.has-danger/.tooltip()`），`$.fn.reset` 原生 dispose tooltip。
+- `toolbox.js`、`alchemy.htm`、`mod_*.htm`、`forum_update.htm` 的 `.modal()/.tab()/.tooltip()` 全部改原生。
+- 重建 `xiuno.min.js`/`bootstrap-plugin.min.js`（esbuild），`node --check` 通过。
+
+### 3. 净化器真切换
+- 存量核查：174 帖中 `data:image` / `display:` / `<video|audio|iframe>` 均为 **0**。
+- `htmlpurifier_on` 默认值与线上均置 **1**；`xn_html_safe` 正式走 HTMLPurifier。
+- web 上下文实测：`<img onerror>`→去事件、`javascript:` href→移除、`<script>`→剔除、`<video>`/iframe 白名单保留。
+
+### 4. 服务器内核
+- MySQL 5.7.44（EOL）、nginx 1.24.0 属**同机多站共享**组件，自动升级会打挂全部站点；产出 Runbook `docs/server-upgrade.md`，不擅自执行。
+
+### 验证
+- `tools/ci.sh` 全绿（composer + php -l + PHPStan 0 error）。
+- 13 条路由冒烟 200，页面引用资源 0 个 404，`php_error` 无新增。
+
+### 遗留
+- 前端为代码级迁移，**仍需浏览器视觉回归**（表单校验提示、折叠菜单、Tab、动态弹窗）。
+- HTMLPurifier 与旧引擎的少量差异（内联 `display`）已知。
+- 服务器内核（MySQL/nginx）待维护窗口执行。

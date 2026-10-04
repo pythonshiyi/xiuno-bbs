@@ -19,71 +19,71 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 				</div>
 
 				<form action="<?php echo url('plugin-setting-my_ai_core');?>" method="post" id="form">
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">开启网关：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('enable', $setting['enable']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">API 地址：</label>
 						<div class="col-sm-9">
 							<input type="text" name="api_url" class="form-control" value="<?php echo aih($setting['api_url']);?>">
 							<small class="text-muted">如 https://ark.cn-beijing.volces.com/api/v3/responses 或 .../chat/completions</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">API Key：</label>
 						<div class="col-sm-9">
 							<input type="text" name="api_key" class="form-control" value="<?php echo empty($setting['api_key']) ? '' : '••••••••••••••••';?>" autocomplete="new-password">
 							<small class="form-text text-muted">已隐藏显示；留空或保持掩码不改动已存密钥，如需更换请粘贴新 Key。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">模型名称：</label>
 						<div class="col-sm-9">
 							<input type="text" name="model" class="form-control" value="<?php echo aih($setting['model']);?>">
 							<small class="text-muted">如 deepseek-v4-1-flash-260910</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">接口风格：</label>
 						<div class="col-sm-9">
-							<select name="api_style" class="form-control custom-select">
+							<select name="api_style" class="form-control form-select">
 								<?php foreach($styles as $k => $v) { ?>
 								<option value="<?php echo $k;?>" <?php echo $setting['api_style'] == $k ? 'selected' : '';?>><?php echo $v;?></option>
 								<?php } ?>
 							</select>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">思考模式：</label>
 						<div class="col-sm-9">
-							<select name="thinking" class="form-control custom-select">
+							<select name="thinking" class="form-control form-select">
 								<option value="disabled" <?php echo $setting['thinking'] == 'disabled' ? 'selected' : '';?>>关闭（推荐，输出稳定、快、省 token）</option>
 								<option value="auto" <?php echo $setting['thinking'] == 'auto' ? 'selected' : '';?>>开启（推理更强，较慢、耗 token）</option>
 							</select>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">最大输出 token：</label>
 						<div class="col-sm-9">
 							<input type="number" name="max_tokens" class="form-control" min="256" max="65536" value="<?php echo intval($setting['max_tokens']);?>">
 							<small class="text-muted">推理模型建议 4096 以上；开启思考时需更大</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">Temperature：</label>
 						<div class="col-sm-9">
 							<input type="text" name="temperature" class="form-control" value="<?php echo aih($setting['temperature']);?>">
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">超时（秒）：</label>
 						<div class="col-sm-3"><input type="number" name="timeout" class="form-control" min="10" max="600" value="<?php echo intval($setting['timeout']);?>"></div>
-						<label class="col-sm-3 col-form-label text-right">失败重试：</label>
+						<label class="col-sm-3 col-form-label text-end">失败重试：</label>
 						<div class="col-sm-3"><input type="number" name="retry" class="form-control" min="0" max="5" value="<?php echo intval($setting['retry']);?>"></div>
 					</div>
 
-					<div class="form-group row mt-4">
+					<div class="mb-3 row mt-4">
 						<div class="col-sm-11 offset-sm-1">
 							<button type="submit" class="btn btn-primary" id="submit" data-loading-text="正在保存...">保存设置</button>
 							<button type="button" class="btn btn-outline-success" id="btn_test" data-loading-text="测试中...">连通性测试</button>

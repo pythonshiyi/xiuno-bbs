@@ -21,33 +21,33 @@ $notice_plugin  = function_exists('my_notice_create');
 
 				<form action="<?php echo url('plugin-setting-my_interaction');?>" method="post" id="form">
 					<h6 class="mt-4 mb-3">总开关</h6>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">启用互动：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('enable', $setting['enable']);?></div>
 					</div>
 
 					<h6 class="mt-4 mb-3">功能开关</h6>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">点赞：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('enable_like', $setting['enable_like']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">收藏：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('enable_favorite', $setting['enable_favorite']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">关注：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('enable_follow', $setting['enable_follow']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">主题点赞：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('like_thread_on', $setting['like_thread_on']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">回复点赞：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('like_post_on', $setting['like_post_on']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">允许自我互动：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('allow_self', $setting['allow_self']);?>
@@ -56,40 +56,40 @@ $notice_plugin  = function_exists('my_notice_create');
 					</div>
 
 					<h6 class="mt-4 mb-3">通知（依赖通知中心）</h6>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">点赞通知：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('notify_like', $setting['notify_like']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">收藏通知：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('notify_favorite', $setting['notify_favorite']);?></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">关注通知：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('notify_follow', $setting['notify_follow']);?></div>
 					</div>
 
 					<h6 class="mt-4 mb-3">积分（依赖积分系统，被互动方获得）</h6>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">被点赞奖励：</label>
 						<div class="col-sm-3"><input type="number" name="credits_like" class="form-control" min="0" max="1000" value="<?php echo intval($setting['credits_like']);?>"></div>
-						<label class="col-sm-3 col-form-label text-right">被收藏奖励：</label>
+						<label class="col-sm-3 col-form-label text-end">被收藏奖励：</label>
 						<div class="col-sm-3"><input type="number" name="credits_favorite" class="form-control" min="0" max="1000" value="<?php echo intval($setting['credits_favorite']);?>"></div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">被关注奖励：</label>
 						<div class="col-sm-3"><input type="number" name="credits_follow" class="form-control" min="0" max="1000" value="<?php echo intval($setting['credits_follow']);?>"></div>
-						<label class="col-sm-3 col-form-label text-right">每日发放上限：</label>
+						<label class="col-sm-3 col-form-label text-end">每日发放上限：</label>
 						<div class="col-sm-3"><input type="number" name="credit_daily_cap" class="form-control" min="0" max="100000" value="<?php echo intval($setting['credit_daily_cap']);?>"></div>
 					</div>
 					<small class="form-text text-muted mb-2">「每日发放上限」限制单个用户一天内通过互动为他人发放的积分次数，0 表示不限。</small>
 
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">列表每页条数：</label>
 						<div class="col-sm-3"><input type="number" name="per_page" class="form-control" min="1" max="100" value="<?php echo intval($setting['per_page']);?>"></div>
 					</div>
 
-					<div class="form-group row mt-4">
+					<div class="mb-3 row mt-4">
 						<div class="col-sm-11 offset-sm-1">
 							<button type="submit" class="btn btn-primary" id="submit" data-loading-text="正在保存...">保存设置</button>
 						</div>

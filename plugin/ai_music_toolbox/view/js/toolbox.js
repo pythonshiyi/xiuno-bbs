@@ -107,7 +107,7 @@
 		var hash = window.location.hash;
 		if (hash) {
 			var $t = $('.tb-switch a[href="' + hash + '"]');
-			if ($t.length) $t.tab('show');
+			if ($t.length) window.bootstrap.Tab.getOrCreateInstance($t[0]).show();
 		}
 	});
 
@@ -158,7 +158,7 @@
 
 		$('#post_thread_form input[name="message"]').val(safe + footer);
 		$('#post_thread_form input[name="subject"]').val(subject);
-		$('#postModal').modal('show');
+		xn.modal('#postModal','show');
 	});
 	$(document).on('click', '#btn_submit_post', function () {
 		var fid = $('#post_thread_form select[name="fid"]').val();
@@ -167,7 +167,7 @@
 		if (!subject) { $.alert('请输入标题'); return; }
 		var $b = $(this); $b.button('loading');
 		$.xpost('?aimusic.htm', { action: 'post_thread', fid: fid, subject: subject, message: message }, function (code, msg) {
-			if (code == 0) { $('#postModal').modal('hide'); $.alert('发布成功，即将跳转...'); setTimeout(function () { window.location = msg; }, 900); }
+			if (code == 0) { xn.modal('#postModal','hide'); $.alert('发布成功，即将跳转...'); setTimeout(function () { window.location = msg; }, 900); }
 			else { $.alert(msg); $b.button('reset'); }
 		});
 	});

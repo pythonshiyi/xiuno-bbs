@@ -17,7 +17,7 @@ $rank_medal = array(1 => '🥇', 2 => '🥈', 3 => '🥉');
 						<a class="nav-link<?php echo $rank_type == $_type ? ' active' : '';?>" href="<?php echo url('checkin-rank', array('type'=>$_type));?>"><?php echo $_title;?></a>
 					</li>
 					<?php } ?>
-					<li class="nav-item ml-auto">
+					<li class="nav-item ms-auto">
 						<a class="nav-link" href="./"><i class="icon-home"></i> 返回首页</a>
 					</li>
 				</ul>
@@ -52,7 +52,7 @@ $rank_medal = array(1 => '🥇', 2 => '🥈', 3 => '🥉');
 								<td><?php echo isset($rank_medal[$no]) ? $rank_medal[$no] : $no;?></td>
 								<td>
 									<a href="<?php echo url('user-'.$row['uid']);?>" class="d-inline-flex align-items-center text-decoration-none">
-										<?php if($uavatar) { ?><img src="<?php echo htmlspecialchars($uavatar, ENT_QUOTES);?>" class="avatar-1 mr-2" alt="" style="width:24px;height:24px;border-radius:50%;"><?php } ?>
+										<?php if($uavatar) { ?><img src="<?php echo htmlspecialchars($uavatar, ENT_QUOTES);?>" class="avatar-1 me-2" alt="" style="width:24px;height:24px;border-radius:50%;"><?php } ?>
 										<span><?php echo htmlspecialchars($uname, ENT_QUOTES);?><?php echo $is_me ? ' <span class="badge badge-primary">我</span>' : '';?></span>
 									</a>
 								</td>

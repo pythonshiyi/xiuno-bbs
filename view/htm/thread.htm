@@ -102,7 +102,7 @@
 					
 					<?php if(!empty($user)) { ?>
 					<li class="post newpost media">
-						<a href="<?php echo url("user-$user[uid]");?>" class="mr-3" tabindex="-1">
+						<a href="<?php echo url("user-$user[uid]");?>" class="me-3" tabindex="-1">
 							<img class="avatar-3" src="<?php echo $user['avatar_url'];?>">
 						</a>
 						<div class="media-body">
@@ -160,7 +160,7 @@
 		
 		<!--{hook thread_page_after.htm}-->
 		
-		<a role="button" class="btn btn-secondary btn-block xn-back col-lg-6 mx-auto mb-3" href="javascript:history.back();"><?php echo lang('back');?></a>
+		<a role="button" class="btn btn-secondary w-100 xn-back col-lg-6 mx-auto mb-3" href="javascript:history.back();"><?php echo lang('back');?></a>
 		
 	</div>
 	<div class="col-lg-3 d-none d-lg-block aside">

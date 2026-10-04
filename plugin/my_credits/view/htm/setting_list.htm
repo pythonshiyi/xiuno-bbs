@@ -32,7 +32,7 @@ $credit_unit = $setting['credits_unit'];
                     </div>
                     <div class="col-md-4">
                         <form class="form-inline justify-content-end" method="get" action="<?php echo url('plugin-setting-my_credits-list');?>">
-                            <input type="number" name="uid" class="form-control form-control-sm mr-2" placeholder="按 UID 筛选" value="<?php echo $filter_uid ? intval($filter_uid) : '';?>">
+                            <input type="number" name="uid" class="form-control form-control-sm me-2" placeholder="按 UID 筛选" value="<?php echo $filter_uid ? intval($filter_uid) : '';?>">
                             <button type="submit" class="btn btn-sm btn-secondary">筛选</button>
                             <?php if($filter_uid) { ?>
                             <a class="btn btn-sm btn-link" href="<?php echo url('plugin-setting-my_credits-list');?>">重置</a>
@@ -44,12 +44,12 @@ $credit_unit = $setting['credits_unit'];
                 <div class="card bg-light mb-3">
                     <div class="card-body py-3">
                         <form id="adjust_form" class="form-inline">
-                            <label class="mr-2">手动调整：</label>
-                            <input type="number" name="uid" class="form-control form-control-sm mr-2" placeholder="用户 UID" style="width:120px" required>
-                            <span class="mr-2">或</span>
-                            <input type="text" name="username" class="form-control form-control-sm mr-2" placeholder="用户名" style="width:140px">
-                            <input type="number" name="amount" class="form-control form-control-sm mr-2" placeholder="正加负减" style="width:120px" required>
-                            <input type="text" name="reason" class="form-control form-control-sm mr-2" placeholder="变动原因（可选）" style="width:200px">
+                            <label class="me-2">手动调整：</label>
+                            <input type="number" name="uid" class="form-control form-control-sm me-2" placeholder="用户 UID" style="width:120px" required>
+                            <span class="me-2">或</span>
+                            <input type="text" name="username" class="form-control form-control-sm me-2" placeholder="用户名" style="width:140px">
+                            <input type="number" name="amount" class="form-control form-control-sm me-2" placeholder="正加负减" style="width:120px" required>
+                            <input type="text" name="reason" class="form-control form-control-sm me-2" placeholder="变动原因（可选）" style="width:200px">
                             <button type="submit" class="btn btn-sm btn-primary" id="adjust_submit">执行</button>
                         </form>
                     </div>

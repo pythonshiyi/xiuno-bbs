@@ -8,7 +8,7 @@
                 <form action="<?php echo url('plugin-setting-my_notice');?>" method="post" id="form">
                     <input type="hidden" name="custom_action" value="save_setting">
                     
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">显示时长 (毫秒):</label>
                         <div class="col-sm-10">
                             <input type="number" name="duration" class="form-control" value="<?php echo $setting['duration'];?>" placeholder="默认 5000">
@@ -16,7 +16,7 @@
                         </div>
                     </div>
                     
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">显示位置:</label>
                         <div class="col-sm-10">
                             <select name="position" class="form-control">
@@ -27,17 +27,17 @@
                         </div>
                     </div>
                     
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">积分变动通知:</label>
                         <div class="col-sm-10">
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" class="custom-control-input" id="enable_credits" name="enable_credits" value="1" <?php echo !empty($setting['enable_credits']) ? 'checked' : '';?>>
-                                <label class="custom-control-label" for="enable_credits">开启</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="enable_credits" name="enable_credits" value="1" <?php echo !empty($setting['enable_credits']) ? 'checked' : '';?>>
+                                <label class="form-check-label" for="enable_credits">开启</label>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">轮询间隔 (毫秒):</label>
                         <div class="col-sm-10">
                             <input type="number" name="poll_interval" class="form-control" value="<?php echo intval($setting['poll_interval'] ?? 30000);?>" placeholder="默认 30000">
@@ -45,9 +45,9 @@
                         </div>
                     </div>
 
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <div class="col-sm-10 offset-sm-2">
-                            <button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在提交...">保存设置</button>
+                            <button type="submit" class="btn btn-primary w-100" id="submit" data-loading-text="正在提交...">保存设置</button>
                         </div>
                     </div>
                 </form>
@@ -61,13 +61,13 @@
                 <form action="<?php echo url('plugin-setting-my_notice');?>" method="post" id="broadcast_form">
                     <input type="hidden" name="custom_action" value="broadcast">
                     
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">公告内容:</label>
                         <div class="col-sm-10">
                             <textarea name="message" class="form-control" rows="3" placeholder="支持 HTML 内容"></textarea>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">类型:</label>
                         <div class="col-sm-4">
                             <select name="type" class="form-control">
@@ -84,7 +84,7 @@
                             <small class="form-text text-muted">0 = 永久有效</small>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">优先级:</label>
                         <div class="col-sm-4">
                             <input type="number" name="priority" class="form-control" value="100" min="0">
@@ -94,9 +94,9 @@
                             <button type="button" class="btn btn-outline-secondary" id="broadcast_preview">预览效果</button>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="mb-3 row">
                         <div class="col-sm-10 offset-sm-2">
-                            <button type="submit" class="btn btn-danger btn-block" id="broadcast_submit" data-loading-text="发送中...">立即发布</button>
+                            <button type="submit" class="btn btn-danger w-100" id="broadcast_submit" data-loading-text="发送中...">立即发布</button>
                         </div>
                     </div>
                 </form>

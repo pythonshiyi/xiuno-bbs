@@ -70,7 +70,7 @@ $full_text .= "\n【歌词】\n{$dan['lyric']}";
 			<div class="al-panel mb-3">
 				<div class="al-sec">品阶图鉴</div>
 				<?php foreach($al_grades as $gi) { ?>
-				<span class="lg mr-2" style="display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid currentColor;color:var(--rc-<?php echo $gi['key'];?>);<?php echo intval($gi) === intval($dan['grade']) ? 'box-shadow:0 0 0 2px var(--al-input);' : '';?>" title="<?php echo htmlspecialchars($gi['desc'], ENT_QUOTES);?>"><?php echo $gi['name'];?></span>
+				<span class="lg me-2" style="display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid currentColor;color:var(--rc-<?php echo $gi['key'];?>);<?php echo intval($gi) === intval($dan['grade']) ? 'box-shadow:0 0 0 2px var(--al-input);' : '';?>" title="<?php echo htmlspecialchars($gi['desc'], ENT_QUOTES);?>"><?php echo $gi['name'];?></span>
 				<?php } ?>
 			</div>
 

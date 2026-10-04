@@ -37,7 +37,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 				if($tb_first && $item['type'] == 'tab') $tb_first = FALSE;
 				if($item['type'] == 'tab') { ?>
 			<li class="nav-item">
-				<a class="nav-link <?php echo $tb_active;?>" data-toggle="pill" href="<?php echo htmlspecialchars($item['target'], ENT_QUOTES);?>" role="tab">
+				<a class="nav-link <?php echo $tb_active;?>" data-bs-toggle="pill" href="<?php echo htmlspecialchars($item['target'], ENT_QUOTES);?>" role="tab">
 					<i class="<?php echo htmlspecialchars($item['icon'], ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($item['name'], ENT_QUOTES);?>
 				</a>
 			</li>
@@ -68,7 +68,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：一首关于失恋的悲伤情歌，流行风格，带一点 R&B 感觉..."></textarea>
 							</div>
 							<label class="tb-check mb-3"><input type="checkbox" id="inline_tags_lyrics" value="1"> 内联演唱标签（[whisper]/[female]/[build] 等）</label>
-							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_lyrics"><i class="icon-play"></i> 开始生成歌词</button>
+							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_lyrics"><i class="icon-play"></i> 开始生成歌词</button>
 						</form>
 					</div>
 				</div>
@@ -104,7 +104,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 								<label class="tb-label">画面 / 风格 <span class="tb-hint">中文描述即可，AI 转为专业英文标签</span></label>
 								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：史诗般的管弦乐，激昂，电影配乐，Hans Zimmer 风格..."></textarea>
 							</div>
-							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_prompts"><i class="icon-bolt"></i> 生成英文提示词</button>
+							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_prompts"><i class="icon-bolt"></i> 生成英文提示词</button>
 						</form>
 					</div>
 				</div>
@@ -171,7 +171,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 									</select>
 								</div>
 							</div>
-							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_polish"><i class="icon-magic"></i> 开始润色</button>
+							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_polish"><i class="icon-magic"></i> 开始润色</button>
 						</form>
 					</div>
 				</div>
@@ -208,7 +208,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：一首关于城市孤独的 Synthwave，赛博乡愁，雨夜天台..."></textarea>
 							</div>
 							<label class="tb-check mb-3"><input type="checkbox" id="inline_tags_song" value="1"> 内联演唱标签</label>
-							<button type="submit" class="tb-btn tb-btn-primary tb-btn-block" id="btn_song"><i class="icon-fire"></i> 一键生成词 + 曲</button>
+							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_song"><i class="icon-fire"></i> 一键生成词 + 曲</button>
 						</form>
 					</div>
 				</div>
@@ -285,8 +285,8 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h5 class="modal-title" style="font-weight:700"><i class="icon-share mr-2"></i>发布到论坛</h5>
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<h5 class="modal-title" style="font-weight:700"><i class="icon-share me-2"></i>发布到论坛</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 				<form id="post_thread_form">
@@ -306,7 +306,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="tb-btn tb-btn-sm" data-dismiss="modal">取消</button>
+				<button type="button" class="tb-btn tb-btn-sm" data-bs-dismiss="modal">取消</button>
 				<button type="button" class="tb-btn tb-btn-primary tb-btn-sm" id="btn_submit_post">立即发布</button>
 			</div>
 		</div>

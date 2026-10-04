@@ -181,22 +181,22 @@ $al_avatar = isset($user['avatar_url']) ? $user['avatar_url'] : '';
 <div class="modal fade" id="alPostModal" tabindex="-1" role="dialog" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
-			<div class="modal-header"><h5 class="modal-title">晒丹到论坛</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+			<div class="modal-header"><h5 class="modal-title">晒丹到论坛</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
 			<div class="modal-body">
 				<form id="al_post_form">
-					<div class="form-group"><label class="small text-muted">目标版块</label>
+					<div class="mb-3"><label class="small text-muted">目标版块</label>
 						<select class="form-control" name="fid">
 							<?php foreach($forumlist_show as $_fid => $_f) { ?>
 							<option value="<?php echo $_fid;?>" <?php echo (intval($setting['forum_fid']) === intval($_fid)) ? 'selected' : '';?>><?php echo htmlspecialchars($_f['name'], ENT_QUOTES);?></option>
 							<?php } ?>
 						</select>
 					</div>
-					<div class="form-group"><label class="small text-muted">标题</label><input type="text" class="form-control" name="subject" id="al_post_subject"></div>
+					<div class="mb-3"><label class="small text-muted">标题</label><input type="text" class="form-control" name="subject" id="al_post_subject"></div>
 					<input type="hidden" name="message" id="al_post_message">
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
 				<button type="button" class="btn btn-outline-primary" id="al_post_md">Markdown 编辑后发布</button>
 				<button type="button" class="btn btn-primary" id="al_post_submit">直接发布</button>
 			</div>
@@ -491,7 +491,7 @@ $('#alCopyAll').on('click', function(){ al_copy($('#alFull').val(),'已复制全
 $('#alCopyPrompt').on('click', function(){ al_copy($('#alPrompt').text(),'已复制提示词',$('#alCopyPrompt')); });
 
 // 发布
-$('#alPost').on('click', function(){ if(!al_current.name) return; $('#al_post_subject').val('【'+al_current.rarity+'】'+al_current.name); $('#alPostModal').modal('show'); });
+$('#alPost').on('click', function(){ if(!al_current.name) return; $('#al_post_subject').val('【'+al_current.rarity+'】'+al_current.name); xn.modal('#alPostModal','show'); });
 function al_build_md(){ var ing=al_current.ingredients||{}; return '# 【'+al_current.rarity+'】'+al_current.name+'\n\n> 丹方：'+al_current.recipe+' ｜ 火候：'+(ing.fire||50)+'% ｜ 天时：'+(ing.heaven||'')+'\n> [君]'+(ing.jun||'')+' [臣]'+(ing.chen||'')+' [佐]'+(ing.zuo||'')+' [使]'+(ing.shi||'')+'\n\n## 灵感手记\n\n'+(al_current.inspiration||'')+'\n\n## 音乐提示词\n\n```text\n'+(al_current.prompt||'')+'\n```\n\n## 歌词\n\n'+(al_current.lyric||'')+'\n\n---\n\n由 **'+AL.username+'** 在 [AIHI 灵感炼丹池](https://aihi.top/?alchemy.htm) 炼制。\n'; }
 $('#al_post_md').on('click', function(){ if(!al_current.name) return; var fid=$('#al_post_form select[name="fid"]').val(); try{ localStorage.setItem('alchemy_md', al_build_md()); localStorage.setItem('alchemy_subject','【'+al_current.rarity+'】'+al_current.name); }catch(e){} var base='<?php echo url('thread-create');?>'; location.href=base.replace('.htm','')+(fid?('-'+fid):'')+'.htm'; });
 $('#al_post_submit').on('click', function(){
@@ -500,7 +500,7 @@ $('#al_post_submit').on('click', function(){
 	$('#al_post_message').val(html);
 	var jb=$(this); jb.button('loading');
 	$.xpost('?alchemy.htm', { action:'post_thread', fid:$('#al_post_form select[name="fid"]').val(), subject:$('#al_post_subject').val(), message:$('#al_post_message').val() }, function(code, message){
-		if(code==0){ $('#alPostModal').modal('hide'); $.alert('晒丹成功！'); setTimeout(function(){ location.href=message; },900); } else { $.alert(message); jb.button('reset'); }
+		if(code==0){ xn.modal('#alPostModal','hide'); $.alert('晒丹成功！'); setTimeout(function(){ location.href=message; },900); } else { $.alert(message); jb.button('reset'); }
 	});
 });
 

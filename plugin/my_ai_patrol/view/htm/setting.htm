@@ -16,49 +16,49 @@ if(!function_exists('patrol_h')) {
 
 					<h5 class="text-primary mt-4">1. 新用户沙箱 (Newbie Sandbox)</h5>
 					<hr>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">开启沙箱模式：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('sandbox_on', $setting['sandbox_on']);?>
 							<small class="form-text text-muted">仅对“注册未满考察期且发帖数不足”的新用户生效，老用户完全不受影响。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">考察期时长（小时）：</label>
 						<div class="col-sm-9">
 							<input type="number" name="sandbox_hours" class="form-control" min="0" value="<?php echo intval($setting['sandbox_hours']);?>">
 							<small class="form-text text-muted">注册后多少小时内属于“新用户”。填 0 表示不按时间判断。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">可信发帖数：</label>
 						<div class="col-sm-9">
 							<input type="number" name="sandbox_min_posts" class="form-control" min="0" value="<?php echo intval($setting['sandbox_min_posts']);?>">
 							<small class="form-text text-muted">发帖+主题数达到该值即视为可信用户，脱离沙箱限制。填 0 表示不按发帖数判断。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">豁免用户组：</label>
 						<div class="col-sm-9">
 							<input type="text" name="sandbox_exempt_gids" class="form-control" value="<?php echo patrol_h($setting['sandbox_exempt_gids']);?>" placeholder="1,2,4,5">
 							<small class="form-text text-muted">这些用户组的成员不参与沙箱限制（管理员组 1 始终豁免）。逗号分隔，例如 1,2,4,5。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">每小时发帖上限：</label>
 						<div class="col-sm-9">
 							<input type="number" name="post_limit_per_hour" class="form-control" min="0" value="<?php echo intval($setting['post_limit_per_hour']);?>">
 							<small class="form-text text-muted">考察期内，新用户每小时最多发布（主题+回复）。填 0 表示不限制。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">统计窗口（秒）：</label>
 						<div class="col-sm-9">
 							<input type="number" name="post_limit_window" class="form-control" min="60" value="<?php echo intval($setting['post_limit_window']);?>">
 							<small class="form-text text-muted">发帖频率的统计周期，默认 3600（1 小时）。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">禁止发布超链接：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('link_ban_on', $setting['link_ban_on']);?>
@@ -68,37 +68,37 @@ if(!function_exists('patrol_h')) {
 
 					<h5 class="text-primary mt-4">2. 内容风控 (Content Filter)</h5>
 					<hr>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">开启关键词过滤：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('keyword_filter_on', $setting['keyword_filter_on']);?>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">命中处理方式：</label>
 						<div class="col-sm-9">
-							<select name="keyword_action" class="form-control custom-select">
+							<select name="keyword_action" class="form-control form-select">
 								<option value="block" <?php echo $setting['keyword_action'] == 'block' ? 'selected' : '';?>>拦截（禁止发布，推荐）</option>
 								<option value="replace" <?php echo $setting['keyword_action'] == 'replace' ? 'selected' : '';?>>自动替换为 ***（不拦截）</option>
 								<option value="log" <?php echo $setting['keyword_action'] == 'log' ? 'selected' : '';?>>仅记录（不拦截不替换）</option>
 							</select>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">观察模式：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('dry_run', $setting['dry_run']);?>
 							<small class="form-text text-muted">开启后，所有拦截规则只写日志、不真正拦截用户，不影响发帖。适合调参期。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">敏感词库：</label>
 						<div class="col-sm-9">
 							<textarea name="keywords" class="form-control" rows="5"><?php echo patrol_h($setting['keywords']);?></textarea>
 							<small class="form-text text-muted">用 | 或换行分隔，例如：办证|发票|博彩。英文词按单词边界匹配，中文按子串匹配。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">白名单词：</label>
 						<div class="col-sm-9">
 							<textarea name="keyword_whitelist" class="form-control" rows="3"><?php echo patrol_h($setting['keyword_whitelist']);?></textarea>
@@ -108,28 +108,28 @@ if(!function_exists('patrol_h')) {
 
 					<h5 class="text-primary mt-4">3. 自动封禁策略 (Auto Ban)</h5>
 					<hr>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">开启自动封禁：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('auto_ban_on', $setting['auto_ban_on']);?>
 							<small class="form-text text-muted">默认关闭。开启后，违规累计达到阈值将自动封禁，到期自动解封。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">封禁阈值（次）：</label>
 						<div class="col-sm-9">
 							<input type="number" name="ban_threshold" class="form-control" min="1" value="<?php echo intval($setting['ban_threshold']);?>">
 							<small class="form-text text-muted">同一统计窗口内累计违规达到该次数才封禁，避免一次误报即封号。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">违规计数窗口（小时）：</label>
 						<div class="col-sm-9">
 							<input type="number" name="violation_window_hours" class="form-control" min="0" value="<?php echo intval($setting['violation_window_hours']);?>">
 							<small class="form-text text-muted">超过该时间未再违规则计数清零。填 0 表示永久累计（不建议）。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">封禁时长（天）：</label>
 						<div class="col-sm-9">
 							<input type="number" name="ban_duration" class="form-control" min="0" value="<?php echo intval($setting['ban_duration']);?>">
@@ -139,41 +139,41 @@ if(!function_exists('patrol_h')) {
 
 					<h5 class="text-primary mt-4">4. 其他</h5>
 					<hr>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">UID 白名单：</label>
 						<div class="col-sm-9">
 							<input type="text" name="whitelist_uids" class="form-control" value="<?php echo patrol_h($setting['whitelist_uids']);?>" placeholder="例如: 123,456">
 							<small class="form-text text-muted">免检用户：这些 UID 完全豁免所有检查。多个 UID 用英文逗号分隔。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">日志保留天数：</label>
 						<div class="col-sm-9">
 							<input type="number" name="log_retention_days" class="form-control" min="1" value="<?php echo intval($setting['log_retention_days']);?>">
 							<small class="form-text text-muted">巡逻日志保留天数，过期自动清理。</small>
 						</div>
 					</div>
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">拦截时提示用户：</label>
 						<div class="col-sm-9">
 							<?php echo form_radio_yes_no('notify_user', $setting['notify_user']);?>
 						</div>
 					</div>
 
-					<div class="form-group row">
+					<div class="mb-3 row">
 						<div class="col-sm-12">
-							<button type="submit" class="btn btn-primary btn-block" id="submit" data-loading-text="正在保存...">保存配置</button>
+							<button type="submit" class="btn btn-primary w-100" id="submit" data-loading-text="正在保存...">保存配置</button>
 						</div>
 					</div>
 
 					<div class="row mt-4">
 						<div class="col-6">
-							<a href="<?php echo url('plugin-setting-my_ai_patrol', array('action'=>'report'));?>" class="btn btn-success btn-block">
+							<a href="<?php echo url('plugin-setting-my_ai_patrol', array('action'=>'report'));?>" class="btn btn-success w-100">
 								<i class="icon-bar-chart"></i> 查看安全日报
 							</a>
 						</div>
 						<div class="col-6">
-							<a href="<?php echo url('plugin-setting-my_ai_patrol', array('action'=>'log'));?>" class="btn btn-info btn-block">
+							<a href="<?php echo url('plugin-setting-my_ai_patrol', array('action'=>'log'));?>" class="btn btn-info w-100">
 								<i class="icon-list"></i> 查看原始日志
 							</a>
 						</div>

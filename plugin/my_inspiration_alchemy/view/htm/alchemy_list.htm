@@ -57,7 +57,7 @@ $al_recipe_pct = $al_recipe_total ? round($al_got / $al_recipe_total * 100) : 0;
 				</div>
 				<div class="small text-muted mt-2">
 					<?php foreach($al_grades as $gi => $g) { $c = isset($stats['grades'][$gi]) ? intval($stats['grades'][$gi]) : 0; if($c <= 0) continue; ?>
-					<span class="mr-3" style="color:var(--rc-<?php echo $g['key'];?>)"><?php echo $g['name'];?> <?php echo $c;?></span>
+					<span class="me-3" style="color:var(--rc-<?php echo $g['key'];?>)"><?php echo $g['name'];?> <?php echo $c;?></span>
 					<?php } ?>
 				</div>
 				<?php } ?>

@@ -1,4 +1,23 @@
 
+// ---- Bootstrap 5 原生模态助手（替代 BS4 jQuery 插件 .modal()）----
+xn.modal = function(target, action) {
+	var el = (typeof target === 'string') ? document.querySelector(target) : (target && target.jquery ? target[0] : target);
+	if(!el || !window.bootstrap || !window.bootstrap.Modal) return null;
+	var inst = window.bootstrap.Modal.getOrCreateInstance(el);
+	action = action || 'show';
+	if(action === 'show') inst.show();
+	else if(action === 'hide') inst.hide();
+	else if(action === 'dispose') { try { inst.hide(); } catch(e) {} try { inst.dispose(); } catch(e) {} }
+	return inst;
+};
+// 销毁并从 DOM 移除模态
+xn.modalDispose = function(target) {
+	var el = (typeof target === 'string') ? document.querySelector(target) : (target && target.jquery ? target[0] : target);
+	if(!el) return;
+	try { var inst = window.bootstrap.Modal.getInstance(el); if(inst) inst.dispose(); } catch(e) {}
+	if(el.parentNode) el.parentNode.removeChild(el);
+};
+
 // 0 表示永不超时，
 $.alert = function(subject, timeout, options) {
 	var options = options || {size: "md"};
@@ -8,24 +27,23 @@ $.alert = function(subject, timeout, options) {
 			<div class="modal-content">\
 				<div class="modal-header">\
 					<h4 class="modal-title">'+lang.tips_title+'</h4>\
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close">\
-						<span aria-hidden="true">&times;</span>\
-					</button>\
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>\
 				</div>\
 				<div class="modal-body">\
 					<h5>'+subject+'</h5>\
 				</div>\
 				<div class="modal-footer">\
-					<button type="button" class="btn btn-secondary" data-dismiss="modal">'+lang.close+'</button>\
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">'+lang.close+'</button>\
 				</div>\
 			</div>\
 		</div>\
 	</div>';
 	var jmodal = $(s).appendTo('body');
-	jmodal.modal('show');
+	jmodal[0].addEventListener('hidden.bs.modal', function() { xn.modalDispose(jmodal); }, {once: true});
+	xn.modal(jmodal, 'show');
 	if(typeof timeout != 'undefined' && timeout >= 0) {
 		setTimeout(function() {
-			jmodal.modal('dispose');
+			xn.modalDispose(jmodal);
 		}, timeout * 1000);
 	}
 	
@@ -43,9 +61,7 @@ $.confirm = function(subject, ok_callback, options) {
 			<div class="modal-content">\
 				<div class="modal-header">\
 					<h5 class="modal-title">'+title+'</h5>\
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close">\
-						<span aria-hidden="true">&times;</span>\
-					</button>\
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>\
 				</div>\
 				<div class="modal-body">\
 					'+subject+'\
@@ -53,17 +69,18 @@ $.confirm = function(subject, ok_callback, options) {
 				</div>\
 				<div class="modal-footer">\
 					<button type="button" class="btn btn-primary">'+lang.confirm+'</button>\
-					<button type="button" class="btn btn-secondary" data-dismiss="modal">'+lang.close+'</button>\
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">'+lang.close+'</button>\
 				</div>\
 			</div>\
 		</div>\
 	</div>';
 	var jmodal = $(s).appendTo('body');
+	jmodal[0].addEventListener('hidden.bs.modal', function() { xn.modalDispose(jmodal); }, {once: true});
 	jmodal.find('.modal-footer').find('.btn-primary').on('click', function() {
-		jmodal.modal('hide');
+		xn.modal(jmodal, 'hide');
 		if(ok_callback) ok_callback();
 	});
-	jmodal.modal('show');
+	xn.modal(jmodal, 'show');
 	return jmodal;
 }
 
@@ -335,7 +352,7 @@ $(function() {
 			var size = jthis.data('modal-size'); // 对话框的尺寸
 			
 			// 弹出对话框
-			if(this.ajax_modal) this.ajax_modal.modal('dispose');
+			if(this.ajax_modal) xn.modalDispose(this.ajax_modal);
 			this.ajax_modal = $.ajax_modal(url, title, size, callback, arg);
 			
 			return false;

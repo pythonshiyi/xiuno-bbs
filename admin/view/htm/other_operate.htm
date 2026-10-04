@@ -14,11 +14,11 @@
 				</div>
 
 				<form action="<?php echo url('other-operate');?>" method="get" class="form-inline mb-3">
-					<input type="date" name="date" class="form-control mr-2"
+					<input type="date" name="date" class="form-control me-2"
 						value="<?php echo htmlspecialchars($date_display, ENT_QUOTES);?>">
-					<input type="text" name="froute" class="form-control mr-2" placeholder="路由（如 forum）"
+					<input type="text" name="froute" class="form-control me-2" placeholder="路由（如 forum）"
 						value="<?php echo htmlspecialchars(isset($filter_route) ? $filter_route : '', ENT_QUOTES);?>">
-					<input type="text" name="fkw" class="form-control mr-2" placeholder="关键字（用户/IP/参数）"
+					<input type="text" name="fkw" class="form-control me-2" placeholder="关键字（用户/IP/参数）"
 						value="<?php echo htmlspecialchars(isset($filter_kw) ? $filter_kw : '', ENT_QUOTES);?>">
 					<button type="submit" class="btn btn-primary">筛选</button>
 				</form>

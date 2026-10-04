@@ -120,8 +120,8 @@ return array (
 	// Sentry 错误追踪（可选）：填入 DSN 即启用，留空则惰性关闭。也可用环境变量 SENTRY_DSN 覆盖。
 	'sentry_dsn' => '',
 	  
-	// HTMLPurifier 现代净化器（可选，1=启用）：默认 0，启用前请用 tools/purify_compare.php 评估渲染差异。
-	'htmlpurifier_on' => 0,
+	// HTMLPurifier 现代净化器：1=启用（默认，已替代旧 XML_HTMLSax3 引擎）。
+	'htmlpurifier_on' => 1,
 	
 	// 定时任务由系统 cron 执行（tools/cron.php）时为 1，关闭 footer 的访问触发。
 	'cron_external' => 0,

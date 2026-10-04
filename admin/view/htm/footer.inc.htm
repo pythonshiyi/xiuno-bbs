@@ -25,7 +25,7 @@
 					Powered by <b>Xiuno BBS <span><?php echo $conf['version'];?></span></b>
 					<!--{hook footer_footer_left_end.htm}-->
 				</div>
-				<div class="col text-right">
+				<div class="col text-end">
 					<!--{hook footer_footer_right_start.htm}-->
 					Time: <b><?php echo substr(microtime(1) - $starttime, 0, 5);?></b>, SQL: <b><?php echo count($db->sqls);?></b>
 					<!--{hook footer_footer_right_end.htm}-->
@@ -42,7 +42,6 @@
 	<script src="../lang/<?php echo $conf['lang'];?>/bbs.js"></script>
 	<script src="../view/js/jquery-3.7.1.min.js"></script>
 	<script src="../view/js/bootstrap.bundle.min.js"></script>
-	<script src="../view/js/bootstrap5-compat.js"></script>
 	<script src="../view/js/xiuno.min.js"></script>
 	<script src="../view/js/bootstrap-plugin.min.js"></script>
 	<script src="../view/js/async.min.js"></script>
