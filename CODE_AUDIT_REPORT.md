@@ -1112,7 +1112,9 @@
 
 **发现的问题**：主题 `plugin/theme_resonance/hook/header_link_after.htm` **每页高优先级预加载 `font/fontawesome-webfont.woff2`（72KB）**，但全站 CSS **无任何 `@font-face` / `icon-*` 字形定义**（`resonance.css` 仅设 `font-size/color`），`view/font/*` 无任何引用 → **纯无效预加载**，占用关键带宽与字体优先级。
 
-**修复**：移除该 `<link rel="preload" as="font">`（保留 `resonance.min.css` 的 style 预加载）。`view/font/*`（约 900KB）为死资源，暂不删除（不影响运行时，留待主题确认）。
+**修复**：移除该 `<link rel="preload" as="font">`（保留 `resonance.min.css` 的 style 预加载）。
+
+> **更正（见 §33）**：后续发现该字体并非"无用"——主题确实需要 FontAwesome，只是**缺少 FontAwesome CSS**（无 `@font-face`/`.icon-*` 字形），导致 `icon-*` 图标不显示。已补 CSS 并恢复预加载。
 
 **验证**：首页不再出现 `fontawesome-webfont.woff2`；全路由 200，无新增错误。
 
@@ -1140,3 +1142,21 @@
 
 ### 备注
 - 裁剪基于「渲染页 + 模板 + JS」的类名并集与动态类安全名单，已做 0 误删校验；但仍在无浏览器环境完成，建议管理员过一遍关键页（尤其后台表单/弹窗）确认视觉无回归。回退：`git checkout -- view/css/bootstrap.min.css`。
+
+---
+
+## 33. 修复：全站 FontAwesome 图标不显示（2026-10-04）
+
+**现象**：`<i class="icon icon-music">` 等所有 `icon-*` 图标全站不显示。
+
+**根因**：主题 `theme_resonance` 使用了大量 `icon-*` 类名（导航、按钮、编辑器、后台菜单），并在 `header_link_after.htm` 预加载 `view/font/fontawesome-webfont.woff2`，但**全站没有任何 FontAwesome CSS**——既无 `@font-face`，也无 `.icon-*:before{content:"\fXXX"}` 字形定义（主题移植时漏掉了 FA 样式表）。字体文件在，但没有 CSS 引用它，所以图标一直无字形。
+
+**修复**：
+1. 基于官方 **FontAwesome 4.6.3**（与 `view/font/*` 字体版本一致）生成 Xiuno 风格样式表：前缀 `.fa`→`.icon`（`.fa-music`→`.icon-music`），字体 URL `../fonts/`→`../font/`（指向现有字体）。
+2. 产物 `view/css/icon-font.min.css`（30KB，含 `@font-face` + 730 个 `.icon-*` 字形）。
+3. 前台 `view/htm/header.inc.htm` 与后台 `admin/view/htm/header.inc.htm` 均以 `xn_asset()` 引入（后台用 `../` 前缀）。
+4. 恢复主题 hook 中的 woff2 **预加载**（此时字体确实被使用，预加载有意义）。
+
+**验证**：`icon-font.min.css` 与 woff2 均 200，含 `.icon-music:before{content:"\f001"}`；抽查 home/user/cog/bell/check/lock/fire/star/pencil/copy/eye/comment/music/sign-out/trash 等图标定义齐全；全路由 200，`/admin/` 302，无新增错误。
+
+**约定**：图标统一用 `.icon`（基类）+ `.icon-<name>`；如需新增图标，确认在 `icon-font.min.css`（FA 4.6.3 全集）中存在；加载由前台/后台 header 统一负责。

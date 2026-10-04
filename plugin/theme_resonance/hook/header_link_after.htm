@@ -104,7 +104,8 @@ if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_b
 $css_file = 'plugin/theme_resonance/view/css/resonance.min.css';
 $css_url  = theme_resonance_asset_url($css_file);
 ?>
-<!-- 说明：主题未使用 FontAwesome（无 @font-face / icon-* 字形），移除其无效的字体预加载以免占用关键带宽 -->
+<!-- FontAwesome 字体（icon-font.min.css 定义 @font-face 与 icon-* 字形），预加载加速图标渲染 -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo htmlspecialchars($conf['view_url'], ENT_QUOTES);?>font/fontawesome-webfont.woff2?v=4.6.3">
 <link rel="preload" as="style" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
 <link rel="stylesheet" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
 <style id="resonance-critical">
