@@ -990,3 +990,20 @@
 - `admin/admin.func.php` 新增 `admin_plugin_head($dir)`：读取 `plugin_read_by_dir()`，渲染 `.plugin-head`（图标/名称/版本/简介/返回）。
 - 11 个 `plugin/*/view/htm/setting.htm` 在 header 之后调用；`admin.css` 新增 `.plugin-head*` 样式与「卡片内 `h4/h5` 分区标题」分隔线。
 - 实测（CLI 引导 `plugin_init()`）：`my_ai_core`/`my_checkin`/`ai_music_toolbox` 头卡输出图标、名称、版本、简介正确。
+
+---
+
+## 26. 修复：样式缓存不生效（2026-10-04）
+
+**现象**：进入后台首屏无样式；硬刷新（Ctrl+F5）当前页恢复样式；切换新页面又无样式。
+
+**根因**：nginx 对静态 `.css` 设 `expires 12h`（`Cache-Control: max-age=43200`），而 `admin/view/htm/header.inc.htm` 引用 `view/css/admin.css` **不带版本查询**。浏览器长期命中旧缓存（本次重构前的 3 行 `admin.css`）；硬刷新仅对当次请求绕过缓存，切换页面继续走旧缓存。
+
+**修复**：
+1. 后台：`admin.css`、`admin.js` 引用改为 `?v=<?php echo @filemtime(ADMIN_PATH.'view/...');?>`。
+2. 前台：`view/htm/header.inc.htm` 的 `bootstrap.min.css`、`bootstrap-bbs.min.css` 同法加 `?v=<filemtime>`（因 BS4→BS5 内容已变更，同样会命中旧缓存）。
+3. 修正路径拼接 bug：`$__bs_local` 之前误用 `str_replace($conf['view_url'],'')` 删掉了 `view/`，导致 `is_file` 失败、未加版本；改为 `APP_PATH . ltrim($url,'/')`。
+
+**验证**：`curl` 首页得 `bootstrap.min.css?v=1791082091`、`bootstrap-bbs.min.css?v=1791084613`，均 200；CLI 渲染后台得 `admin.css?v=1791085222`、`admin.js?v=1791084981`。
+
+**约定**：nginx `.js/.css` 缓存 12h，**所有本地静态资源引用必须带内容版本查询串**（`?v=<filemtime>` 或内容哈希），否则改动不即时生效。

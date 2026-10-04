@@ -68,7 +68,7 @@ if(typeof jQuery !== 'undefined' && csrf_token) {
 }
 </script>
 	
-	<script src="view/js/admin.js?v=1.0"></script>
+	<script src="view/js/admin.js?v=<?php echo @filemtime(ADMIN_PATH.'view/js/admin.js');?>"></script>
 	
 	<!--{hook admin_footer_js_after.htm}-->
 	
