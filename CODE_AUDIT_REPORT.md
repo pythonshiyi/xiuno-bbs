@@ -1066,3 +1066,15 @@
 ### 遗留
 - 首次（未缓存）仍需下载 TinyMCE 内核+主题+模型约 1MB；已用 preload + defer 降低感知延迟。可进一步做「点击后再加载编辑器」的懒初始化，但会增加实现复杂度。
 - 富文本/Markdown 切换条在编辑器初始化前位于文本区下方、初始化后上移，存在轻微布局跳动，可后续用占位容器消除。
+
+---
+
+## 29. 修复：编辑器模式切换按钮选中态撞色（2026-10-04）
+
+**现象**：富文本/Markdown（及 编辑/预览）切换按钮选中后为「深底 + 暗字」，文字与背景撞色、不可辨认。
+
+**根因**：主题 `plugin/theme_resonance/src/css/11-buttons.css` 用 `!important` 将 `.btn-outline-secondary` 的文字色固定为 `var(--text-muted)`，覆盖了 Bootstrap 5 `.btn-outline-secondary.active` 的白色文字；而选中背景仍是 BS5 默认 `#6c757d`。暗色主题下尤为明显。
+
+**修复**：`plugin/xn_tinymce/css/md.css` 新增高优先级规则（`.md-modebar .btn.active` 及 `:hover/:focus/:active`）：`background: var(--accent-primary)` + `color:#fff`；未选中态 hover 用 `--bg-input` 浅底。`md.css` 由 `xn_asset()` 版本化，改动即时生效。
+
+**约定**：在主题页面内使用 Bootstrap `outline` 按钮的选中态时，需自行覆盖 `.active`（主题对 `.btn-outline-*` 文字色用了 `!important`）。
