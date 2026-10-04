@@ -6,6 +6,11 @@
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
  */
 /****************************************   bbs 业务部分  ****************************************/
+
+/* Media 对象（BS4 组件，BS5 已移除）：模板与主题大量依赖其 flex 行为，这里保留基础定义 */
+.media { display: flex; align-items: flex-start; }
+.media-body { flex: 1 1 auto; min-width: 0; }
+
 html, table {
   font-size: 14px;
 }

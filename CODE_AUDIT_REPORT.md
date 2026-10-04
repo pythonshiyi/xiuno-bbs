@@ -1078,3 +1078,24 @@
 **修复**：`plugin/xn_tinymce/css/md.css` 新增高优先级规则（`.md-modebar .btn.active` 及 `:hover/:focus/:active`）：`background: var(--accent-primary)` + `color:#fff`；未选中态 hover 用 `--bg-input` 浅底。`md.css` 由 `xn_asset()` 版本化，改动即时生效。
 
 **约定**：在主题页面内使用 Bootstrap `outline` 按钮的选中态时，需自行覆盖 `.active`（主题对 `.btn-outline-*` 文字色用了 `!important`）。
+
+---
+
+## 30. 修复：帖子页回复编辑器布局错乱（.media flex 丢失）（2026-10-04）
+
+**现象**：帖子详情页底部回复编辑器显示错乱——头像与正文/输入区竖直排列，而非左右布局。
+
+**根因**：Bootstrap 5 **移除了 BS4 的 Media object**（`.media` / `.media-body`）。模板 `view/htm/thread.htm`（回复表单 `li.post.newpost.media`）、`view/htm/post_list.inc.htm`、`view/htm/thread_list.inc.htm`，以及主题（`.thread .media-body`、`.card-postlist li.media`、`34-content-media.css` 等）**大量依赖** `.media` 的 `display:flex`。此前「去兼容层」删除了 `bootstrap5-compat.css` 中的 `.media{display:flex;align-items:flex-start}` / `.media-body{flex:1}`，导致容器塌成块级。
+
+**修复**：在站点自有样式 `view/css/bootstrap-bbs.css` 补回：
+```css
+.media { display:flex; align-items:flex-start; }
+.media-body { flex:1 1 auto; min-width:0; }
+```
+（主题/前台/后台共用此文件）并重建 `bootstrap-bbs.min.css`（`?v=<mtime>` 自动失效旧缓存）。
+
+**附带**：修正 `admin/view/htm/forum_update.htm` 的类名拼写 `ccustom-checkbox` → `c-checkbox`（5 处，历史笔误）。
+
+**核查**：逐一扫描其余 BS5 移除组件（`jumbotron`/`card-columns`/`embed-responsive`/`no-gutters`/`thead-dark`/`close`/`custom-*`/`form-group`/`input-group-prepend`/`ml/mr` 等）在站内模板中的残留——均为 **0**，仅 `.media` 一处遗漏，已修复。
+
+**验证**：`bootstrap-bbs.min.css` 含 `.media{display:flex;align-items:flex-start}`；论坛列表/帖子页/回复表单恢复横向布局；全路由 200，无新增错误。
