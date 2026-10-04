@@ -1,4 +1,6 @@
 <?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<div class="admin-page-head"><h1><?php echo $header['title'];?></h1></div>
+
 
 <div class="row">
 	<div class="col-12">
@@ -38,7 +40,7 @@
 								<a href="<?php echo url("plugin-read-$dir");?>"><b><?php echo $plugin['name']; ?> </b></a>
 								<span class="small">v<?php echo $plugin['version_fmt']; ?> </span>
 								<?php if($plugin['have_upgrade']) { ?>
-								<span class="small text-danger font-weight-bold">v<?php echo array_value($plugin, 'official_version'); ?> </span>
+								<span class="small text-danger fw-bold">v<?php echo array_value($plugin, 'official_version'); ?> </span>
 								<?php } ?>
 	
 								<br /><span class="small text-muted"><?php echo $dir; ?></span>

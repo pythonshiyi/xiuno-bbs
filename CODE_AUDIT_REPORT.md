@@ -946,3 +946,42 @@
 - 前端为代码级迁移，**仍需浏览器视觉回归**（表单校验提示、折叠菜单、Tab、动态弹窗）。
 - HTMLPurifier 与旧引擎的少量差异（内联 `display`）已知。
 - 服务器内核（MySQL/nginx）待维护窗口执行。
+
+---
+
+## 25. 后台全面重构：AIHI Admin UI（2026-10-04）
+
+问题：`admin/view/css/admin.css` 仅 3 行，后台是裸 Bootstrap（横向 navbar + container），观感粗糙，与前台设计脱节。
+
+### 1. 布局：横向 navbar → 侧边栏 + 顶栏
+- `admin/view/htm/header_nav.inc.htm` 重写：
+  - `.admin-sidebar`：品牌区 + 由 `admin/menu.conf.php` 驱动的菜单 + 当前组高亮（服务端按 `$route` 判定）+ 该组的子菜单（`tab`）+ 页脚版本。
+  - `.admin-topbar`：移动端汉堡、面包屑（当前组图标/文字 + 页面 `mobile_title`）、用户区（头像/前台/退出）。
+  - 登录态（`index-login`）走 `.admin-shell--login`（无侧栏，居中卡片）。
+- `header.inc.htm`：`<body class="admin-body[ admin-login]">`，`<main class="admin-content"><div class="container-fluid">`。
+- `footer.inc.htm`：`<footer class="admin-footer">` + 闭合 `.admin-main/.admin-shell`；引入 `admin.js`。
+- 保留全部后台 hook 名称与位置。
+
+### 2. 设计系统 `admin.css`（全量重写）
+- 令牌 `--a-*`（浅色 + `prefers-color-scheme: dark`）。
+- 组件：`.admin-shell/.admin-sidebar/.admin-menu*/.admin-topbar/.admin-content/.admin-footer`；`.stat-grid/.stat-card`；`.kv`；卡片/表格/表单/按钮（渐变主色）/徽标/分页/模态/登录页；卡片标题强调条；`code` 样式。
+- 覆盖前台 `bootstrap-bbs` 对 `body` 的 `display:flex` 影响（后台改 `display:block`）。
+- 响应式：<992px 侧栏抽屉（`.sidebar-open` + 遮罩）。
+
+### 3. 仪表盘与页头
+- `index.htm` 重写：6 张统计卡（主题/帖/用户/在线/附件/磁盘，磁盘 <2G 变红）+ 服务器信息 `kv` + 快捷操作 + 关于卡；移除过期 xiuno.com 团队/外链。
+- 15 个后台页面注入 `.admin-page-head`（`$header['title']`）。
+
+### 4. 交互与类名
+- 新增 `admin/view/js/admin.js`：移动端侧栏开合、菜单项点击自动收起。
+- 补遗漏 BS4 类：`font-weight-bold→fw-bold`、`font-weight-normal→fw-normal`、`font-italic→fst-italic`、`form-control-label→col-form-label`、`text-monospace→font-monospace`、`rounded-sm/lg→rounded-1/3`。
+
+### 验证
+- CLI 引导渲染后台布局（因鉴权无法直接访问）：侧栏/顶栏结构正确，`<div>` 开闭配平（normal 21/21、login 10/10）；仪表盘渲染 6 张统计卡、配平 62/62。
+- `admin/view/css/admin.css`、`admin/view/js/admin.js` 静态 200；`/admin/` 仍 302（鉴权正常）。
+- 全部改动模板 `php -l` 通过；`tools/ci.sh` 全绿。
+
+### 遗留
+- 需管理员登录做**浏览器视觉回归**（侧栏抽屉、表单、插件设置页）。
+- 插件设置页已自动继承新样式，未逐一改结构；后续可加统一的「插件头卡」。
+- 后台危险操作仍由 `bbs.js` 的 `.confirm` 处理，可逐步改 BS5 原生模态。

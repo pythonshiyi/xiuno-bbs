@@ -39,14 +39,15 @@
 	
 </head>
 
-<body>
+<?php $admin_route = G('route'); $admin_action = G('action'); $admin_is_login = ($admin_route === 'index' && $admin_action === 'login'); ?>
+<body class="admin-body<?php echo $admin_is_login ? ' admin-login' : '';?>">
 
 	<!--{hook admin_header_body_start.htm}-->
 	
 	<?php include _include(ADMIN_PATH.'view/htm/header_nav.inc.htm');?>
 	
-	<main id="body">
-		<div class="container">
+	<main id="body" class="admin-content">
+		<div class="container-fluid">
 	
 		<!--{hook admin_body_start.htm}-->
 		

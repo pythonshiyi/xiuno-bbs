@@ -17,24 +17,24 @@
 
 	<!--{hook admin_footer_footer_before.htm}-->
 	
-	<footer class="text-muted small bg-light py-4" id="footer">
-		<div class="container">
-			<div class="row">
-				<div class="col">
-					<!--{hook footer_footer_left_start.htm}-->
-					Powered by <b>Xiuno BBS <span><?php echo $conf['version'];?></span></b>
-					<!--{hook footer_footer_left_end.htm}-->
-				</div>
-				<div class="col text-end">
-					<!--{hook footer_footer_right_start.htm}-->
-					Time: <b><?php echo substr(microtime(1) - $starttime, 0, 5);?></b>, SQL: <b><?php echo count($db->sqls);?></b>
-					<!--{hook footer_footer_right_end.htm}-->
-				</div>
+	<footer class="admin-footer" id="footer">
+		<div class="container-fluid d-flex flex-wrap gap-2 justify-content-between">
+			<div>
+				<!--{hook footer_footer_left_start.htm}-->
+				Powered by <b>AIHI BBS</b> · Xiuno <span><?php echo $conf['version'];?></span>
+				<!--{hook footer_footer_left_end.htm}-->
+			</div>
+			<div class="text-end">
+				<!--{hook footer_footer_right_start.htm}-->
+				Time <b><?php echo substr(microtime(1) - $starttime, 0, 5);?></b>s · SQL <b><?php echo count($db->sqls);?></b>
+				<!--{hook footer_footer_right_end.htm}-->
 			</div>
 		</div>
 	</footer>
 	
 	<!--{hook admin_footer_footer_after.htm}-->
+	</div><!-- /admin-main -->
+</div><!-- /admin-shell -->
 	
 	
 	<!--{hook admin_footer_js_before.htm}-->
@@ -67,6 +67,8 @@ if(typeof jQuery !== 'undefined' && csrf_token) {
 	});
 }
 </script>
+	
+	<script src="view/js/admin.js?v=1.0"></script>
 	
 	<!--{hook admin_footer_js_after.htm}-->
 	
