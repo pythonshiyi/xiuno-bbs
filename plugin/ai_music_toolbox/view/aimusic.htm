@@ -1,5 +1,5 @@
 <?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
-<link rel="stylesheet" href="plugin/ai_music_toolbox/view/css/toolbox.css?v=2.0.1">
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/ai_music_toolbox/view/css/toolbox.css');?>">
 <?php
 $tb_unit = (function_exists('my_credits_setting') && isset(my_credits_setting()['credits_unit'])) ? my_credits_setting()['credits_unit'] : '积分';
 $tb_balance = isset($user['credits']) ? intval($user['credits']) : 0;
@@ -321,4 +321,4 @@ window.TOOLBOX = {
 	streamOn: <?php echo !empty($setting['stream_on']) ? 1 : 0; ?>
 };
 </script>
-<script src="plugin/ai_music_toolbox/view/js/toolbox.js?v=2.0.0"></script>
+<script src="<?php echo xn_asset('plugin/ai_music_toolbox/view/js/toolbox.js');?>"></script>

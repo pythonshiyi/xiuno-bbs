@@ -1,5 +1,5 @@
 <?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
-<link rel="stylesheet" href="plugin/ai_music_toolbox/view/css/toolbox.css?v=2.0.1">
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/ai_music_toolbox/view/css/toolbox.css');?>">
 <?php
 $tb_type_names = array('lyrics'=>'歌词','prompts'=>'提示词','polish'=>'润色','song'=>'词+曲');
 $tn = isset($tb_type_names[$work['type']]) ? $tb_type_names[$work['type']] : $work['type'];
@@ -91,4 +91,4 @@ if($work['lyric'] !== '')  $full .= "【Lyric】\n".$work['lyric'];
 	</div>
 </div>
 <?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
-<script src="plugin/ai_music_toolbox/view/js/aimusic_work.js?v=2.0.0"></script>
+<script src="<?php echo xn_asset('plugin/ai_music_toolbox/view/js/aimusic_work.js');?>"></script>

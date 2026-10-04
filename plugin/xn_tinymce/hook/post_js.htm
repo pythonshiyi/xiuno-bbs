@@ -2,11 +2,11 @@
 var t_external_toolbar = [],
     t_external_plugins = {};
 </script>
-<script type="text/javascript" src="plugin/xn_tinymce/tinymce/tinymce.min.js?v=8.9.2"></script>
-<script type="text/javascript" src="plugin/xn_tinymce/tinymce/init.js?v=3.1"></script>
+<script type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/tinymce/tinymce.min.js');?>"></script>
+<script type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/tinymce/init.js');?>"></script>
 <script type="text/javascript">
-$.require_css('plugin/xn_tinymce/css/editor-theme.css?v=3.1');
-$.require_css('plugin/xn_tinymce/css/md.css?v=3.1');
+$.require_css('<?php echo xn_asset('plugin/xn_tinymce/css/editor-theme.css');?>');
+$.require_css('<?php echo xn_asset('plugin/xn_tinymce/css/md.css');?>');
 
 // 富文本默认按 HTML 存储（Markdown 模式由 md.js 接管 doctype=2）
 if (typeof jform != 'undefined' && jform.length) {
@@ -25,4 +25,4 @@ if (xn_sbform.length) {
     }
 }
 </script>
-<script type="text/javascript" src="plugin/xn_tinymce/js/md.js?v=3.1"></script>
+<script type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/js/md.js');?>"></script>

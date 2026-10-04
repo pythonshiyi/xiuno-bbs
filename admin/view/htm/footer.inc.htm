@@ -40,18 +40,18 @@
 	<!--{hook admin_footer_js_before.htm}-->
 	
 	<script src="../lang/<?php echo $conf['lang'];?>/bbs.js"></script>
-	<script src="../view/js/jquery-3.7.1.min.js"></script>
-	<script src="../view/js/bootstrap.bundle.min.js"></script>
-	<script src="../view/js/xiuno.min.js"></script>
-	<script src="../view/js/bootstrap-plugin.min.js"></script>
-	<script src="../view/js/async.min.js"></script>
-	<script src="../view/js/form.js"></script>
+	<script src="<?php echo xn_asset('view/js/jquery-3.7.1.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/bootstrap.bundle.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/xiuno.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/bootstrap-plugin.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/async.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/form.js', '../');?>"></script>
 	<script>
 	var debug = DEBUG = <?php echo DEBUG; ?>;
 	var url_rewrite_on = <?php echo $conf['url_rewrite_on'];?>;
 	var fid = <?php echo $fid;?>;
 	</script>
-	<script src="../view/js/bbs.js"></script>
+	<script src="<?php echo xn_asset('view/js/bbs.js', '../');?>"></script>
 
 <script>
 // 后台 CSRF：与前台共用同一 token；jQuery 的 $.ajaxPrefilter 会自动为 POST 附加 _token，

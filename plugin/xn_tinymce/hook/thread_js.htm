@@ -2,10 +2,10 @@
 if (typeof xn_tinymce_default == 'undefined') {
     // 帖子页：正文代码高亮（Prism）+ Markdown 快速回复
     if ($('div.message pre[class*="language-"]')[0]) {
-        $.require_css('plugin/xn_tinymce/prism/prism.css');
-        $.require('plugin/xn_tinymce/prism/prism.js');
+        $.require_css('<?php echo xn_asset('plugin/xn_tinymce/prism/prism.css');?>');
+        $.require('<?php echo xn_asset('plugin/xn_tinymce/prism/prism.js');?>');
     }
-    $.require_css('plugin/xn_tinymce/css/md.css?v=3.1');
+    $.require_css('<?php echo xn_asset('plugin/xn_tinymce/css/md.css');?>');
 }
 </script>
-<script type="text/javascript" src="plugin/xn_tinymce/js/md.js?v=3.1"></script>
+<script type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/js/md.js');?>"></script>

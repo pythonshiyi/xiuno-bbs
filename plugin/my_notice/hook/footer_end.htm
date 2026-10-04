@@ -15,5 +15,5 @@ window.my_notice_config = <?php echo json_encode($my_notice_setting); ?>;
 </script>
 
 <?php if(file_exists(APP_PATH.'plugin/my_notice/view/js/notice.js')) { ?>
-<script src="plugin/my_notice/view/js/notice.js?v=2.0.1" defer></script>
+<script src="<?php echo xn_asset('plugin/my_notice/view/js/notice.js');?>" defer></script>
 <?php } ?>

@@ -1007,3 +1007,34 @@
 **验证**：`curl` 首页得 `bootstrap.min.css?v=1791082091`、`bootstrap-bbs.min.css?v=1791084613`，均 200；CLI 渲染后台得 `admin.css?v=1791085222`、`admin.js?v=1791084981`。
 
 **约定**：nginx `.js/.css` 缓存 12h，**所有本地静态资源引用必须带内容版本查询串**（`?v=<filemtime>` 或内容哈希），否则改动不即时生效。
+
+---
+
+## 27. 统一静态资源版本：xn_asset()（2026-10-04）
+
+在 §26 修复后台/前台 CSS 版本戳后，进一步统一全站（尤其插件）写死的资源引用。
+
+### 实现
+- `model/misc.func.php` 新增全局助手：
+  ```php
+  function xn_asset($path, $base = '') {
+      $path = ltrim($path, '/');
+      if($path === '' || strpos($path,'//') !== FALSE || preg_match('#^[a-z]+:#i',$path)) return $base.$path;
+      $v = (defined('APP_PATH') && is_file(APP_PATH.$path)) ? '?v='.filemtime(APP_PATH.$path) : '';
+      return $base.$path.$v;
+  }
+  ```
+  `$base` 用于后台等相对路径（传 `'../'`）。
+
+### 改造范围
+- **插件**（脚本批量，14 文件 26 处）：`ai_music_toolbox`、`my_interaction`、`my_notice`、`my_inspiration_alchemy`、`xn_tinymce`。
+- **修复历史 bug**：`my_notice` 的 `notice.css?v=<?php echo urlencode($my_notice_ver)?>` 产生 `?v=%3F1.0`（`?` 被编码），改用 `xn_asset` 后消失。
+- **前台核心**：footer 的 `jquery-3.7.1/bootstrap.bundle/xiuno.min/bootstrap-plugin.min/async.min/form/bbs/es6-shim`、4 个认证页 + 主题覆盖页的 `md5.js`。
+- **后台**：footer 全部 JS（`xn_asset(..., '../')`）、登录页 `md5.js`。
+- **主题预览** `plugin/theme_resonance/route/themekit.php` 的 bootstrap CSS。
+- 主题 `theme_resonance` 构建产物仍用 `assets.json` 内容哈希，未改。
+
+### 验证
+- 全部改动 `php -l` 通过；`view/htm` + `admin/view/htm` 编译自检 54/54 通过。
+- 渲染核查：thread 页含 `interaction.css?v=1790911721`、`notice.css?v=1790842624`、`md.js?v=1791018319`、`xiuno.min.js?v=1791084612` 等；aimusic 含 `toolbox.css?v=1790918284`；首页 `%3F` 出现次数 **0**。
+- 全路由 200，无新增 PHP 错误；`tools/ci.sh` 全绿。

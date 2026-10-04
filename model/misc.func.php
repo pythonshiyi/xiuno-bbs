@@ -437,6 +437,20 @@ function xn_html_purify($doc, $arg = array()) {
 	return $purifier->purify((string)$doc);
 }
 
+/*
+ * 静态资源版本戳：为本地 css/js 追加 ?v=<filemtime>，避免浏览器命中旧缓存
+ * （nginx 对 .js/.css 设 expires 12h）。
+ * 用法：href="<?php echo xn_asset('plugin/xxx/view/css/x.css');?>"
+ *      require_css('<?php echo xn_asset('plugin/xxx/js/x.js');?>')
+ * 非本地/不存在的路径原样返回。
+ */
+function xn_asset($path, $base = '') {
+	$path = ltrim((string)$path, '/');
+	if($path === '' || strpos($path, '//') !== FALSE || preg_match('#^[a-z]+:#i', $path)) return $base.$path;
+	$v = (defined('APP_PATH') && is_file(APP_PATH.$path)) ? '?v='.filemtime(APP_PATH.$path) : '';
+	return $base.$path.$v;
+}
+
 // hook model_misc_end.php
 
 ?>

@@ -15,8 +15,8 @@ header('Content-Type: text/html; charset=utf-8');
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Resonance · 组件总览</title>
-<link rel="stylesheet" href="view/css/bootstrap.min.css">
-<link rel="stylesheet" href="view/css/bootstrap-bbs.min.css">
+<link rel="stylesheet" href="<?php echo xn_asset('view/css/bootstrap.min.css');?>">
+<link rel="stylesheet" href="<?php echo xn_asset('view/css/bootstrap-bbs.min.css');?>">
 <link rel="stylesheet" href="<?php echo $h($css); ?>">
 <style>body{padding:24px 0}.kit-sec{margin:0 0 30px}.kit-sec>h2{font-size:1rem;font-weight:800;color:var(--text-strong);border-bottom:2px solid var(--accent-primary);padding-bottom:8px;margin-bottom:16px}.kit-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}</style>
 </head>
