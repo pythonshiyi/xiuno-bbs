@@ -6,6 +6,12 @@
 ![php](https://img.shields.io/badge/php-%3E%3D8.0-777bb4.svg)
 ![upstream](https://img.shields.io/badge/upstream-xiunobbs%204.0.7-lightgrey.svg)
 
+## 演示站点与社区
+
+- **演示站点 / 官网**：<https://aihi.top>
+- **项目仓库**：<https://github.com/pythonshiyi/xiuno-bbs>
+- **微信公众号**：**鲸语AI**（在微信中搜索「鲸语AI」关注，获取 AI 音乐创作、工具更新与社区动态）
+
 ---
 
 ## 简介

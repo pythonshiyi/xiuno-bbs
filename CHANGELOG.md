@@ -5,6 +5,7 @@
 ## [Unreleased] — 社区维护基线
 
 ### Added
+- 演示站点与社区入口：README、页脚与首页侧栏加入 `https://aihi.top` 演示站点、GitHub 仓库与微信公众号「鲸语AI」推荐。
 - 可访问性与 SEO 修复：首页隐藏 `<h1>`；Logo/头像图片补 `alt` 与 `aria-label`、列表头像懒加载；移动端触控目标 ≥44px、版块胶囊条增加滑动渐隐提示与 12px 底部导航标签、提高弱文字/主色对比度；帖子 JSON-LD 的 `answerCount` 与正文摘要修正；OG 图片支持正文内嵌图片回退。
 - 恢复并修复 `install/` 安装向导（Bootstrap 5 资源、PDO MySQL、`password_hash`、含防重复安装保护）。
 - 新增 `docs/INSTALL.md`、`docs/UPGRADE.md`、`docs/ARCHITECTURE.md`、`docs/PLUGIN_DEVELOPMENT.md`。
