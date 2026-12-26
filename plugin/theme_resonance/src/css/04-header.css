@@ -1,0 +1,252 @@
+/* ============================== 04 · HEADER (顶级导航栏) ==============================
+   现代玻璃拟态顶栏。两层分工：
+   · 一级（本文件）：品牌 + 核心产品入口 + 全局工具（搜索 / 登录 / 通知 / 主题）
+   · 二级（05）：版块导航
+   控件统一为 38px 高，主/副激活态视觉分离。所有颜色走令牌，深浅色自适应。 */
+
+header.navbar,.navbar{
+	background:var(--bg-header) !important;
+	-webkit-backdrop-filter:saturate(180%) blur(16px);
+	backdrop-filter:saturate(180%) blur(16px);
+	border-bottom:1px solid var(--border-color);
+	box-shadow:none !important;
+	position:sticky; top:0; z-index:1040;
+	padding:.6rem 1rem;
+	transition:background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+header.navbar.is-scrolled{
+	box-shadow:0 10px 30px -22px rgba(0,0,0,.55) !important;
+	border-bottom-color:var(--border-strong);
+}
+/* 底边品牌色光线：静态含蓄，滚动后点亮 */
+header.navbar::after{
+	content:''; position:absolute; left:0; right:0; bottom:-1px; height:1px; pointer-events:none;
+	background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-primary) 60%, transparent) 50%, transparent);
+	opacity:.4; transition:opacity var(--dur) var(--ease);
+}
+header.navbar.is-scrolled::after{ opacity:1; }
+
+/* ---------- 品牌 ---------- */
+.navbar-brand{
+	display:inline-flex; align-items:center; gap:.55rem;
+	font-weight:600; font-size:1.32rem; letter-spacing:-.4px;
+	color:var(--text-strong) !important; text-decoration:none;
+}
+.navbar-brand:hover{ color:var(--text-strong) !important; text-decoration:none; }
+.navbar-brand img.logo-2{ max-height:32px; width:auto; }
+.navbar .avatar-1{
+	width:26px;height:26px;border-radius:50%;margin-right:7px;
+	border:1px solid var(--border-color); object-fit:cover;
+}
+/* 核心模板输出的移动端登录快捷图标：弱化为工具按钮而非"品牌" */
+.navbar-brand.hidden-lg{
+	font-size:1.05rem; color:var(--text-muted) !important;
+	padding:.3rem; border-radius:50%;
+}
+.navbar-brand.hidden-lg:hover{ color:var(--accent-primary) !important; background:var(--bg-input); }
+
+/* ---------- 一级导航胶囊 ---------- */
+.navbar-nav{ align-items:center; gap:4px; }
+.navbar-nav .nav-link{
+	position:relative;
+	display:inline-flex; align-items:center; gap:6px;
+	height:36px; padding:0 .85rem !important;
+	color:var(--text-muted) !important;
+	font-weight:600; font-size:.9rem;
+	border-radius:var(--radius-pill);
+	transition:color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.navbar-nav .nav-link i{ font-size:1.02em; opacity:.9; }
+.navbar-nav .nav-link:hover{ color:var(--text-strong) !important; background:var(--bg-input); }
+.navbar-nav .nav-link:active{ transform:translateY(1px); }
+
+/* 一级激活态：左侧强调条 + 品牌色文字（与二级的填充胶囊区分主次） */
+.navbar-nav .nav-item.active > .nav-link,
+.navbar-nav .nav-item.home.active > .nav-link{ color:var(--accent-primary) !important; }
+@media (min-width:992px){
+	.navbar-nav.me-auto .nav-item > .nav-link::before{
+		content:''; position:absolute; left:0; top:50%;
+		width:3px; height:18px; border-radius:3px; background:var(--grad);
+		opacity:0; transform:translateY(-50%) scaleY(.4);
+		transition:opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+	}
+	.navbar-nav.me-auto .nav-item > .nav-link:hover::before,
+	.navbar-nav.me-auto .nav-item.active > .nav-link::before{ opacity:1; transform:translateY(-50%) scaleY(1); }
+	/* 左侧版块区与右侧用户区之间的细分隔线 */
+	.navbar-nav.me-auto{ padding-right:8px; }
+	.navbar-nav.me-auto::after{
+		content:''; flex:0 0 auto; width:1px; height:22px; margin-left:8px;
+		background:var(--border-color);
+	}
+}
+
+/* ---------- 全局工具：统一 38px 圆形按钮 ---------- */
+.navbar-nav .nav-link.rsn-icon-btn,
+#theme-toggle,
+.navbar-nav .nav-item:has(.icon-bell) > .nav-link{
+	width:38px; height:38px; min-width:38px; padding:0 !important;
+	justify-content:center; border-radius:50%;
+}
+.navbar-nav .nav-link.rsn-icon-btn:hover,
+#theme-toggle:hover,
+.navbar-nav .nav-item:has(.icon-bell) > .nav-link:hover{
+	color:var(--accent-primary) !important; background:var(--bg-input);
+}
+#theme-toggle{ font-size:1.08rem; }
+[data-theme="dark"] #theme-toggle,[data-theme="dark"] #theme-toggle i{ color:#fff !important; }
+[data-theme="light"] #theme-toggle,[data-theme="light"] #theme-toggle i{ color:#0b1220 !important; }
+
+/* ---------- 搜索胶囊：三档响应式（≥1400 完整 / 1200–1399 精简 / <1200 图标） ---------- */
+.rsn-search-pill{
+	display:inline-flex !important; align-items:center; gap:8px;
+	height:38px; min-width:230px; padding:0 .85rem !important;
+	background:var(--bg-input) !important; border:1px solid var(--border-color);
+	color:var(--text-muted) !important; border-radius:var(--radius-pill) !important;
+	transition:color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.rsn-search-pill .rsn-search-text{ color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rsn-search-pill .rsn-search-kbd{
+	margin-left:auto; font-family:var(--font-mono); font-size:.66rem; padding:1px 6px;
+	border:1px solid var(--border-color); border-radius:6px; background:var(--bg-card); color:var(--text-muted);
+}
+.rsn-search-pill:hover{ color:var(--accent-primary) !important; border-color:var(--accent-primary); }
+.rsn-search-pill:hover .rsn-search-text{ color:var(--accent-primary); }
+@media (max-width:1399px){
+	.rsn-search-pill{ min-width:150px; }
+	.rsn-search-pill .rsn-search-kbd{ display:none; }
+}
+@media (max-width:1199px){
+	.rsn-search-pill{ width:38px; min-width:38px; padding:0 !important; justify-content:center; }
+	.rsn-search-pill .rsn-search-text{ display:none; }
+}
+
+/* ---------- 主行动按钮（登录 / 发帖）：渐变 + 掠过式高光 ---------- */
+.navbar-nav .nav-link.nav-cta{
+	position:relative; overflow:hidden; height:36px;
+	color:#fff !important;
+	background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+	box-shadow:0 8px 20px -10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.25);
+	padding:0 1rem !important;
+}
+.navbar-nav .nav-link.nav-cta i{ opacity:1; position:relative; z-index:1; }
+.navbar-nav .nav-link.nav-cta::after{
+	content:''; position:absolute; top:0; bottom:0; left:-70%; width:45%;
+	background:linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+	transform:skewX(-18deg); transition:left var(--dur-slow) var(--ease);
+}
+.navbar-nav .nav-link.nav-cta:hover{
+	color:#fff !important; filter:brightness(1.06);
+	box-shadow:0 10px 24px -10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.navbar-nav .nav-link.nav-cta:hover::after{ left:130%; }
+
+/* ---------- 用户头像胶囊 ---------- */
+.navbar-nav .nav-item.username .nav-link{
+	border-radius:var(--radius-pill); background:var(--bg-input);
+	padding:.28rem .8rem .28rem .3rem !important;
+}
+.navbar-nav .nav-item.username .nav-link:hover{ background:var(--border-strong); }
+
+/* ---------- 汉堡按钮 ---------- */
+.navbar-toggler{ border:1px solid var(--border-color); padding:.3rem .55rem; border-radius:var(--radius-md); color:var(--text-main); }
+.navbar-toggler:focus{ outline:none; box-shadow:0 0 0 3px var(--accent-glow); border-radius:var(--radius-sm); }
+.navbar-toggler-icon{ background-image:none !important; position:relative; width:1.35em; height:1.1em; }
+.navbar-toggler-icon::before{ content:'\2630'; display:block; color:var(--text-main); font-size:1.15rem; line-height:1.1; }
+
+/* ---------- 移动端：抽屉分组 ---------- */
+@media (max-width:991px){
+	header.navbar,.navbar{ -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--bg-card) !important; padding:.55rem 1rem; }
+	.navbar-collapse{
+		background:var(--bg-card);
+		margin-top:10px; padding:10px; border-radius:var(--radius-lg);
+		border:1px solid var(--border-color); box-shadow:var(--shadow-card);
+	}
+	.navbar-nav{ align-items:stretch; }
+	.navbar-nav .nav-link{
+		height:auto; padding:.6rem .9rem !important;
+		border-radius:var(--radius-md) !important; margin:2px 0;
+	}
+	.navbar-nav .nav-link i{ min-width:20px; text-align:center; }
+	/* 抽屉内的工具按钮回归整行样式 */
+	.navbar-nav .nav-link.rsn-icon-btn,
+	#theme-toggle,
+	.navbar-nav .nav-item:has(.icon-bell) > .nav-link{
+		width:auto; min-width:0; height:auto; padding:.6rem .9rem !important;
+		justify-content:flex-start; border-radius:var(--radius-md) !important;
+	}
+	.navbar-nav .nav-link.nav-cta{ width:100%; justify-content:center; }
+	/* 搜索：抽屉内整行 */
+	.rsn-search-pill,
+	.rsn-search-pill:hover{
+		width:100%; min-width:0; justify-content:flex-start;
+		padding:.6rem .9rem !important; border-radius:var(--radius-md) !important;
+	}
+	.rsn-search-pill .rsn-search-text{ display:inline; }
+	.rsn-search-pill .rsn-search-kbd{ display:inline-block; }
+	.navbar-nav.me-auto::after{ content:none; }
+	/* 分组分隔：核心入口 / 工具 */
+	.navbar-collapse .navbar-nav + .navbar-nav{ border-top:1px solid var(--border-color); margin-top:8px; padding-top:8px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+	.navbar-nav .nav-link.nav-cta::after{ display:none; }
+	.navbar-nav.me-auto .nav-item > .nav-link::before{ transition:none; }
+}
+
+/* ---------- 工具菜单：统一收纳插件功能入口，可承载任意数量 ----------
+   一级栏只保留一个「工具」入口，插件链接进入下拉面板；
+   面板用 grid 自适应多列，条目再多也不会挤爆顶栏。 */
+.rsn-tools-menu > .nav-link.dropdown-toggle{
+	display:inline-flex; align-items:center; gap:6px;
+}
+.rsn-tools-menu > .nav-link.dropdown-toggle::after{
+	margin-left:2px; vertical-align:middle;
+	border-top-color:currentColor; opacity:.65;
+	transition:transform var(--dur-fast) var(--ease);
+}
+.rsn-tools-menu.show > .nav-link.dropdown-toggle::after{ transform:rotate(180deg); }
+.rsn-tools-menu > .nav-link.dropdown-toggle.active,
+.rsn-tools-menu > .nav-link.dropdown-toggle[aria-expanded="true"]{
+	color:var(--text-strong) !important; background:var(--bg-input);
+}
+.rsn-tools-menu .dropdown-menu{
+	min-width:224px; max-width:min(92vw, 420px);
+	max-height:min(70vh, 520px); overflow-y:auto; overscroll-behavior:contain;
+	padding:.4rem;
+}
+.rsn-tools-menu .dropdown-item{
+	display:flex; align-items:center; gap:10px;
+	padding:.55rem .7rem; font-weight:600; font-size:.9rem;
+	white-space:normal; line-height:1.3;
+}
+.rsn-tools-menu .dropdown-item i{
+	flex:0 0 auto; width:20px; text-align:center; font-size:1.05em; opacity:.9;
+}
+.rsn-tools-menu .dropdown-item:hover i,
+.rsn-tools-menu .dropdown-item.active i{ opacity:1; }
+.rsn-tools-menu .dropdown-item.active{
+	background:color-mix(in srgb, var(--accent-primary) 12%, transparent) !important;
+	color:var(--accent-primary) !important;
+}
+/* 工具入口较多时自动分栏（≥3 条起用多列，宽屏更从容） */
+@media (min-width:992px){
+	.rsn-tools-menu .dropdown-menu.has-many{
+		display:grid; grid-template-columns:repeat(2, minmax(190px, 1fr));
+	}
+}
+/* 移动端抽屉：下拉改为常显列表，避免浮层越界 */
+@media (max-width:991.98px){
+	.rsn-tools-menu > .nav-link.dropdown-toggle{
+		pointer-events:none; color:var(--text-muted) !important;
+	}
+	.rsn-tools-menu > .nav-link.dropdown-toggle::after{ content:none; }
+	.rsn-tools-menu .dropdown-menu{
+		display:block; position:static; float:none; min-width:0; max-width:none;
+		max-height:none; overflow:visible; box-shadow:none; border:0;
+		background:transparent !important; padding:0; margin:0;
+	}
+	.rsn-tools-menu .dropdown-item{
+		padding:.6rem .9rem; border-radius:var(--radius-md) !important; margin:2px 0;
+	}
+	.rsn-tools-menu .dropdown-item i{ width:20px; }
+}

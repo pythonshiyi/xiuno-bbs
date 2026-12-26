@@ -1,0 +1,74 @@
+<?php
+// ============================================================
+// Resonance · 共鸣 —— 首页 Hero（签名视觉）
+// 仅在首页 index_start 注入；可用后台开关关闭。
+// 注意：Hook 会被内联编译进模板，禁止使用顶层 return（会中断整页渲染）。
+// ============================================================
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$theme_setting = theme_resonance_setting();
+
+$rsn_show_hero = !empty($theme_setting['enable_v6_skin']) && !empty($theme_setting['hero_enable']);
+if($rsn_show_hero):
+
+$hero_title = trim((string)$theme_setting['hero_title']);
+$hero_title === '' AND $hero_title = $conf['sitename'];
+
+$hero_sub = trim((string)$theme_setting['hero_subtitle']);
+if($hero_sub === '') {
+	$hero_sub = trim(strip_tags((string)$conf['sitebrief']));
+}
+if(function_exists('mb_substr') && mb_strlen($hero_sub, 'UTF-8') > 90) {
+	$hero_sub = mb_substr($hero_sub, 0, 90, 'UTF-8').'…';
+}
+
+$hero_create_url = function_exists('url') ? url('thread-create-'.$fid) : '?thread-create-0.htm';
+
+$hero_style = isset($theme_setting['hero_style']) ? $theme_setting['hero_style'] : 'aurora';
+in_array($hero_style, array('aurora', 'sunset', 'ocean', 'night', 'image'), TRUE) OR $hero_style = 'aurora';
+$hero_bg = isset($theme_setting['hero_bg_url']) ? trim((string)$theme_setting['hero_bg_url']) : '';
+$hero_inner_style = '';
+if($hero_style === 'image' && $hero_bg !== '') {
+	$hero_inner_style = ' style="background-image:linear-gradient(rgba(10,12,22,.52),rgba(10,12,22,.52)), url('.htmlspecialchars($hero_bg, ENT_QUOTES).');background-size:cover;background-position:center"';
+}
+?>
+<section class="rsn-hero rsn-hero--<?php echo $hero_style; ?>" aria-label="站点介绍">
+	<div class="rsn-hero-inner"<?php echo $hero_inner_style; ?>>
+		<div class="rsn-hero-glow" aria-hidden="true"></div>
+		<div class="rsn-hero-text">
+			<span class="rsn-hero-badge"><i class="icon-music" aria-hidden="true"></i> AI MUSIC COMMUNITY</span>
+			<h1 class="rsn-hero-title"><?php echo htmlspecialchars($hero_title, ENT_QUOTES); ?></h1>
+			<?php if($hero_sub !== '') { ?>
+			<p class="rsn-hero-sub"><?php echo htmlspecialchars($hero_sub, ENT_QUOTES); ?></p>
+			<?php } ?>
+			<div class="rsn-hero-actions">
+				<a class="rsn-hero-btn is-primary" href="<?php echo htmlspecialchars($hero_create_url, ENT_QUOTES); ?>">
+					<i class="icon-pencil" aria-hidden="true"></i><span>发布新主题</span>
+				</a>
+				<button type="button" class="rsn-hero-btn" data-rsn-cmd-open>
+					<i class="icon-search" aria-hidden="true"></i><span>搜索 / 命令</span><kbd>⌘K</kbd>
+				</button>
+				<?php if(function_exists('my_music_setting')) { $mm_hero_s = my_music_setting(); if(!empty($mm_hero_s['enable'])) { ?>
+				<a class="rsn-hero-btn" href="<?php echo url('music'); ?>">
+					<i class="icon-headphones" aria-hidden="true"></i><span>原创音乐广场</span>
+				</a>
+				<?php } } ?>
+			</div>
+			<?php if(!empty($runtime)) { ?>
+			<div class="rsn-hero-stats">
+				<div><b><?php echo intval(isset($runtime['threads']) ? $runtime['threads'] : 0); ?></b><span>主题</span></div>
+				<div><b><?php echo intval(isset($runtime['posts']) ? $runtime['posts'] : 0); ?></b><span>回复</span></div>
+				<div><b><?php echo intval(isset($runtime['users']) ? $runtime['users'] : 0); ?></b><span>成员</span></div>
+			</div>
+			<?php } ?>
+		</div>
+		<div class="rsn-hero-collage" aria-hidden="true">
+			<span class="rsn-hero-cover" style="--h:258"></span>
+			<span class="rsn-hero-cover" style="--h:318"></span>
+			<span class="rsn-hero-cover" style="--h:200"></span>
+			<span class="rsn-hero-cover" style="--h:24"></span>
+		</div>
+	</div>
+</section>
+<?php endif; ?>

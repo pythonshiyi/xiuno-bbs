@@ -1,0 +1,24 @@
+<template include="./plugin/theme_resonance/view/htm/my.layout.template.htm">
+	<slot name="my_body">
+		<h2 class="rsn-pf-h">我的点赞</h2>
+		<?php if(!empty($items)) { ?>
+		<ul class="list-unstyled xi-list mb-0">
+			<?php foreach($items as $it) { ?>
+			<li class="xi-list-item">
+				<div class="xi-list-head">
+					<a class="xi-list-title" href="<?php echo $it['url'];?>"><?php echo htmlspecialchars($it['subject'], ENT_QUOTES);?></a>
+					<span class="xi-list-tag"><?php echo $it['type'] === 'post' ? '回复' : '主题';?></span>
+				</div>
+				<?php if(!empty($it['brief'])) { ?>
+				<div class="xi-list-brief"><?php echo $it['brief'];?></div>
+				<?php } ?>
+				<div class="xi-list-meta"><?php echo date('Y-m-d H:i', intval($it['time']));?></div>
+			</li>
+			<?php } ?>
+		</ul>
+		<nav class="mt-3"><ul class="pagination justify-content-center"><?php echo $pagination;?></ul></nav>
+		<?php } else { ?>
+		<div class="text-center text-muted py-5">还没有点赞记录，去发现优质内容吧～</div>
+		<?php } ?>
+	</slot>
+</template>

@@ -1,0 +1,1 @@
+include _include(APP_PATH.'plugin/xn_hot_threads/model/xn_hot_threads.func.php');

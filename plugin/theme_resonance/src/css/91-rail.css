@@ -1,0 +1,155 @@
+/* ============================== 91 · LEFT RAIL (全站三栏 App Shell) ==============================
+   最后加载，确保覆盖 90-resonance 精修层。
+   版块 + 工具插件 + 我的 统一收纳在左侧导航栏。
+   宽屏(≥1200)：固定常驻，内容右移 → 「左导航 | 主内容 | 右栏」三栏。
+   窄屏(<1200)：收为左侧抽屉，顶栏汉堡按钮唤出。 */
+
+:root { --rail-w: 236px; }
+
+/* ---------- 基础：抽屉态（<1200 默认） ---------- */
+.rsn-rail{
+	position:fixed; top:0; left:0; bottom:0; width:var(--rail-w); z-index:1045;
+	display:flex; flex-direction:column;
+	background:var(--bg-card); border-right:1px solid var(--border-color);
+	transform:translateX(-100%);
+	transition:transform .26s var(--ease, cubic-bezier(.4,0,.2,1));
+	will-change:transform;
+}
+.rsn-rail.is-open{ transform:translateX(0); box-shadow:0 24px 60px -20px rgba(0,0,0,.55); }
+.rsn-rail-backdrop{
+	position:fixed; inset:0; z-index:1044; background:rgba(8,10,18,.46);
+	opacity:0; transition:opacity .26s var(--ease, ease);
+}
+.rsn-rail-backdrop.is-show{ opacity:1; }
+body.rsn-rail-open{ overflow:hidden; }
+
+/* ---------- 品牌头 ---------- */
+.rsn-rail-head{
+	display:flex; align-items:center; justify-content:space-between; gap:8px;
+	min-height:var(--header-h,66px); padding:10px 16px;
+	border-bottom:1px solid var(--border-color);
+}
+.rsn-rail-brand{ display:inline-flex; align-items:center; gap:10px; min-width:0; color:var(--text-strong) !important; text-decoration:none; }
+.rsn-rail-logo{
+	display:inline-flex; align-items:center; justify-content:center;
+	width:32px; height:32px; flex:0 0 auto; border-radius:10px;
+	color:#fff; font-weight:800; font-size:.98rem;
+	background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+	box-shadow:0 6px 16px -8px var(--accent-glow);
+}
+.rsn-rail-name{ font-weight:700; font-size:1.02rem; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rsn-rail-close{
+	display:inline-flex; align-items:center; justify-content:center;
+	width:34px; height:34px; flex:0 0 auto;
+	border:1px solid var(--border-color); border-radius:10px;
+	background:var(--bg-input); color:var(--text-main); cursor:pointer;
+}
+.rsn-rail-close:hover{ color:var(--accent-primary); border-color:var(--accent-primary); }
+
+/* ---------- 滚动区 ---------- */
+.rsn-rail-scroll{
+	flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain;
+	padding:8px 10px calc(20px + env(safe-area-inset-bottom));
+	scrollbar-width:thin;
+}
+.rsn-rail-scroll::-webkit-scrollbar{ width:6px; }
+.rsn-rail-scroll::-webkit-scrollbar-thumb{ background:var(--border-strong, var(--border-color)); border-radius:3px; }
+.rsn-rail-section + .rsn-rail-section{ margin-top:6px; }
+.rsn-rail-title{ font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; font-weight:700; color:var(--text-muted); padding:14px 12px 6px; }
+.rsn-rail-list{ list-style:none; margin:0; padding:0; }
+.rsn-rail-link{
+	display:flex; align-items:center; gap:10px;
+	height:40px; padding:0 12px; border-radius:12px;
+	color:var(--text-muted) !important; font-weight:600; font-size:.9rem;
+	text-decoration:none; white-space:nowrap; overflow:hidden;
+	transition:background-color var(--dur-fast,.15s) var(--ease,ease), color var(--dur-fast,.15s) var(--ease,ease);
+}
+.rsn-rail-link > i{ width:20px; text-align:center; font-size:1.05em; opacity:.9; flex:0 0 auto; }
+.rsn-rail-link:hover{ background:var(--bg-input); color:var(--text-strong) !important; }
+.rsn-rail-link.active{ background:color-mix(in srgb, var(--accent-primary) 13%, transparent); color:var(--accent-primary) !important; }
+.rsn-rail-link.active > i{ opacity:1; }
+
+/* ---------- 顶栏汉堡按钮 ---------- */
+.rsn-rail-toggle{
+	display:inline-flex; align-items:center; justify-content:center;
+	width:38px; height:38px; margin-right:4px; flex:0 0 auto;
+	border:1px solid var(--border-color); border-radius:12px;
+	background:var(--bg-input); color:var(--text-main); cursor:pointer;
+	transition:color var(--dur-fast,.15s) var(--ease,ease), border-color var(--dur-fast,.15s) var(--ease,ease);
+}
+.rsn-rail-toggle:hover{ color:var(--accent-primary); border-color:var(--accent-primary); }
+.rsn-rail-toggle i{ font-size:1.1rem; }
+
+header.navbar .navbar-collapse{ justify-content:flex-end; }
+header.navbar .navbar-toggler{ display:none !important; }
+
+/* ============================================================
+   宽屏：左导航常驻 + 内容右移（三栏）
+   ============================================================ */
+@media (min-width:1200px){
+	body{ padding-left:var(--rail-w); }
+	.rsn-rail{ transform:none; box-shadow:none; z-index:1035; }
+	.rsn-rail-close{ display:none; }
+	.rsn-rail-toggle{ display:none !important; }
+	.rsn-rail-backdrop{ display:none !important; }
+	header.navbar .navbar-brand{ display:none !important; }
+	header.navbar .navbar-nav.me-auto{ display:none !important; }
+	body .container{ max-width:1320px; }
+}
+@media (min-width:1560px){
+	body .container{ max-width:1360px; }
+}
+
+/* ============================================================
+   小平板 / 手机：用户工具常显且紧凑；折叠区不再作为下拉卡片
+   版块导航已迁入左侧抽屉，顶栏只保留品牌 + 全局工具，
+   避免 forum nav 被强制展开把顶栏撑成数百像素高。
+   ============================================================ */
+@media (max-width:991.98px){
+	header.navbar{ padding:.45rem .75rem; flex-wrap:nowrap; gap:6px; }
+	header.navbar > .container{ flex-wrap:nowrap; gap:6px; padding-left:14px; padding-right:14px; }
+	header.navbar .navbar-collapse{
+		display:flex !important; flex:1 1 auto; min-width:0;
+		justify-content:flex-end !important;
+		margin-top:0 !important; padding:0 !important;
+		border:0 !important; border-radius:0 !important;
+		background:transparent !important; box-shadow:none !important;
+	}
+	header.navbar .navbar-nav.me-auto{ display:none !important; }
+	header.navbar .navbar-brand.hidden-lg{ display:none !important; }
+	header.navbar .navbar-brand{ flex:0 1 auto; min-width:0; margin-right:auto; }
+	header.navbar .navbar-nav{ flex-wrap:nowrap; gap:2px; }
+	header.navbar .navbar-nav .nav-link{ height:38px !important; padding:0 .6rem !important; border-radius:var(--radius-pill) !important; }
+	.navbar-nav .nav-item{ margin:0 !important; }
+	header.navbar .navbar-nav .nav-item.username .nav-link{ background:transparent !important; }
+	.navbar-collapse .rsn-search-pill,
+	.navbar-collapse .rsn-search-pill:hover{
+		width:38px !important; min-width:38px !important; padding:0 !important; justify-content:center !important;
+	}
+	.navbar-collapse .rsn-search-pill .rsn-search-text{ display:none !important; }
+	.navbar-collapse .rsn-search-pill .rsn-search-kbd{ display:none !important; }
+	body.rsn-rail-open #theme-fab,
+	body.rsn-rail-open #back-to-top{ display:none !important; }
+}
+@media (min-width:992px) and (max-width:1199.98px){
+	header.navbar .navbar-collapse{ display:flex !important; justify-content:flex-end !important; }
+	header.navbar .navbar-collapse{ margin-top:0 !important; padding:0 !important; }
+}
+/* 手机：顶栏已有悬浮主题按钮(#theme-fab)，去掉重复的顶栏主题按钮以防溢出 */
+@media (max-width:767.98px){
+	header.navbar .navbar-nav > .nav-item:has(#theme-toggle){ display:none !important; }
+	header.navbar .navbar-nav .nav-item.username .nav-link span{ display:none !important; }
+}
+
+/* ============================================================
+   认证页：保持居中，不显示左栏
+   ============================================================ */
+body:has(.auth-shell){ padding-left:0 !important; }
+body:has(.auth-shell) .rsn-rail,
+body:has(.auth-shell) .rsn-rail-backdrop,
+body:has(.auth-shell) .rsn-rail-toggle{ display:none !important; }
+
+@media (prefers-reduced-motion:reduce){
+	.rsn-rail{ transition:none; }
+	.rsn-rail-backdrop{ transition:none; }
+}

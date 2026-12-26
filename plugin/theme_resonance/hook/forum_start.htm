@@ -1,0 +1,35 @@
+<?php
+// Resonance —— 版块「门面」头部（渐变版块头）
+// 注意：禁止顶层 return（Hook 内联于模板，会中断整页渲染）。
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$rsn_setting = theme_resonance_setting();
+if(!empty($rsn_setting['enable_v6_skin']) && !empty($forum)):
+
+$rsn_icon = !empty($forum['icon_url']) ? $forum['icon_url'] : '';
+$rsn_brief = trim(strip_tags(isset($forum['brief']) ? $forum['brief'] : ''));
+$rsn_create = url('thread-create-'.$fid);
+?>
+<section class="rsn-board" aria-label="版块信息">
+	<div class="rsn-board-emblem">
+		<?php if($rsn_icon !== '') { ?>
+		<img src="<?php echo htmlspecialchars($rsn_icon, ENT_QUOTES); ?>" alt="">
+		<?php } else { ?>
+		<i class="icon-music" aria-hidden="true"></i>
+		<?php } ?>
+	</div>
+	<div class="rsn-board-info">
+		<h1><?php echo htmlspecialchars($forum['name'], ENT_QUOTES); ?></h1>
+		<?php if($rsn_brief !== '') { ?><p><?php echo htmlspecialchars($rsn_brief, ENT_QUOTES); ?></p><?php } ?>
+		<div class="rsn-board-stats">
+			<div><b><?php echo intval($forum['threads']); ?></b><span>主题</span></div>
+			<div><b><?php echo intval($forum['posts']); ?></b><span>回复</span></div>
+			<div><b><?php echo intval($forum['todayposts']); ?></b><span>今日</span></div>
+		</div>
+	</div>
+	<div class="rsn-board-actions">
+		<a class="rsn-board-btn is-primary" href="<?php echo htmlspecialchars($rsn_create, ENT_QUOTES); ?>"><i class="icon-pencil" aria-hidden="true"></i> 发布新主题</a>
+	</div>
+</section>
+<?php endif; ?>

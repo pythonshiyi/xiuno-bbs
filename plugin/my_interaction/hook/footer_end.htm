@@ -1,0 +1,17 @@
+<?php
+$xi_conf = function_exists('my_interaction_setting') ? my_interaction_setting() : array('enable' => 0);
+if(!empty($xi_conf['enable'])) {
+	$xi_uid = isset($uid) ? intval($uid) : 0;
+?>
+<script>
+window.my_interaction_config = {
+	uid: <?php echo $xi_uid;?>,
+	logged_in: <?php echo $xi_uid > 0 ? 'true' : 'false';?>,
+	login_url: <?php echo json_encode(url('user-login'));?>,
+	like_url: <?php echo json_encode(url('interaction-like'));?>,
+	fav_url: <?php echo json_encode(url('interaction-favorite'));?>,
+	follow_url: <?php echo json_encode(url('interaction-follow'));?>
+};
+</script>
+<script src="<?php echo xn_asset('plugin/my_interaction/view/js/interaction.js');?>"></script>
+<?php } ?>

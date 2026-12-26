@@ -1,0 +1,22 @@
+{
+    "name": "热门聚合",
+    "brief": "提供热门帖子聚合页面：多维热度算法（浏览/回复/新回复/新帖加权），支持时间范围、版块排除、权重与缓存配置。",
+    "version": "2.0.0",
+    "bbs_version": "4.0",
+    "author": "Xiuno BBS contributors",
+    "author_homepage": "",
+    "email": "",
+    "installed": 1,
+    "enable": 1,
+    "hooks": {
+        "model_inc_end.php": "plugin/xn_hot_threads/hook/model_inc_end.php",
+        "index_route_case_end.php": "plugin/xn_hot_threads/hook/index_route_case_end.php",
+        "index_thread_list_nav_item_after.htm": "plugin/xn_hot_threads/hook/index_thread_list_nav_item_after.htm",
+        "thread_list_inc_top_icon_before.htm": "plugin/xn_hot_threads/hook/thread_list_inc_top_icon_before.htm",
+        "model_thread_create_end.php": "plugin/xn_hot_threads/hook/model_thread_create_end.php",
+        "model_thread_update_end.php": "plugin/xn_hot_threads/hook/model_thread_update_end.php",
+        "model_thread_delete_end.php": "plugin/xn_hot_threads/hook/model_thread_delete_end.php",
+        "model_post_create_end.php": "plugin/xn_hot_threads/hook/model_post_create_end.php",
+        "header_link_after.htm": "plugin/xn_hot_threads/hook/header_link_after.htm"
+    }
+}

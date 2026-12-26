@@ -1,0 +1,26 @@
+<script>
+// 炼丹池 → 发帖编辑器：把“晒丹”内容预填到 Markdown 模式
+(function () {
+	try {
+		var md = localStorage.getItem('alchemy_md');
+		var subj = localStorage.getItem('alchemy_subject');
+		if (!md) return;
+		var tries = 0;
+		function tryFill() {
+			var el = document.getElementById('message_md');
+			if (!el || !(window.XnMd && window.XnMd.setMode)) return false;
+			el.value = md;
+			var s = document.getElementById('subject');
+			if (s && !s.value && subj) s.value = subj;
+			window.XnMd.setMode('md');
+			localStorage.removeItem('alchemy_md');
+			localStorage.removeItem('alchemy_subject');
+			return true;
+		}
+		if (tryFill()) return;
+		var iv = setInterval(function () {
+			if (tryFill() || ++tries > 50) clearInterval(iv);
+		}, 100);
+	} catch (e) {}
+})();
+</script>

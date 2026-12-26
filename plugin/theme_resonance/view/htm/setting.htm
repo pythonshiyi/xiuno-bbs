@@ -1,0 +1,505 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<?php
+// 统一转义，避免在 value 中破坏 HTML
+if(!function_exists('theme_h')) {
+	function theme_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }
+}
+?>
+<div class="row">
+	<div class="col-lg-10 mx-auto">
+		<div class="card">
+			<div class="card-body">
+				<h4 class="card-title">Resonance 共鸣 主题设置</h4>
+				<p class="text-muted small mb-4">保存后立即生效（前端动态读取配置，无需清理缓存）。</p>
+
+				<form action="<?php echo url('plugin-setting-theme_resonance');?>" method="post" id="form">
+
+					<h5 class="text-primary mt-4 mb-3">Logo 设置</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">Logo 类型：</label>
+						<div class="col-sm-9">
+							<select name="logo_type" class="form-control form-select">
+								<option value="image" <?php echo $setting['logo_type'] == 'image' ? 'selected' : '';?>>图片 Logo</option>
+								<option value="text" <?php echo $setting['logo_type'] == 'text' ? 'selected' : '';?>>文字 Logo（渐变）</option>
+							</select>
+						</div>
+					</div>
+
+					<div id="text_logo_options" style="<?php echo $setting['logo_type'] == 'text' ? '' : 'display:none;';?>">
+						<div class="mb-3 row">
+							<label class="col-sm-3 col-form-label">Logo 文字：</label>
+							<div class="col-sm-9">
+								<input type="text" name="logo_text" class="form-control" maxlength="32" value="<?php echo theme_h($setting['logo_text']);?>">
+							</div>
+						</div>
+						<div class="mb-3 row">
+							<label class="col-sm-3 col-form-label">字体大小：</label>
+							<div class="col-sm-4">
+								<input type="text" name="logo_font_size" class="form-control" value="<?php echo theme_h($setting['logo_font_size']);?>" placeholder="1.5rem / 24px">
+							</div>
+							<label class="col-sm-2 col-form-label text-end">字重：</label>
+							<div class="col-sm-3">
+								<select name="logo_font_weight" class="form-control form-select">
+									<?php foreach(array(400, 500, 600, 700, 800, 900) as $fw) { ?>
+									<option value="<?php echo $fw;?>" <?php echo intval($setting['logo_font_weight']) == $fw ? 'selected' : '';?>><?php echo $fw;?></option>
+									<?php } ?>
+								</select>
+							</div>
+						</div>
+						<div class="mb-3 row">
+							<label class="col-sm-3 col-form-label">渐变起始色：</label>
+							<div class="col-sm-3">
+								<input type="color" name="logo_text_color_start" class="form-control" value="<?php echo theme_h($setting['logo_text_color_start']);?>">
+							</div>
+							<label class="col-sm-3 col-form-label text-end">渐变结束色：</label>
+							<div class="col-sm-3">
+								<input type="color" name="logo_text_color_end" class="form-control" value="<?php echo theme_h($setting['logo_text_color_end']);?>">
+							</div>
+						</div>
+					</div>
+
+					<div id="image_logo_options" style="<?php echo $setting['logo_type'] == 'image' ? '' : 'display:none;';?>">
+						<div class="mb-3 row">
+							<label class="col-sm-3 col-form-label">Logo 图片地址：</label>
+							<div class="col-sm-9">
+								<input type="text" name="logo_url" class="form-control" value="<?php echo theme_h($setting['logo_url']);?>" placeholder="留空使用默认 logo">
+								<small class="form-text text-muted">支持站内相对路径（view/... upload/...）或 http(s) 链接。</small>
+							</div>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">品牌色 / 视觉</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">浅色主色：</label>
+						<div class="col-sm-3"><input type="color" name="accent_color_light" class="form-control" value="<?php echo theme_h($setting['accent_color_light']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">浅色辅色：</label>
+						<div class="col-sm-3"><input type="color" name="accent_secondary_light" class="form-control" value="<?php echo theme_h($setting['accent_secondary_light']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">深色主色：</label>
+						<div class="col-sm-3"><input type="color" name="accent_color_dark" class="form-control" value="<?php echo theme_h($setting['accent_color_dark']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">深色辅色：</label>
+						<div class="col-sm-3"><input type="color" name="accent_secondary_dark" class="form-control" value="<?php echo theme_h($setting['accent_secondary_dark']);?>"></div>
+					</div>
+					<h5 class="text-primary mt-4 mb-3">导航栏设置</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">导航栏风格：</label>
+						<div class="col-sm-9">
+							<select name="navbar_style" class="form-control form-select">
+								<option value="light" <?php echo $setting['navbar_style'] == 'light' ? 'selected' : '';?>>明亮 (Light)</option>
+								<option value="dark" <?php echo $setting['navbar_style'] == 'dark' ? 'selected' : '';?>>暗黑 (Dark)</option>
+								<option value="glass" <?php echo $setting['navbar_style'] == 'glass' ? 'selected' : '';?>>毛玻璃 (Glassmorphism)</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">启用二级导航栏：</label>
+						<div class="col-sm-9">
+							<select name="secondary_navbar_enable" class="form-control form-select">
+								<option value="1" <?php echo $setting['secondary_navbar_enable'] == 1 ? 'selected' : '';?>>启用（版块独立展示）</option>
+								<option value="0" <?php echo $setting['secondary_navbar_enable'] == 0 ? 'selected' : '';?>>禁用（使用默认导航）</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row" id="secondary_navbar_config_container">
+						<label class="col-sm-3 col-form-label">二级菜单配置 (JSON)：</label>
+						<div class="col-sm-9">
+							<textarea name="secondary_navbar_json" class="form-control" rows="8" placeholder='留空则自动显示所有版块。示例：
+[
+    {"name": "首页", "url": ".", "icon": "icon-home"},
+    {"name": "AI工具箱", "url": "?aimusic.htm", "icon": "icon-wrench"},
+    {"type": "forum", "fid": 1, "icon": "icon-comment"}
+]'><?php echo theme_h($setting['secondary_navbar_json']);?></textarea>
+							<small class="form-text text-muted">
+								- 引用版块：<code>{"type":"forum","fid":版块ID,"icon":"icon-class"}</code><br>
+								- 自定义链接：<code>{"name":"名称","url":"链接","icon":"icon-class"}</code><br>
+								- 图标可用 FontAwesome 类名（icon-home、icon-fire）、Emoji 或内联 SVG。JSON 非法时将回退为自动版块列表。
+							</small>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">功能开关</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">默认主题：</label>
+						<div class="col-sm-9">
+							<select name="default_theme" class="form-control form-select">
+								<option value="auto" <?php echo $setting['default_theme'] == 'auto' ? 'selected' : '';?>>跟随系统（推荐）</option>
+								<option value="light" <?php echo $setting['default_theme'] == 'light' ? 'selected' : '';?>>始终浅色</option>
+								<option value="dark" <?php echo $setting['default_theme'] == 'dark' ? 'selected' : '';?>>始终深色</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">移动端底部导航：</label>
+						<div class="col-sm-9">
+							<select name="enable_mobile_nav" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_mobile_nav'] == 1 ? 'selected' : '';?>>启用</option>
+								<option value="0" <?php echo $setting['enable_mobile_nav'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">移动端工具箱链接：</label>
+						<div class="col-sm-9">
+							<input type="text" name="mobile_toolbox_url" class="form-control" value="<?php echo theme_h($setting['mobile_toolbox_url']);?>" placeholder="?aimusic.htm">
+							<small class="form-text text-muted">移动端底栏「工具箱」指向的地址，支持相对路径或 http(s) 链接；<b>留空则隐藏该入口</b>。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">回到顶部按钮：</label>
+						<div class="col-sm-9">
+							<select name="enable_back_to_top" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_back_to_top'] == 1 ? 'selected' : '';?>>启用</option>
+								<option value="0" <?php echo $setting['enable_back_to_top'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">SEO / 结构化数据：</label>
+						<div class="col-sm-9">
+							<select name="enable_seo" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_seo'] == 1 ? 'selected' : '';?>>启用</option>
+								<option value="0" <?php echo $setting['enable_seo'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">Twitter 账号：</label>
+						<div class="col-sm-9">
+							<input type="text" name="twitter_site" class="form-control" value="<?php echo theme_h($setting['twitter_site']);?>" placeholder="@your_site（留空不输出）">
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">多模态阅读体验</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">默认列表视图：</label>
+						<div class="col-sm-9">
+							<select name="default_thread_view" class="form-control form-select">
+								<option value="list" <?php echo $setting['default_thread_view'] == 'list' ? 'selected' : '';?>>信息流列表（经典）</option>
+								<option value="cards" <?php echo $setting['default_thread_view'] == 'cards' ? 'selected' : '';?>>卡片网格（视觉化）</option>
+								<option value="compact" <?php echo $setting['default_thread_view'] == 'compact' ? 'selected' : '';?>>紧凑列表（高密度）</option>
+							</select>
+							<small class="form-text text-muted">访客的本地选择优先于此默认值。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">主题列表视图切换：</label>
+						<div class="col-sm-9">
+							<select name="enable_view_modes" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_view_modes'] == 1 ? 'selected' : '';?>>启用（显示 列表 / 卡片 / 紧凑 切换器）</option>
+								<option value="0" <?php echo $setting['enable_view_modes'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">正文图片灯箱：</label>
+						<div class="col-sm-9">
+							<select name="enable_lightbox" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_lightbox'] == 1 ? 'selected' : '';?>>启用（点击大图查看 / 翻页 / 缩放）</option>
+								<option value="0" <?php echo $setting['enable_lightbox'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">阅读进度条：</label>
+						<div class="col-sm-9">
+							<select name="enable_reading_progress" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_reading_progress'] == 1 ? 'selected' : '';?>>启用（帖子页顶部）</option>
+								<option value="0" <?php echo $setting['enable_reading_progress'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">代码块复制：</label>
+						<div class="col-sm-9">
+							<select name="enable_code_copy" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_code_copy'] == 1 ? 'selected' : '';?>>启用（正文代码块右上角一键复制）</option>
+								<option value="0" <?php echo $setting['enable_code_copy'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">个性化与富内容</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">外观面板：</label>
+						<div class="col-sm-9">
+							<select name="enable_personalize" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_personalize'] == 1 ? 'selected' : '';?>>启用（访客可切换配色 / 密度 / 字号 / 版心）</option>
+								<option value="0" <?php echo $setting['enable_personalize'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">命令面板：</label>
+						<div class="col-sm-9">
+							<select name="enable_command" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_command'] == 1 ? 'selected' : '';?>>启用（Ctrl / Cmd + K 快速跳转）</option>
+								<option value="0" <?php echo $setting['enable_command'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">视频门面：</label>
+						<div class="col-sm-9">
+							<select name="enable_video_facade" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_video_facade'] == 1 ? 'selected' : '';?>>启用（外链视频点击后才加载，更省流量）</option>
+								<option value="0" <?php echo $setting['enable_video_facade'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">即时导航：</label>
+						<div class="col-sm-9">
+							<select name="enable_instant_nav" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_instant_nav'] == 1 ? 'selected' : '';?>>启用（站内无刷新切换 + 视图过渡 + 悬停预取）</option>
+								<option value="0" <?php echo $setting['enable_instant_nav'] == 0 ? 'selected' : '';?>>禁用（传统整页跳转）</option>
+							</select>
+							<small class="form-text text-muted">失败自动回退整页跳转；管理后台与登录/发帖/版主等操作不拦截。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">专注阅读：</label>
+						<div class="col-sm-9">
+							<select name="enable_reading_mode" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_reading_mode'] == 1 ? 'selected' : '';?>>启用（帖子页专注阅读 + 自动目录）</option>
+								<option value="0" <?php echo $setting['enable_reading_mode'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">代码高亮：</label>
+						<div class="col-sm-9">
+							<select name="enable_highlight" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_highlight'] == 1 ? 'selected' : '';?>>启用（零依赖语法高亮，支持 JS/PHP/Python/SQL/Go/Java/Bash/JSON）</option>
+								<option value="0" <?php echo $setting['enable_highlight'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">链接预览：</label>
+						<div class="col-sm-9">
+							<select name="enable_link_preview" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_link_preview'] == 1 ? 'selected' : '';?>>启用（正文裸链自动生成预览卡片）</option>
+								<option value="0" <?php echo $setting['enable_link_preview'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+							<small class="form-text text-muted">服务端抓取 Open Graph 元信息，7 天缓存、按 IP 限频、禁止内网地址（防 SSRF）。</small>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">v6 签名视觉</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">签名视觉总开关：</label>
+						<div class="col-sm-9">
+							<select name="enable_v6_skin" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_v6_skin'] == 1 ? 'selected' : '';?>>启用（首页 Hero / 卡片封面 / 动效）</option>
+								<option value="0" <?php echo $setting['enable_v6_skin'] == 0 ? 'selected' : '';?>>禁用（整体回退）</option>
+							</select>
+							<small class="form-text text-muted">总开关关闭时，以下 v6 视觉效果全部停用；其余功能不受影响。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">首页 Hero：</label>
+						<div class="col-sm-9">
+							<select name="hero_enable" class="form-control form-select">
+								<option value="1" <?php echo $setting['hero_enable'] == 1 ? 'selected' : '';?>>启用</option>
+								<option value="0" <?php echo $setting['hero_enable'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">Hero 标题：</label>
+						<div class="col-sm-9">
+							<input type="text" name="hero_title" class="form-control" maxlength="40" value="<?php echo theme_h($setting['hero_title']);?>" placeholder="留空使用站点名称">
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">Hero 副标题：</label>
+						<div class="col-sm-9">
+							<input type="text" name="hero_subtitle" class="form-control" maxlength="120" value="<?php echo theme_h($setting['hero_subtitle']);?>" placeholder="留空使用站点简介（自动截断）">
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">Hero 背景：</label>
+						<div class="col-sm-9">
+							<select name="hero_style" class="form-control form-select">
+								<option value="aurora" <?php echo $setting['hero_style'] == 'aurora' ? 'selected' : '';?>>极光（柔和品牌渐变，浅色文字区）</option>
+								<option value="sunset" <?php echo $setting['hero_style'] == 'sunset' ? 'selected' : '';?>>日落（暖色渐变）</option>
+								<option value="ocean" <?php echo $setting['hero_style'] == 'ocean' ? 'selected' : '';?>>海洋（青蓝渐变）</option>
+								<option value="night" <?php echo $setting['hero_style'] == 'night' ? 'selected' : '';?>>午夜（深色）</option>
+								<option value="image" <?php echo $setting['hero_style'] == 'image' ? 'selected' : '';?>>自定义图片</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">Hero 背景图：</label>
+						<div class="col-sm-9">
+							<input type="text" name="hero_bg_url" class="form-control" value="<?php echo theme_h($setting['hero_bg_url']);?>" placeholder="仅「自定义图片」时生效，支持站内相对路径或 http(s)">
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">卡片媒体封面：</label>
+						<div class="col-sm-9">
+							<select name="enable_covers" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_covers'] == 1 ? 'selected' : '';?>>启用（卡片视图显示程序化生成的封面）</option>
+								<option value="0" <?php echo $setting['enable_covers'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">滚动渐显动效：</label>
+						<div class="col-sm-9">
+							<select name="enable_motion" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_motion'] == 1 ? 'selected' : '';?>>启用（尊重「减弱动效」系统设置）</option>
+								<option value="0" <?php echo $setting['enable_motion'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">实时预览调色</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">预览：</label>
+						<div class="col-sm-9">
+							<label class="me-3" style="font-weight:400"><input type="checkbox" id="pv_dark"> 深色预览</label>
+							<button type="button" class="btn btn-sm btn-secondary" id="pv_refresh">刷新预览</button>
+							<a class="btn btn-sm btn-outline-secondary" href="<?php echo htmlspecialchars(rtrim(http_url_path(), '/'), ENT_QUOTES); ?>/" target="_blank" rel="noopener">新窗口打开</a>
+							<div class="small text-muted mt-1">修改上方「品牌色 / 视觉」中的颜色，预览会实时更新（无需保存）。</div>
+							<iframe id="pv_frame" src="<?php echo htmlspecialchars(rtrim(http_url_path(), '/'), ENT_QUOTES); ?>/" title="实时预览"
+								style="width:100%;height:520px;border:1px solid #ddd;margin-top:8px;background:#fff"></iframe>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">AI 增强</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">AI 摘要 / 标签 / 相关讨论：</label>
+						<div class="col-sm-9">
+							<select name="enable_ai_summary" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_ai_summary'] == 1 ? 'selected' : '';?>>启用（依赖「AI 核心网关」）</option>
+								<option value="0" <?php echo $setting['enable_ai_summary'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+							<small class="form-text text-muted">登录用户点击「生成摘要」后调用 AI，结果永久缓存；游客可查看已生成的摘要。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">生成一次消耗积分：</label>
+						<div class="col-sm-4">
+							<input type="number" min="0" max="100000" name="ai_summary_cost" class="form-control" value="<?php echo intval($setting['ai_summary_cost']);?>">
+						</div>
+						<div class="col-sm-5"><small class="form-text text-muted mt-2">0 = 免费；管理员始终免费（依赖 my_credits）。</small></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">打开帖子自动生成：</label>
+						<div class="col-sm-9">
+							<select name="ai_summary_auto" class="form-control form-select">
+								<option value="0" <?php echo $setting['ai_summary_auto'] == 0 ? 'selected' : '';?>>否（推荐，点击生成更省 token）</option>
+								<option value="1" <?php echo $setting['ai_summary_auto'] == 1 ? 'selected' : '';?>>是（登录用户打开即生成）</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">RSS / Sitemap：</label>
+						<div class="col-sm-9">
+							<select name="enable_rss" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_rss'] == 1 ? 'selected' : '';?>>启用（?rss.htm / ?sitemap.htm）</option>
+								<option value="0" <?php echo $setting['enable_rss'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">PWA 离线壳：</label>
+						<div class="col-sm-9">
+							<select name="enable_pwa" class="form-control form-select">
+								<option value="1" <?php echo $setting['enable_pwa'] == 1 ? 'selected' : '';?>>启用（Service Worker + 离线页，需 https）</option>
+								<option value="0" <?php echo $setting['enable_pwa'] == 0 ? 'selected' : '';?>>禁用</option>
+							</select>
+						</div>
+					</div>
+
+					<h5 class="text-primary mt-4 mb-3">高级</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">自定义 CSS：</label>
+						<div class="col-sm-9">
+							<textarea name="custom_css" class="form-control" rows="6" placeholder="在此输入自定义 CSS，将追加到主题样式之后"><?php echo theme_h($setting['custom_css']);?></textarea>
+						</div>
+					</div>
+
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">资源构建：</label>
+						<div class="col-sm-9">
+							<button type="button" class="btn btn-secondary" id="rebuild_assets" data-loading-text="构建中...">
+								<i class="icon-refresh"></i> 重建主题资源
+							</button>
+							<small class="form-text text-muted">修改 <code>src/css</code> 或 <code>src/js</code> 后点击此按钮，将源码合并为 <code>view/css/resonance.css</code> 与 <code>view/js/resonance.js</code>，并清理主题编译缓存。</small>
+						</div>
+					</div>
+
+					<div class="mb-3 row mt-4">
+						<div class="col-sm-12">
+							<button type="submit" class="btn btn-primary w-100" id="submit" data-loading-text="正在保存...">保存设置</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+$('select[name="logo_type"]').on('change', function() {
+	if($(this).val() == 'text') {
+		$('#text_logo_options').slideDown();
+		$('#image_logo_options').slideUp();
+	} else {
+		$('#text_logo_options').slideUp();
+		$('#image_logo_options').slideDown();
+	}
+});
+
+// 实时预览调色：把品牌色推送到前端 iframe（同源 postMessage）
+function resonancePreview(){
+	var frame = document.getElementById('pv_frame');
+	if(!frame || !frame.contentWindow) return;
+	var dark = $('#pv_dark').is(':checked');
+	var p = $('input[name="' + (dark ? 'accent_color_dark' : 'accent_color_light') + '"]').val();
+	var s = $('input[name="' + (dark ? 'accent_secondary_dark' : 'accent_secondary_light') + '"]').val();
+	frame.contentWindow.postMessage({
+		type: 'rsn-preview',
+		theme: dark ? 'dark' : 'light',
+		vars: { '--accent-primary': p, '--accent-secondary': s }
+	}, location.origin);
+}
+$(function(){
+	$('#pv_frame').on('load', function(){ setTimeout(resonancePreview, 300); });
+	$('input[name="accent_color_light"], input[name="accent_secondary_light"], input[name="accent_color_dark"], input[name="accent_secondary_dark"]')
+		.on('input change', resonancePreview);
+	$('#pv_dark').on('change', resonancePreview);
+	$('#pv_refresh').on('click', function(){ $('#pv_frame').attr('src', $('#pv_frame').attr('src')); });
+});
+
+$('#rebuild_assets').on('click', function(){
+	var btn = $(this);
+	btn.button('loading');
+	$.xpost('?themerebuild.htm', '', function(code, message){
+		btn.button('reset');
+		if(code == 0 && typeof message === 'object') {
+			$.alert(message.message + '\nCSS ' + message.css + ' · JS ' + message.js + ' · ' + message.hash);
+		} else {
+			$.alert(typeof message === 'string' ? message : '构建失败');
+		}
+	});
+});
+
+var jform = $("#form");
+var jsubmit = $("#submit");
+jform.on('submit', function(){
+	// 注意：不要在此处 reset 表单，否则会把所有字段清空后再提交。
+	jsubmit.button('loading');
+	var postdata = jform.serialize();
+	$.xpost(jform.attr('action'), postdata, function(code, message) {
+		$.alert(message);
+		jsubmit.button('reset');
+	});
+	return false;
+});
+</script>

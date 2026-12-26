@@ -1,0 +1,224 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<?php
+if(!function_exists('aiu_h')) { function aiu_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+if(!function_exists('aiu_cost')) {
+	function aiu_cost($v) { $v = floatval($v); return $v > 0 ? ('￥'.number_format($v, 4, '.', '')) : '—'; }
+}
+$max_trend = 0;
+foreach((array)$trend as $t) { if(intval($t['count']) > $max_trend) $max_trend = intval($t['count']); }
+$fail_rate = $summary30['count'] > 0 ? round($summary30['fail'] * 100 / $summary30['count'], 1) : 0;
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="d-flex flex-wrap justify-content-between align-items-center">
+					<div>
+						<h4 class="card-title mb-1">调用计量与成本</h4>
+						<p class="text-muted small mb-0">
+							记录全站经「AI 核心网关」的每一次调用（chat / vision / image / tts），统计 token、耗时、成功率与预估成本。
+							成本按「设置」中配置的单价估算，未配置单价则仅统计用量。
+						</p>
+					</div>
+					<div class="mt-2 mt-md-0">
+						<a class="btn btn-outline-secondary btn-sm" href="<?php echo url('plugin-setting-my_ai_core');?>"><i class="icon-cog"></i> 网关设置</a>
+						<a class="btn btn-outline-secondary btn-sm" href="<?php echo url('plugin-setting-my_ai_core-usage');?>"><i class="icon-refresh"></i> 刷新</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- 概览卡片 -->
+		<div class="row">
+			<div class="col-6 col-lg-3 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<div class="text-muted small">累计调用</div>
+					<div class="h3 mb-0"><?php echo number_format($summary['count']);?></div>
+					<div class="small text-muted">成功 <?php echo number_format($summary['ok']);?> · 失败 <?php echo number_format($summary['fail']);?></div>
+				</div></div>
+			</div>
+			<div class="col-6 col-lg-3 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<div class="text-muted small">近 30 天调用</div>
+					<div class="h3 mb-0"><?php echo number_format($summary30['count']);?></div>
+					<div class="small text-muted">失败率 <?php echo $fail_rate;?>%</div>
+				</div></div>
+			</div>
+			<div class="col-6 col-lg-3 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<div class="text-muted small">近 30 天 Token</div>
+					<div class="h3 mb-0"><?php echo number_format($summary30['tokens_in'] + $summary30['tokens_out']);?></div>
+					<div class="small text-muted">入 <?php echo number_format($summary30['tokens_in']);?> · 出 <?php echo number_format($summary30['tokens_out']);?></div>
+					<div class="small text-muted">缓存命中 <?php echo number_format(isset($summary30['tokens_cached']) ? $summary30['tokens_cached'] : 0);?></div>
+				</div></div>
+			</div>
+			<div class="col-6 col-lg-3 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<div class="text-muted small">近 30 天预估成本</div>
+					<div class="h3 mb-0"><?php echo aiu_cost($summary30['cost']);?></div>
+					<div class="small text-muted">累计 <?php echo aiu_cost($summary['cost']);?></div>
+				</div></div>
+			</div>
+		</div>
+
+		<!-- 趋势 -->
+		<div class="card mb-3">
+			<div class="card-body">
+				<h5 class="mb-3">近 <?php echo intval($days);?> 天调用趋势</h5>
+				<div class="d-flex align-items-end" style="height:120px;gap:3px;overflow-x:auto;">
+					<?php foreach((array)$trend as $t) {
+						$h = $max_trend > 0 ? max(2, intval(round($t['count'] * 100 / $max_trend))) : 2;
+					?>
+					<div class="text-center" style="flex:1 0 22px;" title="<?php echo aiu_h($t['date']);?>：<?php echo intval($t['count']);?> 次 / <?php echo aiu_cost($t['cost']);?>">
+						<div style="height:100px;display:flex;align-items:flex-end;justify-content:center;">
+							<div style="width:14px;height:<?php echo $h;?>%;background:var(--accent-primary,#4f46e5);border-radius:2px 2px 0 0;"></div>
+						</div>
+						<div class="small text-muted" style="font-size:10px;white-space:nowrap;"><?php echo aiu_h(substr($t['date'], 5));?></div>
+					</div>
+					<?php } ?>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<!-- 按类型 -->
+			<div class="col-lg-4 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<h5 class="mb-2">按类型（近 30 天）</h5>
+					<table class="table table-sm mb-0">
+						<thead><tr><th>类型</th><th class="text-end">次数</th><th class="text-end">Token</th><th class="text-end">成本</th></tr></thead>
+						<tbody>
+						<?php if(!$by_kind) { ?><tr><td colspan="4" class="text-muted text-center">暂无数据</td></tr><?php } ?>
+						<?php foreach($by_kind as $r) { ?>
+							<tr><td><?php echo aiu_h($r['key'] !== '' ? $r['key'] : '未知');?></td>
+							<td class="text-end"><?php echo number_format($r['count']);?></td>
+							<td class="text-end"><?php echo number_format($r['tokens']);?></td>
+							<td class="text-end"><?php echo aiu_cost($r['cost']);?></td></tr>
+						<?php } ?>
+						</tbody>
+					</table>
+				</div></div>
+			</div>
+			<!-- 按场景 -->
+			<div class="col-lg-4 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<h5 class="mb-2">按调用场景（近 30 天）</h5>
+					<table class="table table-sm mb-0">
+						<thead><tr><th>场景</th><th class="text-end">次数</th><th class="text-end">Token</th><th class="text-end">成本</th></tr></thead>
+						<tbody>
+						<?php if(!$by_scene) { ?><tr><td colspan="4" class="text-muted text-center">暂无数据</td></tr><?php } ?>
+						<?php foreach($by_scene as $r) { ?>
+							<tr><td><?php echo aiu_h($r['key'] !== '' ? $r['key'] : '未标记');?></td>
+							<td class="text-end"><?php echo number_format($r['count']);?></td>
+							<td class="text-end"><?php echo number_format($r['tokens']);?></td>
+							<td class="text-end"><?php echo aiu_cost($r['cost']);?></td></tr>
+						<?php } ?>
+						</tbody>
+					</table>
+				</div></div>
+			</div>
+			<!-- 按模型 -->
+			<div class="col-lg-4 mb-3">
+				<div class="card h-100"><div class="card-body">
+					<h5 class="mb-2">按模型（近 30 天）</h5>
+					<table class="table table-sm mb-0">
+						<thead><tr><th>模型</th><th class="text-end">次数</th><th class="text-end">Token</th><th class="text-end">成本</th></tr></thead>
+						<tbody>
+						<?php if(!$by_model) { ?><tr><td colspan="4" class="text-muted text-center">暂无数据</td></tr><?php } ?>
+						<?php foreach($by_model as $r) { ?>
+							<tr><td class="text-truncate" style="max-width:180px;"><?php echo aiu_h($r['key'] !== '' ? $r['key'] : '默认');?></td>
+							<td class="text-end"><?php echo number_format($r['count']);?></td>
+							<td class="text-end"><?php echo number_format($r['tokens']);?></td>
+							<td class="text-end"><?php echo aiu_cost($r['cost']);?></td></tr>
+						<?php } ?>
+						</tbody>
+					</table>
+				</div></div>
+			</div>
+		</div>
+
+		<!-- 用户排行 -->
+		<div class="card mb-3">
+			<div class="card-body">
+				<h5 class="mb-2">消耗排行（近 30 天 Top 10）</h5>
+				<table class="table table-sm mb-0">
+					<thead><tr><th>#</th><th>用户</th><th class="text-end">次数</th><th class="text-end">Token</th><th class="text-end">成本</th></tr></thead>
+					<tbody>
+					<?php if(!$top_users) { ?><tr><td colspan="5" class="text-muted text-center">暂无数据</td></tr><?php } ?>
+					<?php foreach($top_users as $i => $u) { ?>
+						<tr><td><?php echo $i + 1;?></td>
+						<td><?php echo $u['uid'] > 0 ? '<a href="'.url('user-'.$u['uid']).'" target="_blank">'.aiu_h($u['username']).'</a>' : aiu_h($u['username']);?></td>
+						<td class="text-end"><?php echo number_format($u['count']);?></td>
+						<td class="text-end"><?php echo number_format($u['tokens']);?></td>
+						<td class="text-end"><?php echo aiu_cost($u['cost']);?></td></tr>
+					<?php } ?>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- 最近调用 -->
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center mb-2">
+					<h5 class="mb-0">最近调用记录</h5>
+					<form action="<?php echo url('plugin-setting-my_ai_core-usage');?>" method="post" class="mb-0" id="form_clean">
+						<input type="hidden" name="do" value="clean">
+						<button type="submit" class="btn btn-outline-danger btn-sm" data-loading-text="清理中...">
+							清理 <?php echo intval($setting['meter_keep_days']);?> 天前记录
+						</button>
+					</form>
+				</div>
+				<div class="table-responsive">
+					<table class="table table-sm table-hover mb-2">
+						<thead><tr>
+							<th>时间</th><th>用户</th><th>场景</th><th>类型</th><th>模型</th>
+							<th class="text-end">入/出 Token</th><th class="text-end">缓存/推理</th><th class="text-end">耗时</th><th class="text-end">成本</th><th>状态</th>
+						</tr></thead>
+						<tbody>
+						<?php if(!$recent) { ?><tr><td colspan="10" class="text-muted text-center">暂无记录</td></tr><?php } ?>
+						<?php foreach((array)$recent as $r) {
+							$ok = intval($r['status']) === 1;
+						?>
+							<tr>
+								<td class="text-nowrap small"><?php echo date('m-d H:i:s', intval($r['create_date']));?></td>
+								<td class="small"><?php echo intval($r['uid']) > 0 ? ('uid#'.intval($r['uid'])) : '访客';?></td>
+								<td class="small"><?php echo aiu_h($r['scene'] !== '' ? $r['scene'] : '—');?></td>
+								<td class="small"><?php echo aiu_h($r['kind']);?></td>
+								<td class="small text-truncate" style="max-width:160px;"><?php echo aiu_h($r['model']);?></td>
+								<td class="text-end small" title="缓存命中 / 推理 token"><?php echo number_format(intval($r['tokens_in']));?> / <?php echo number_format(intval($r['tokens_out']));?></td>
+								<td class="text-end small"><?php echo number_format(isset($r['tokens_cached']) ? $r['tokens_cached'] : 0);?> / <?php echo number_format(isset($r['tokens_reasoning']) ? $r['tokens_reasoning'] : 0);?></td>
+								<td class="text-end small"><?php echo intval($r['duration_ms']);?>ms</td>
+								<td class="text-end small"><?php echo aiu_cost($r['cost']);?></td>
+								<td class="small">
+									<?php if($ok) { ?><span class="badge bg-success">OK</span>
+									<?php } else { ?><span class="badge bg-danger" title="<?php echo aiu_h($r['error']);?>">失败</span><?php } ?>
+								</td>
+							</tr>
+						<?php } ?>
+						</tbody>
+					</table>
+				</div>
+				<?php echo $pagination;?>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function() {
+	var jform = $('#form_clean');
+	jform.on('submit', function() {
+		if(!confirm('确定清理过期用量记录？')) return false;
+		var jbtn = jform.find('button');
+		jbtn.button('loading');
+		$.xpost(jform.attr('action'), jform.serialize(), function(code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			jbtn.button('reset');
+			if(code == 0) setTimeout(function(){ location.reload(); }, 800);
+		});
+		return false;
+	});
+});
+</script>

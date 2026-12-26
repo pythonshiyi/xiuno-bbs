@@ -1,0 +1,26 @@
+<?php
+// 内容广场右栏：最新原创音乐
+if(function_exists('my_music_setting')) {
+	$mm_ps = my_music_setting();
+	if(!empty($mm_ps['enable'])) {
+		$mm_pl = function_exists('my_music_list') ? my_music_list(array('is_public'=>1), 1, 6, 'new') : array();
+		if($mm_pl) {
+?>
+<div class="hub-side-card">
+	<div class="hub-side-head"><i class="icon-headphones"></i> 最新原创音乐</div>
+	<ul class="hub-rank">
+		<?php $i = 0; foreach($mm_pl as $m) { $i++; $pm = my_music_platform_meta($m['platform']); ?>
+		<li>
+			<span class="hub-rank-no<?php echo $i <= 3 ? ' is-top' : '';?>"><?php echo $i;?></span>
+			<a class="hub-rank-title" href="<?php echo url('music-view-'.intval($m['id']));?>"><?php echo htmlspecialchars($m['title'], ENT_QUOTES);?></a>
+			<span class="hub-rank-meta"><i class="<?php echo $pm['icon'];?>"></i></span>
+		</li>
+		<?php } ?>
+	</ul>
+	<div class="p-2"><a class="hub-btn hub-btn-sm" href="<?php echo url('music');?>"><i class="icon-headphones"></i> 进入原创音乐广场</a></div>
+</div>
+<?php
+		}
+	}
+}
+?>

@@ -1,0 +1,55 @@
+# PHPStan 配置（Xiuno BBS）
+# 运行：php vendor/bin/phpstan analyse
+# 目标：对 Xiuno 核心 / 路由 / 后台 / 插件业务代码做基础静态检查（level 0）。
+#
+# 说明：本项目为函数式老框架，hook 文件是无 <?php 的裸代码片段、模板为 .htm，
+# 故这些目录不纳入分析；插件 vendor 与 overwrite 也排除（避免重复定义/类缺失误报）。
+
+parameters:
+    level: 0
+    phpVersion: 80500
+
+    paths:
+        - xiunophp
+        - model
+        - route
+        - admin
+        - plugin
+
+    excludePaths:
+        - plugin/*/hook/*
+        - plugin/*/vendor/*
+        - plugin/*/view/*
+        - plugin/theme_*/overwrite/*
+        - plugin/xn_tinymce/tinymce/*
+        - plugin/xn_tinymce/prism/*
+        - plugin/xn_tinymce/js/*
+        - plugin/xn_tinymce/css/*
+        - plugin/xn_tinymce/install.php
+        - plugin/xn_tinymce/unstall.php
+        - plugin/*/install.php
+        - plugin/*/uninstall.php
+        - plugin/*/upgrade.php
+
+    bootstrapFiles:
+        - tools/phpstan/bootstrap.php
+
+    scanDirectories:
+        - xiunophp
+        - model
+        - plugin/xn_tinymce/vendor
+
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+
+    ignoreErrors:
+        # 老框架大量使用动态常量/全局注入，基础检查先忽略这些已知形态
+        - '#Constant [A-Z_]+ not found#'
+        - '#Function [a-zA-Z_]+ not found#'
+        - '#Variable \$[a-zA-Z_]+ might not be defined#'
+        # XnParsedown 运行时由 markdown.func.php 动态 include，符号在 plugin/xn_tinymce/vendor
+        - '#Instantiated class XnParsedown not found#'
+        # xn_html_safe 底层的 XML_HTMLSax3（PHP4 时代移植）保留原样，不纳入静态检查
+        -
+            path: xiunophp/xn_html_safe.func.php
+            message: '#.*#'

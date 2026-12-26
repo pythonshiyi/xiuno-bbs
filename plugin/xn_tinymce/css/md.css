@@ -1,0 +1,209 @@
+/* ==========================================================================
+   XnTinymce Markdown + 舒适发帖 v2.4
+   编辑器 UI + Markdown 内容样式（预览 / 正文 / TinyMCE 内容区）
+   ========================================================================== */
+
+/* ---------- 模式切换条 / 工具条 ---------- */
+.md-editor { margin-top: 10px; }
+.md-modebar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.md-modebar .md-hint { font-size: 12px; color: var(--text-muted, #86868b); }
+
+/* 选中态：覆盖主题对 .btn-outline-secondary 的 !important 文字色 + BS5 默认灰底，改用主题色 */
+.md-modebar .btn.active,
+.md-modebar .btn-outline-secondary.active,
+.md-modebar .btn-outline-secondary.active:hover,
+.md-modebar .btn-outline-secondary.active:focus,
+.md-modebar .btn-outline-secondary.active:active{
+	background: var(--accent-primary, #4f46e5) !important;
+	border-color: var(--accent-primary, #4f46e5) !important;
+	color: #fff !important;
+	box-shadow: 0 6px 16px -8px var(--accent-glow, rgba(79,70,229,.5));
+}
+/* 未选中态：hover 用浅底，避免与选中态混淆 */
+.md-modebar .btn-outline-secondary:not(.active):hover{
+	background: var(--bg-input, #f2f2f7) !important;
+	color: var(--text-strong, #1d1d1f) !important;
+	border-color: var(--border-strong, #c7c9d1) !important;
+}
+
+.md-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	padding: 6px;
+	border: 1px solid var(--border-color, #e0e0e4);
+	border-bottom: none;
+	border-radius: 8px 8px 0 0;
+	background: var(--bg-input, #f2f2f7);
+}
+.md-toolbar button {
+	min-width: 30px;
+	height: 28px;
+	padding: 0 7px;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	color: var(--text-main, #1d1d1f);
+	font-size: 13px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color .15s;
+}
+.md-toolbar button:hover { background: rgba(127, 127, 127, .18); }
+.md-toolbar button:active { background: rgba(127, 127, 127, .3); }
+.md-toolbar .md-sep { width: 1px; align-self: stretch; margin: 2px 5px; background: var(--border-color, #e0e0e4); }
+
+/* ---------- 双栏编辑区 ---------- */
+.md-panes {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px;
+	align-items: start;
+}
+.md-pane { min-width: 0; }
+.md-pane-edit { display: flex; flex-direction: column; }
+.md-input {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	font-size: 14px;
+	line-height: 1.7;
+	min-height: 380px;
+	resize: vertical;
+	tab-size: 4;
+	border-top-left-radius: 0 !important;
+	border-top-right-radius: 0 !important;
+}
+.md-preview {
+	border: 1px solid var(--border-color, #e5e5e5);
+	border-radius: 8px;
+	padding: 16px 18px;
+	background: var(--bg-card, #fff);
+	color: var(--text-main, #1d1d1f);
+	overflow: auto;
+	height: 380px;
+	word-break: break-word;
+}
+.md-preview:empty::before { content: "预览区"; color: var(--text-muted, #86868b); }
+
+/* 移动端：编辑 / 预览 Tab */
+.md-tabs { display: none; }
+@media (max-width: 768px) {
+	.md-panes { grid-template-columns: 1fr; }
+	.md-tabs { display: inline-flex; }
+	.md-panes .md-pane-preview { display: none; }
+	.md-panes.show-preview .md-pane-edit { display: none; }
+	.md-panes.show-preview .md-pane-preview { display: block; }
+	.md-preview { height: auto; min-height: 300px; }
+}
+
+/* ---------- 快速回复 ---------- */
+.md-quickreply { margin: 8px 0 0; }
+.md-quickreply .md-toggle.active { background: var(--accent-primary, #0071e3); border-color: var(--accent-primary, #0071e3); color: #fff; }
+.md-qr-body .md-toolbar { border-radius: 8px; border-bottom: 1px solid var(--border-color, #e0e0e4); margin-bottom: 8px; }
+.md-quickreply .md-preview { height: auto; min-height: 80px; margin-top: 8px; }
+
+/* ---------- 草稿恢复提示 ---------- */
+.md-draft-banner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	margin-bottom: 10px;
+	border: 1px solid var(--accent-primary, #0071e3);
+	border-radius: 8px;
+	background: var(--bg-input, #f2f2f7);
+	font-size: 13px;
+}
+.md-draft-banner .md-draft-text { flex: 1 1 auto; color: var(--text-main, #1d1d1f); }
+
+/* ---------- Markdown 内容通用样式（预览 / 正文 / 编辑器） ---------- */
+.md-preview h1, .md-preview h2, .md-preview h3,
+.md-preview h4, .md-preview h5, .md-preview h6,
+.message h1, .message h2, .message h3,
+.message h4, .message h5, .message h6 {
+	margin: 1.2em 0 0.6em;
+	font-weight: 700;
+	line-height: 1.35;
+}
+.md-preview h1, .message h1 { font-size: 1.7rem; border-bottom: 1px solid var(--border-color, #e5e5e5); padding-bottom: .3em; }
+.md-preview h2, .message h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border-color, #e5e5e5); padding-bottom: .25em; }
+.md-preview h3, .message h3 { font-size: 1.25rem; }
+.md-preview h4, .message h4 { font-size: 1.1rem; }
+.md-preview h5, .message h5 { font-size: 1rem; }
+.md-preview h6, .message h6 { font-size: .9rem; color: var(--text-muted, #86868b); }
+
+.md-preview p, .message p { margin: 0 0 1rem; }
+.md-preview ul, .md-preview ol, .message ul, .message ol { margin: 0 0 1rem; padding-left: 1.8em; }
+.md-preview li, .message li { margin: .25em 0; }
+
+.md-preview blockquote, .message blockquote {
+	margin: 1rem 0;
+	padding: .5rem 1rem;
+	border-left: 4px solid var(--accent-primary, #0071e3);
+	background: var(--bg-input, #f2f2f7);
+	border-radius: 0 6px 6px 0;
+	color: var(--text-muted, #6b6b70);
+}
+.md-preview img, .message img { max-width: 100%; height: auto; border-radius: 6px; }
+.md-preview hr, .message hr { border: none; border-top: 1px solid var(--border-color, #e5e5e5); margin: 1.5rem 0; }
+
+.md-preview code, .message code, .mce-content-body code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .88em;
+	background: var(--bg-input, #f2f2f7);
+	color: #d6336c;
+	padding: .15em .4em;
+	border-radius: 4px;
+}
+.md-preview pre, .message pre, .mce-content-body pre {
+	background: #1e1e28;
+	color: #e6e6e6;
+	padding: 14px 16px;
+	border-radius: 8px;
+	overflow: auto;
+	margin: 1rem 0;
+	line-height: 1.6;
+}
+.md-preview pre code, .message pre code, .mce-content-body pre code { background: transparent; color: inherit; padding: 0; font-size: .86rem; }
+
+.md-preview table, .message table { width: 100%; border-collapse: collapse; margin: 1rem 0; border: 1px solid var(--border-color, #e5e5e5); }
+.md-preview th, .md-preview td, .message th, .message td { border: 1px solid var(--border-color, #e5e5e5); padding: 8px 12px; }
+.md-preview thead th, .message thead th { background: var(--bg-input, #f2f2f7); font-weight: 600; }
+.md-preview tbody tr:nth-child(even), .message tbody tr:nth-child(even) { background: rgba(0, 0, 0, .02); }
+
+.md-taskbox { color: var(--accent-primary, #0071e3); font-size: 1.05em; }
+.md-preview del, .message del { color: var(--text-muted, #86868b); }
+.md-preview mark, .message mark { background: #ffe58f; color: #1d1d1f; padding: 0 .2em; border-radius: 3px; }
+.md-preview a, .message a { color: var(--accent-primary, #0071e3); text-decoration: none; }
+.md-preview a:hover, .message a:hover { text-decoration: underline; }
+
+/* ---------- 编辑器内容（iframe 内）暗色联动 ---------- */
+.mce-content-body.md-dark { background: #151516; color: #f5f5f7; }
+.mce-content-body.md-dark a { color: #64d2ff; }
+.mce-content-body.md-dark blockquote { background: #1c1c1e; border-left-color: #00f3ff; color: #b0b0b5; }
+.mce-content-body.md-dark code { background: #1c1c1e; color: #ff9ecb; }
+.mce-content-body.md-dark pre { background: #0e0e12; color: #e6e6e6; }
+.mce-content-body.md-dark table,
+.mce-content-body.md-dark th,
+.mce-content-body.md-dark td { border-color: #333; }
+.mce-content-body.md-dark thead th { background: #1c1c1e; }
+
+/* ---------- 站点深色模式 ---------- */
+[data-theme="dark"] .md-preview,
+[data-theme="dark"] .md-preview table,
+[data-theme="dark"] .message table { background: var(--bg-card, #151516); }
+[data-theme="dark"] .md-preview blockquote,
+[data-theme="dark"] .message blockquote,
+[data-theme="dark"] .md-preview code,
+[data-theme="dark"] .message code { background: var(--bg-input, #1c1c1e); }
+[data-theme="dark"] .md-preview thead th,
+[data-theme="dark"] .message thead th { background: rgba(255, 255, 255, .06); }
+[data-theme="dark"] .md-preview tbody tr:nth-child(even),
+[data-theme="dark"] .message tbody tr:nth-child(even) { background: rgba(255, 255, 255, .03); }
+[data-theme="dark"] .md-preview mark, [data-theme="dark"] .message mark { background: #b8860b; color: #fff; }

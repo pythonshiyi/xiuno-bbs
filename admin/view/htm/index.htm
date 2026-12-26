@@ -1,0 +1,103 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<!--{hook admin_index_start.htm}-->
+
+<div class="admin-page-head">
+	<h1><?php echo lang('admin_index');?></h1>
+	<span class="admin-page-sub">站点概览与系统状态</span>
+</div>
+
+<!--{hook admin_index_site_stat_before.htm}-->
+
+<div class="stat-grid">
+	<div class="stat-card">
+		<div class="stat-icon"><i class="icon-comment"></i></div>
+		<div><div class="stat-value"><?php echo intval($stat['threads']);?></div><div class="stat-label"><?php echo lang('threads');?></div></div>
+	</div>
+	<div class="stat-card">
+		<div class="stat-icon"><i class="icon-comments"></i></div>
+		<div><div class="stat-value"><?php echo intval($stat['posts']);?></div><div class="stat-label"><?php echo lang('posts');?></div></div>
+	</div>
+	<div class="stat-card">
+		<div class="stat-icon"><i class="icon-user"></i></div>
+		<div><div class="stat-value"><?php echo intval($stat['users']);?></div><div class="stat-label"><?php echo lang('users');?></div></div>
+	</div>
+	<div class="stat-card stat-success">
+		<div class="stat-icon"><i class="icon-circle"></i></div>
+		<div><div class="stat-value"><?php echo isset($runtime['onlines']) ? intval($runtime['onlines']) : 1;?></div><div class="stat-label"><?php echo lang('onlines');?></div></div>
+	</div>
+	<div class="stat-card stat-warn">
+		<div class="stat-icon"><i class="icon-paperclip"></i></div>
+		<div><div class="stat-value"><?php echo intval($stat['attachs']);?></div><div class="stat-label"><?php echo lang('attachs');?></div></div>
+	</div>
+	<div class="stat-card<?php echo (function_exists('disk_free_space') && @disk_free_space(APP_PATH) < 2 * 1073741824) ? ' stat-danger' : '';?>">
+		<div class="stat-icon"><i class="icon-hdd-o"></i></div>
+		<div><div class="stat-value"><?php echo $stat['disk_free_space'];?></div><div class="stat-label"><?php echo lang('disk_free_space');?></div></div>
+	</div>
+</div>
+
+<div class="row g-3">
+	<div class="col-lg-7">
+		<!--{hook admin_index_server_info_before.htm}-->
+		<div class="card">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<span><?php echo lang('server_info');?></span>
+				<a class="badge text-bg-light border" href="<?php echo url('index-phpinfo');?>" target="_blank">PHPINFO</a>
+			</div>
+			<div class="card-body">
+				<dl class="kv">
+					<dt><?php echo lang('os');?></dt><dd><?php echo PHP_OS;?></dd>
+					<dt>Web Server</dt><dd><?php echo $info['SERVER_SOFTWARE'];?></dd>
+					<dt>PHP</dt><dd><?php echo PHP_VERSION;?></dd>
+					<dt><?php echo lang('database');?></dt><dd><?php echo $conf['db']['type'];?> <span class="text-muted">(<?php echo $info['dbversion'];?>)</span></dd>
+					<dt><?php echo lang('memory_limit');?></dt><dd><?php echo $info['memory_limit'];?></dd>
+					<dt><?php echo lang('post_max_size');?></dt><dd><?php echo $info['post_max_size'];?></dd>
+					<dt><?php echo lang('upload_max_filesize');?></dt><dd><?php echo $info['upload_max_filesize'];?></dd>
+					<dt><?php echo lang('max_execution_time');?></dt><dd><?php echo $info['max_execution_time'];?></dd>
+					<dt><?php echo lang('allow_url_fopen');?></dt><dd><?php echo $info['allow_url_fopen'];?></dd>
+					<dt><?php echo lang('client_ip');?></dt><dd><?php echo $ip;?></dd>
+					<dt><?php echo lang('server_ip');?></dt><dd><?php echo _SERVER('SERVER_ADDR');?></dd>
+				</dl>
+			</div>
+		</div>
+		<!--{hook admin_index_team_before.htm}-->
+		<!--{hook admin_index_team_after.htm}-->
+	</div>
+
+	<div class="col-lg-5">
+		<div class="card">
+			<div class="card-header">快捷操作</div>
+			<div class="card-body d-flex flex-wrap gap-2">
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('other-cache');?>"><i class="icon-trash"></i> 清缓存</a>
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('setting-base');?>"><i class="icon-cog"></i> 基本设置</a>
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('forum-list');?>"><i class="icon-comment"></i> 版块管理</a>
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('user-list');?>"><i class="icon-user"></i> 用户管理</a>
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('plugin-local');?>"><i class="icon-cogs"></i> 插件</a>
+				<a class="btn btn-outline-primary btn-sm" href="<?php echo url('other-operate');?>"><i class="icon-list-alt"></i> 操作审计</a>
+			</div>
+		</div>
+
+		<div class="card">
+			<div class="card-header">关于</div>
+			<div class="card-body">
+				<dl class="kv">
+					<dt>程序</dt><dd>Xiuno BBS <?php echo $conf['version'];?></dd>
+					<dt>后台风格</dt><dd>Xiuno Admin UI</dd>
+					<dt>前端</dt><dd><a href="../" target="_blank">返回前台 <i class="icon-external-link"></i></a></dd>
+				</dl>
+				<p class="text-muted small mb-0 mt-3">升级与运维请参阅站点根目录 <code>docs/</code> 与 <code>AI_PLUGIN_DEVELOPMENT_GUIDE.md</code>。</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!--{hook admin_index_end.htm}-->
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+$('#nav li.home').addClass('active');
+</script>
+<?php echo $lastversion; ?>
+
+<!--{hook admin_index_js.htm}-->

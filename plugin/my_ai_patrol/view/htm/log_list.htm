@@ -1,0 +1,88 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<div class="row">
+	<div class="col-lg-12">
+		<div class="card">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h4 class="card-title">巡逻日志 (Patrol Logs)</h4>
+					<div>
+						<form action="<?php echo url('plugin-setting-my_ai_patrol');?>" method="get" class="form-inline">
+							<input type="hidden" name="action" value="log">
+							<input type="date" name="date" class="form-control me-2" value="<?php echo $date;?>">
+							<button type="submit" class="btn btn-primary btn-sm">查看</button>
+						</form>
+					</div>
+				</div>
+				
+				<div class="alert alert-info">
+				    正在读取日志文件：<?php echo 'log/patrol_' . $date_clean . '.php'; ?>
+				    (共 <?php echo count($logs); ?> 条记录)
+				</div>
+				
+				<div class="table-responsive">
+					<table class="table table-hover table-striped">
+						<thead>
+							<tr>
+								<th width="150">时间</th>
+								<th width="120">行为类型</th>
+								<th width="200">拦截原因</th>
+								<th width="100">用户ID</th>
+								<th width="120">IP</th>
+								<th>详情</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php if(empty($logs)) { ?>
+							<tr>
+								<td colspan="6" class="text-center text-muted">暂无日志数据</td>
+							</tr>
+							<?php } else { foreach($logs as $log) {
+								$log_time   = isset($log['time']) ? $log['time'] : '';
+								$log_action = isset($log['action']) ? $log['action'] : '';
+								$log_reason = isset($log['reason']) ? $log['reason'] : '';
+								$log_uid    = isset($log['uid']) ? intval($log['uid']) : 0;
+								$log_ip     = isset($log['ip']) ? $log['ip'] : '';
+							?>
+							<tr>
+								<td><?php echo htmlspecialchars($log_time);?></td>
+								<td>
+									<?php 
+										$badge_class = 'text-bg-secondary';
+										if(strpos($log_action, '_BLOCK') !== FALSE || $log_action == 'DRY_RUN') $badge_class = 'text-bg-danger';
+										elseif(strpos($log_action, '_BAN') !== FALSE) $badge_class = 'text-bg-dark';
+										elseif(strpos($log_action, 'KEYWORD') !== FALSE) $badge_class = 'text-bg-warning';
+										echo '<span class="badge '.$badge_class.'">'.htmlspecialchars($log_action).'</span>';
+									?>
+								</td>
+								<td><?php echo htmlspecialchars($log_reason);?></td>
+								<td>
+									<?php if($log_uid > 0) { ?>
+										<a href="<?php echo url("user-$log_uid");?>" target="_blank"><?php echo $log_uid;?></a>
+									<?php } else { echo '游客'; } ?>
+								</td>
+								<td><?php echo htmlspecialchars($log_ip);?></td>
+								<td>
+									<small class="text-muted" style="word-break: break-all;">
+										<?php 
+											// 移除已显示的字段，只显示额外信息
+											unset($log['time'], $log['action'], $log['reason'], $log['uid'], $log['ip']);
+											echo htmlspecialchars(xn_json_encode($log), ENT_QUOTES);
+										?>
+									</small>
+								</td>
+							</tr>
+							<?php }} ?>
+						</tbody>
+					</table>
+				</div>
+				
+				<div class="mt-3">
+					<a href="<?php echo url('plugin-setting-my_ai_patrol');?>" class="btn btn-secondary">返回设置</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

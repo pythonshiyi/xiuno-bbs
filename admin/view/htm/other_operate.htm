@@ -1,0 +1,158 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<div class="admin-page-head"><h1><?php echo $header['title'];?></h1></div>
+
+
+<!--{hook admin_other_operate_start.htm}-->
+
+<div class="row">
+	<div class="col-12">
+		<div class="btn-group mb-3" role="group">
+			<?php echo admin_tab_active($menu['other']['tab'], 'operate');?>
+		</div>
+		<div class="card">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h4 class="card-title">后台操作审计</h4>
+				</div>
+
+				<form action="<?php echo url('other-operate');?>" method="get" class="form-inline mb-3">
+					<input type="date" name="date" class="form-control me-2"
+						value="<?php echo htmlspecialchars($date_display, ENT_QUOTES);?>">
+					<input type="text" name="froute" class="form-control me-2" placeholder="路由（如 forum）"
+						value="<?php echo htmlspecialchars(isset($filter_route) ? $filter_route : '', ENT_QUOTES);?>">
+					<input type="text" name="fkw" class="form-control me-2" placeholder="关键字（用户/IP/参数）"
+						value="<?php echo htmlspecialchars(isset($filter_kw) ? $filter_kw : '', ENT_QUOTES);?>">
+					<button type="submit" class="btn btn-primary">筛选</button>
+				</form>
+
+				<div class="alert alert-info d-flex justify-content-between align-items-center">
+					<span>
+						正在读取：log/admin_operate_<?php echo htmlspecialchars($date_clean . '.php', ENT_QUOTES);?>
+						（共 <?php echo intval($total); ?> 条记录，第 <?php echo intval($page); ?> 页）
+					</span>
+					<form action="<?php echo url('other-operate');?>" method="post" class="form-inline"
+						onsubmit="return confirm('确认删除超过保留天数的审计日志文件？');">
+						<input type="hidden" name="gc_days" value="90">
+						<button type="submit" class="btn btn-outline-danger btn-sm">清理 90 天前日志</button>
+					</form>
+				</div>
+
+				<?php if(!empty($stats)) {
+					$stat_blocks = array(
+						'按操作员' => $stats['by_user'],
+						'按 IP'   => $stats['by_ip'],
+						'按路由'  => $stats['by_route'],
+						'按动作'  => $stats['by_action'],
+					);
+				?>
+				<div class="row mb-3">
+					<?php foreach($stat_blocks as $title=>$data) { ?>
+					<div class="col-md-3 col-6">
+						<div class="card">
+							<div class="card-body p-2">
+								<h6 class="text-muted mb-2"><?php echo htmlspecialchars($title, ENT_QUOTES);?></h6>
+								<?php if(empty($data)) { ?>
+									<small class="text-muted">—</small>
+								<?php } else { $i=0; foreach($data as $k=>$v) { if($i++>=5) break; ?>
+									<div class="d-flex justify-content-between">
+										<small class="text-truncate" style="max-width:70%;"><?php echo htmlspecialchars($k, ENT_QUOTES);?></small>
+										<span class="badge text-bg-primary"><?php echo intval($v);?></span>
+									</div>
+								<?php }} ?>
+							</div>
+						</div>
+					</div>
+					<?php } ?>
+				</div>
+				<?php } ?>
+
+				<?php if(!empty($trend)) {
+					$trend_max = 1;
+					foreach($trend as $t) { if($t['total'] > $trend_max) $trend_max = $t['total']; }
+				?>
+				<div class="card mb-3">
+					<div class="card-body p-2">
+						<h6 class="text-muted mb-2">最近 14 天操作趋势</h6>
+						<div class="d-flex align-items-end" style="height:80px; gap:2px;">
+							<?php foreach($trend as $t) {
+								$h = intval(round($t['total'] / $trend_max * 70));
+							?>
+								<div class="flex-fill text-center" style="min-width:0;"
+									title="<?php echo htmlspecialchars($t['date'].'：'.$t['total'].' 条', ENT_QUOTES);?>">
+									<div class="bg-primary" style="height:<?php echo $h;?>px; border-radius:2px;"></div>
+									<small class="text-muted" style="font-size:9px;"><?php echo htmlspecialchars(substr($t['date'],5), ENT_QUOTES);?></small>
+								</div>
+							<?php } ?>
+						</div>
+					</div>
+				</div>
+				<?php } ?>
+
+				<div class="table-responsive">
+					<table class="table table-hover table-striped">
+						<thead>
+							<tr>
+								<th width="150">时间</th>
+								<th width="160">操作员</th>
+								<th width="130">路由 / 动作</th>
+								<th width="130">IP</th>
+								<th>提交数据</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php if(empty($logs)) { ?>
+							<tr>
+								<td colspan="5" class="text-center text-muted">暂无日志数据</td>
+							</tr>
+							<?php } else { foreach($logs as $log) {
+								$log_time = isset($log['time']) ? $log['time'] : '';
+								$log_uid = intval(isset($log['uid']) ? $log['uid'] : 0);
+								$log_username = isset($log['username']) ? $log['username'] : '';
+								$log_route = isset($log['route']) ? $log['route'] : '';
+								$log_action = isset($log['action']) ? $log['action'] : '';
+								$log_action2 = isset($log['action2']) ? $log['action2'] : '';
+								$log_ip = isset($log['ip']) ? $log['ip'] : '';
+								$log_post = isset($log['post']) ? $log['post'] : '';
+							?>
+							<tr>
+								<td><?php echo htmlspecialchars($log_time, ENT_QUOTES);?></td>
+								<td>
+									<?php if($log_uid > 0) { ?>
+										<a href="<?php echo url("user-$log_uid");?>" target="_blank"><?php echo htmlspecialchars($log_username ? $log_username : ('#'.$log_uid), ENT_QUOTES);?></a>
+									<?php } else { echo '游客'; } ?>
+								</td>
+								<td>
+									<span class="badge text-bg-secondary"><?php echo htmlspecialchars($log_route, ENT_QUOTES);?></span>
+									<?php if($log_action !== '') { ?>
+										<span class="badge text-bg-info"><?php echo htmlspecialchars($log_action.($log_action2 !== '' ? '/'.$log_action2 : ''), ENT_QUOTES);?></span>
+									<?php } ?>
+								</td>
+								<td><?php echo htmlspecialchars($log_ip, ENT_QUOTES);?></td>
+								<td>
+									<small class="text-muted" style="word-break: break-all;">
+										<?php echo htmlspecialchars($log_post, ENT_QUOTES);?>
+									</small>
+								</td>
+							</tr>
+							<?php }} ?>
+						</tbody>
+					</table>
+				</div>
+
+				<?php if(!empty($pagination)) { ?>
+				<nav><ul class="pagination"><?php echo $pagination;?></ul></nav>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!--{hook admin_other_operate_end.htm}-->
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+$('#nav li.nav-item-other').addClass('active');
+</script>
+
+<!--{hook admin_other_operate_js.htm}-->

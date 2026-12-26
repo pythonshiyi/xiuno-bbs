@@ -1,0 +1,45 @@
+/* ============================== 31 · PALETTES & LAYOUT PREFS ==============================
+   用户级外观偏好：配色预设、密度、字号、版心。
+   通过 <html> 上的 data-palette / data-density / data-font / data-width 驱动，
+   全部为纯令牌覆盖，不触发重排级样式重写。
+   注意：使用 html[...] 选择器以高于内联 :root 动态变量的优先级。 */
+
+/* —— 配色预设（浅色） —— */
+html[data-palette="indigo"]{ --accent-primary:#4f46e5; --accent-secondary:#7c3aed; --hover-highlight:#6366f1; --accent-glow:color-mix(in srgb, #4f46e5 30%, transparent); }
+html[data-palette="forest"]{ --accent-primary:#059669; --accent-secondary:#10b981; --hover-highlight:#34d399; --accent-glow:color-mix(in srgb, #059669 30%, transparent); }
+html[data-palette="sunset"]{ --accent-primary:#ea580c; --accent-secondary:#f59e0b; --hover-highlight:#fb923c; --accent-glow:color-mix(in srgb, #ea580c 30%, transparent); }
+html[data-palette="ocean"]{ --accent-primary:#0284c7; --accent-secondary:#06b6d4; --hover-highlight:#38bdf8; --accent-glow:color-mix(in srgb, #0284c7 30%, transparent); }
+html[data-palette="rose"]{ --accent-primary:#e11d48; --accent-secondary:#db2777; --hover-highlight:#fb7185; --accent-glow:color-mix(in srgb, #e11d48 30%, transparent); }
+
+/* —— 配色预设（深色，更高优先级） —— */
+html[data-theme="dark"][data-palette="indigo"]{ --accent-primary:#818cf8; --accent-secondary:#a78bfa; --hover-highlight:#a5b4fc; --accent-glow:color-mix(in srgb, #818cf8 35%, transparent); }
+html[data-theme="dark"][data-palette="forest"]{ --accent-primary:#34d399; --accent-secondary:#6ee7b7; --hover-highlight:#6ee7b7; --accent-glow:color-mix(in srgb, #34d399 35%, transparent); }
+html[data-theme="dark"][data-palette="sunset"]{ --accent-primary:#fb923c; --accent-secondary:#fbbf24; --hover-highlight:#fbbf24; --accent-glow:color-mix(in srgb, #fb923c 35%, transparent); }
+html[data-theme="dark"][data-palette="ocean"]{ --accent-primary:#38bdf8; --accent-secondary:#22d3ee; --hover-highlight:#67e8f9; --accent-glow:color-mix(in srgb, #38bdf8 35%, transparent); }
+html[data-theme="dark"][data-palette="rose"]{ --accent-primary:#fb7185; --accent-secondary:#f472b6; --hover-highlight:#f9a8d4; --accent-glow:color-mix(in srgb, #fb7185 35%, transparent); }
+
+/* —— 字号（缩放根字号，Bootstrap/主题 rem 全部联动） —— */
+html[data-font="s"]{ font-size:14px; }
+html[data-font="m"]{ font-size:16px; }
+html[data-font="l"]{ font-size:17px; }
+html[data-font="xl"]{ font-size:18px; }
+
+/* —— 版心宽度 —— */
+html[data-width="wide"] .container{ max-width:1440px !important; }
+html[data-width="full"] .container{ max-width:none !important; padding-left:24px; padding-right:24px; }
+@media (max-width:768px){
+	html[data-width="full"] .container{ padding-left:12px; padding-right:12px; }
+}
+
+/* —— 密度（紧凑） —— */
+html[data-density="compact"] .card{ margin-bottom:14px; }
+html[data-density="compact"] .card-body{ padding:14px !important; }
+html[data-density="compact"] .card-header{ padding:10px 14px !important; }
+html[data-density="compact"] .thread{ padding:11px 14px !important; }
+html[data-density="compact"] .threadlist .thread .subject{ margin-bottom:3px; }
+html[data-density="compact"] .breadcrumb{ padding-bottom:8px !important; }
+html[data-density="compact"] .aside{ gap:11px; }
+html[data-density="compact"] .side-card-body{ padding:12px 14px; }
+html[data-density="compact"] .side-head{ padding:10px 14px; }
+html[data-density="compact"] #footer{ padding:34px 0; margin-top:34px; }
+html[data-density="compact"] main#body{ padding-top:14px; padding-bottom:24px; }

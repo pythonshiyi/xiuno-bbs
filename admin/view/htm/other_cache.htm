@@ -1,0 +1,144 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<div class="admin-page-head"><h1><?php echo $header['title'];?></h1></div>
+
+<!--{hook admin_other_cache_start.htm}-->
+
+<div class="row">
+	<div class="col-12">
+		<div class="btn-group mb-3" role="group">
+			<?php echo admin_tab_active($menu['other']['tab'], 'cache');?>
+		</div>
+
+		<div class="stat-grid mb-3">
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-code"></i></div>
+				<div><div class="stat-value"><?php echo htmlspecialchars($sysinfo['php'], ENT_QUOTES);?></div><div class="stat-label">PHP 版本</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-bolt"></i></div>
+				<div><div class="stat-value"><?php echo htmlspecialchars($sysinfo['opcache'], ENT_QUOTES);?></div><div class="stat-label">OPcache · 命中 <?php echo htmlspecialchars($sysinfo['opcache_hit'], ENT_QUOTES);?> · <?php echo htmlspecialchars($sysinfo['opcache_mem'], ENT_QUOTES);?></div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-database"></i></div>
+				<div><div class="stat-value"><?php echo htmlspecialchars($sysinfo['cache'], ENT_QUOTES);?></div><div class="stat-label">缓存驱动</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-hdd-o"></i></div>
+				<div><div class="stat-value"><?php echo htmlspecialchars($sysinfo['db_size'], ENT_QUOTES);?></div><div class="stat-label">数据库体积</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-users"></i></div>
+				<div><div class="stat-value"><?php echo intval($sysinfo['session']);?></div><div class="stat-label">会话行</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-key"></i></div>
+				<div><div class="stat-value"><?php echo intval($sysinfo['kv_expired']);?> / <?php echo intval($sysinfo['kv_total']);?></div><div class="stat-label">过期 KV / 全部 KV</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-tasks"></i></div>
+				<div><div class="stat-value"><?php echo intval($sysinfo['queue']);?></div><div class="stat-label">队列行</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-hdd-o"></i></div>
+				<div><div class="stat-value"><?php echo htmlspecialchars($sysinfo['disk_free'], ENT_QUOTES);?></div><div class="stat-label">磁盘可用</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-tasks"></i></div>
+				<div><div class="stat-value"><?php echo intval($sysinfo['ai_pending']);?> / <?php echo intval($sysinfo['ai_running']);?></div><div class="stat-label">AI 队列 待处理 / 处理中</div></div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon"><i class="icon-bolt"></i></div>
+				<div><div class="stat-value"><?php echo htmlspecialchars($sysinfo['redis_mem'], ENT_QUOTES);?></div><div class="stat-label">Redis 内存</div></div>
+			</div>
+		</div>
+
+		<div class="card">
+			<div class="card-body">
+				<form action="<?php echo url('other-cache');?>" method="post" id="form">
+					<h5 class="card-title">系统维护</h5>
+					<p class="text-muted small">可多选执行。清理编译缓存（tmp）后首个请求会自动重新编译；清理对象缓存后会自动重建热点缓存。</p>
+
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label">清理过期 KV / 缓存行：</label>
+						<div class="col-sm-8">
+							<?php echo $input['clean_kv'];?>
+							<small class="text-muted d-block">清理 bbs_kv（及 MySQL 缓存表）中 expiry 已过期的记录，当前取决于实际数据。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label">清理过期会话（GC）：</label>
+						<div class="col-sm-8">
+							<?php echo $input['sess_gc'];?>
+							<small class="text-muted d-block">按 online_hold_time 清理过期 session / session_data 及孤儿大数据行。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label">落库延迟浏览量：</label>
+						<div class="col-sm-8">
+							<?php echo $input['flush_views'];?>
+							<small class="text-muted d-block">把队列中待累加的主题浏览量立即写回数据库。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label">清理过期队列：</label>
+						<div class="col-sm-8">
+							<?php echo $input['clean_queue'];?>
+							<small class="text-muted d-block">删除 bbs_queue 中已过期的记录（expiry=0 的永久记录不受影响）。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label"><?php echo lang('admin_clear_tmp');?>：</label>
+						<div class="col-sm-8">
+							<?php echo $input['clear_tmp'];?>
+							<small class="text-muted d-block">清空 tmp/ 编译缓存（主题/路由/hook 改动后需要）。</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label"><?php echo lang('admin_clear_cache');?>：</label>
+						<div class="col-sm-8">
+							<?php echo $input['clear_cache'];?>
+							<small class="text-muted d-block">清空 Redis / MySQL 对象缓存（站点热点缓存会自动重建）。</small>
+						</div>
+					</div>
+
+					<div class="mb-3 row">
+						<label class="col-sm-4 col-form-label"></label>
+						<div class="col-sm-8">
+							<button type="submit" class="btn btn-primary" id="submit" data-loading-text="<?php echo lang('submiting');?>..."><?php echo lang('confirm');?></button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!--{hook admin_other_cache_end.htm}-->
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+var jform = $('#form');
+var jsubmit = $('#submit');
+jform.on('submit', function() {
+	jsubmit.button('loading');
+	var postdata = jform.serialize();
+	$.xpost(jform.attr('action'), postdata, function(code, message) {
+		if(code == 0) {
+			$.alert(message);
+			jsubmit.button('reset');
+		} else if(xn.is_number(code)) {
+			alert(message);
+			jsubmit.button('reset');
+		} else {
+			jform.find('[name="'+code+'"]').alert(message).focus();
+			jsubmit.button('reset');
+		}
+	});
+	return false;
+});
+
+$('#nav li.nav-item-other').addClass('active');
+</script>
+
+<!--{hook admin_other_cache_js.htm}-->

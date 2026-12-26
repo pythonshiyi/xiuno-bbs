@@ -1,0 +1,74 @@
+@charset "utf-8";
+/* Resonance · TinyMCE 内容区样式（iframe 内，自包含深浅色，与前台 .message 排版一致） */
+
+.mce-content-body{
+	font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+	font-size:15px; line-height:1.85; color:#22293a; background:#fff;
+	padding:12px 16px; -webkit-font-smoothing:antialiased;
+}
+.mce-content-body h1,.mce-content-body h2,.mce-content-body h3,
+.mce-content-body h4,.mce-content-body h5,.mce-content-body h6{
+	font-weight:700; line-height:1.35; margin:1.2em 0 .5em; letter-spacing:-.01em; color:#0e1320;
+}
+.mce-content-body h1{ font-size:1.6rem; border-bottom:1px solid #e5e7ef; padding-bottom:.25em; }
+.mce-content-body h2{ font-size:1.35rem; border-bottom:1px solid #e5e7ef; padding-bottom:.2em; }
+.mce-content-body h3{ font-size:1.18rem; }
+.mce-content-body p{ margin:0 0 1rem; }
+.mce-content-body ul,.mce-content-body ol{ margin:0 0 1rem; padding-left:1.8em; }
+.mce-content-body li{ margin:.25em 0; }
+.mce-content-body a{ color:#6d5dfc; text-decoration:none; }
+.mce-content-body a:hover{ text-decoration:underline; }
+.mce-content-body blockquote{
+	margin:1rem 0; padding:.55rem 1rem; border-left:4px solid #6d5dfc;
+	background:#f4f5fb; border-radius:0 8px 8px 0; color:#586074;
+}
+.mce-content-body code{
+	font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+	font-size:.88em; background:#f4f5fb; color:#d6336c; padding:.15em .4em; border-radius:4px;
+}
+.mce-content-body pre{
+	background:#1e1e28; color:#e6e6e6; padding:14px 16px; border-radius:8px;
+	overflow:auto; margin:1rem 0; line-height:1.6;
+}
+.mce-content-body pre code{ background:transparent; color:inherit; padding:0; }
+.mce-content-body table{ width:100%; border-collapse:collapse; margin:1rem 0; }
+.mce-content-body th,.mce-content-body td{ border:1px solid #e5e7ef; padding:8px 12px; }
+.mce-content-body thead th{ background:#f4f5fb; font-weight:600; }
+.mce-content-body img{ max-width:100%; height:auto; border-radius:12px; }
+.mce-content-body hr{ border:none; border-top:1px solid #e5e7ef; margin:1.5rem 0; }
+.mce-content-body .md-taskbox{ color:#6d5dfc; }
+.mce-content-body ::selection{ background:rgba(109,93,252,.22); }
+
+/* ---------- 暗色（由 md.js 切换 .md-dark） ---------- */
+.mce-content-body.md-dark{ background:#0f1420; color:#e6e8f0; }
+.mce-content-body.md-dark h1,.mce-content-body.md-dark h2,
+.mce-content-body.md-dark h3,.mce-content-body.md-dark h4,
+.mce-content-body.md-dark h5,.mce-content-body.md-dark h6{ color:#f2f4fb; }
+.mce-content-body.md-dark h1,.mce-content-body.md-dark h2{ border-bottom-color:#2a3143; }
+.mce-content-body.md-dark a{ color:#8b7bff; }
+.mce-content-body.md-dark blockquote{ background:#171f31; color:#aab2c5; border-left-color:#8b7bff; }
+.mce-content-body.md-dark code{ background:#171f31; color:#ff9ecb; }
+.mce-content-body.md-dark pre{ background:#0b0f17; }
+.mce-content-body.md-dark th,.mce-content-body.md-dark td{ border-color:#2a3143; }
+.mce-content-body.md-dark thead th{ background:#171f31; }
+.mce-content-body.md-dark hr{ border-top-color:#2a3143; }
+.mce-content-body.md-dark .md-taskbox{ color:#8b7bff; }
+
+/* ---------- 行内语义 / 定义列表 / 表格斑马纹 ---------- */
+.mce-content-body mark{ background:#ffe58f; color:#1d1d1f; padding:0 .2em; border-radius:3px; }
+.mce-content-body sub,.mce-content-body sup{ font-size:.75em; }
+.mce-content-body ins{ text-decoration:underline; }
+.mce-content-body del{ color:#86868b; }
+.mce-content-body abbr[title]{ border-bottom:1px dotted #b8bcc8; cursor:help; text-decoration:none; }
+.mce-content-body dl{ margin:0 0 1rem; }
+.mce-content-body dt{ font-weight:700; margin-top:.6rem; }
+.mce-content-body dd{ margin:0 0 .4rem 1.4rem; color:#586074; }
+.mce-content-body tbody tr:nth-child(even){ background:rgba(15,23,42,.025); }
+.mce-content-body pre[class*="language-"]{ margin:1rem 0; }
+
+/* ---------- 暗色补充 ---------- */
+.mce-content-body.md-dark mark{ background:#b8860b; color:#fff; }
+.mce-content-body.md-dark del{ color:#8b93a8; }
+.mce-content-body.md-dark abbr[title]{ border-bottom-color:#3a4258; }
+.mce-content-body.md-dark dd{ color:#aab2c5; }
+.mce-content-body.md-dark tbody tr:nth-child(even){ background:rgba(255,255,255,.03); }

@@ -1,0 +1,64 @@
+/* ============================== 92 · SIDEBAR REFINEMENT ==============================
+   右侧栏重构（配合全站三栏 App Shell）。
+   目标：只承载「关键信息」，去掉堆叠感与厚重感，静态克制、层级清晰。
+   工具类入口已迁至左侧导航栏，侧栏不再重复放导航卡片。
+   最后加载，覆盖 90/91 精修层。 */
+
+.aside{ gap:14px; }
+
+/* ---- 卡片：静态轻量，去掉悬浮“跳动感” ---- */
+.aside .side-card{
+	border-radius:16px;
+	border:1px solid var(--border-color);
+	background:var(--bg-card);
+	box-shadow:none;
+}
+.aside .side-card:hover{ border-color:var(--border-color); box-shadow:none; }
+
+/* ---- 分节标题：更克制，图标降饱和 ---- */
+.aside .side-head{
+	padding:11px 16px;
+	font-size:.88rem;
+	font-weight:600;
+	letter-spacing:.01em;
+	border-bottom:1px solid var(--border-color);
+}
+.aside .side-head i{ font-size:.92rem; width:16px; color:var(--text-muted); }
+.aside .side-head .side-head-more{ font-size:.76rem; padding:2px 8px; }
+
+/* ---- 正文与统计 ---- */
+.aside .side-card-body{ padding:13px 16px; }
+.aside .side-brief{ font-size:.84rem; line-height:1.7; }
+.aside .side-stats .side-stat{ padding:11px 4px; gap:1px; }
+.aside .side-stats .side-stat-num{ font-size:1.04rem; font-weight:700; }
+.aside .side-stats .side-stat-label{ font-size:.7rem; }
+
+/* ---- 主 CTA：侧栏唯一“主角”，低饱和渐变 ---- */
+.aside .side-cta{
+	padding:13px 15px; border-radius:16px;
+	box-shadow:0 10px 26px -18px var(--accent-glow);
+}
+.aside .side-cta .side-cta-icon{ width:36px; height:36px; border-radius:11px; }
+.aside .side-cta .side-cta-title{ font-size:.94rem; }
+.aside .side-cta .side-cta-sub{ font-size:.74rem; }
+
+/* ---- 列表：更紧凑 ---- */
+.aside .side-list li{ padding:8px 16px; gap:9px; }
+.aside .side-list .side-list-title{ font-size:.85rem; }
+.aside .side-list .side-list-meta{ font-size:.72rem; }
+.aside .side-list .side-list-idx{ width:18px; height:18px; font-size:.68rem; border-radius:5px; }
+
+/* ---- 作者卡（帖子页）：更紧凑 ---- */
+.aside .side-author{ padding:17px 16px 0; }
+.aside .side-author .side-author-avatar{ width:58px; height:58px; margin-bottom:8px; }
+.aside .side-author .side-author-name{ font-size:1rem; }
+.aside .side-author-actions{ padding:12px 16px 14px; }
+.aside .side-actions{ padding:12px 16px; gap:8px; }
+.aside .side-btn{ padding:8px 10px; font-size:.82rem; }
+.aside .side-tag{ font-size:.7rem; }
+
+/* ---- 统计块在卡片正文之外时贴边分隔 ---- */
+.aside .side-card > .side-stats{ border-top:1px solid var(--border-color); }
+
+/* ---- 深浅色：边框略降对比，避免“重” ---- */
+[data-theme="dark"] .aside .side-card{ border-color:color-mix(in srgb, var(--border-color) 70%, transparent); }

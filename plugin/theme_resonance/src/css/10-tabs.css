@@ -1,0 +1,15 @@
+/* ============================== 10 · TABS ============================== */
+.nav-tabs{ border-bottom:1px solid var(--border-color); }
+.nav-tabs .nav-link{
+	border:none !important; border-bottom:2px solid transparent !important;
+	color:var(--text-muted) !important; background:transparent !important;
+	font-weight:600; padding:.55rem 1rem; border-radius:0;
+	transition:color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.nav-tabs .nav-link:hover{ color:var(--text-strong) !important; }
+.nav-tabs .nav-link.active{
+	color:var(--accent-primary) !important; border-bottom-color:var(--accent-primary) !important;
+	background:transparent !important;
+}
+.card-header-tabs{ border-bottom:none; margin:0; }
+

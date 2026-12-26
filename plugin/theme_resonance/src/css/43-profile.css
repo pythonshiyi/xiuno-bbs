@@ -1,0 +1,203 @@
+/* ============================== 43 · PROFILE (个人中心 / 用户主页) ==============================
+   统一的个人主页：顶部 Hero（头像 / 身份 / 数据 / 关注）+ 内容创作中心（快捷入口）
+   + 左侧导航 + 内容面板。深浅色与减少动效自适应。 */
+
+.rsn-pf{ margin-top:4px; }
+
+/* ---------- Hero ---------- */
+.rsn-pf-hero{
+	position:relative; overflow:hidden; margin-bottom:18px;
+	background:var(--bg-card); border:1px solid var(--border-color);
+	border-radius:var(--radius-xl); box-shadow:var(--shadow-card);
+}
+.rsn-pf-hero-bg{
+	position:absolute; inset:0 0 auto 0; height:118px; pointer-events:none;
+	background:
+		radial-gradient(120% 140% at 12% 0%, color-mix(in srgb, var(--accent-primary) 30%, transparent), transparent 62%),
+		radial-gradient(120% 140% at 88% 0%, color-mix(in srgb, var(--accent-secondary) 26%, transparent), transparent 62%),
+		linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card)), color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-card)));
+}
+.rsn-pf-hero-main{
+	position:relative; display:flex; align-items:flex-end; gap:18px; flex-wrap:wrap;
+	padding:58px 22px 20px;
+}
+.rsn-pf-avatar{ flex:0 0 auto; line-height:0; }
+.rsn-pf-avatar img{
+	width:96px; height:96px; border-radius:50%; object-fit:cover;
+	border:4px solid var(--bg-card); box-shadow:var(--shadow-card); background:var(--bg-input);
+}
+.rsn-pf-id{ flex:1 1 260px; min-width:0; }
+.rsn-pf-name{
+	margin:0 0 6px; font-size:1.35rem; font-weight:600; letter-spacing:-.02em;
+	color:var(--text-strong); display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+}
+.rsn-pf-badge{
+	font-size:.68rem; font-weight:600; padding:2px 9px; border-radius:var(--radius-pill);
+	color:var(--accent-primary); background:color-mix(in srgb, var(--accent-primary) 14%, transparent);
+	border:1px solid color-mix(in srgb, var(--accent-primary) 26%, transparent);
+}
+.rsn-pf-meta{
+	margin:0 0 12px; color:var(--text-muted); font-size:.82rem;
+	display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.rsn-pf-meta i{ opacity:.8; }
+.rsn-pf-dot{ width:4px; height:4px; border-radius:50%; background:var(--border-strong); display:inline-block; }
+.rsn-pf-stats{ display:flex; gap:10px; flex-wrap:wrap; }
+.rsn-pf-stat{
+	min-width:74px; padding:8px 12px; border-radius:var(--radius-md); text-align:center; text-decoration:none;
+	background:var(--bg-input); border:1px solid var(--border-color);
+	transition:border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+a.rsn-pf-stat:hover{ border-color:var(--accent-primary); }
+.rsn-pf-stat b{ display:block; font-size:1.15rem; font-weight:600; line-height:1.2; color:var(--text-strong); }
+.rsn-pf-stat span{ font-size:.72rem; color:var(--text-muted); }
+.rsn-pf-cta{ flex:0 0 auto; display:flex; gap:8px; padding-bottom:2px; }
+
+/* 访客页关注 / 粉丝组件 */
+.rsn-pf-hero .xi-profile-follow{ margin-top:2px; }
+.rsn-pf-hero .xi-profile-stats{ display:flex; gap:16px; margin-top:12px; }
+.rsn-pf-hero .xi-profile-stats a{ color:var(--text-muted); text-decoration:none; font-size:.82rem; }
+.rsn-pf-hero .xi-profile-stats a:hover{ color:var(--accent-primary); }
+.rsn-pf-hero .xi-profile-stats .xi-stat-num{ color:var(--text-strong); font-size:1rem; margin-right:3px; }
+
+/* ---------- 创作中心快捷入口 ---------- */
+.rsn-pf-quick{
+	display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:18px;
+}
+.rsn-pf-quick-item{
+	display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px;
+	padding:16px 8px; border-radius:var(--radius-lg); text-align:center;
+	background:var(--bg-card); border:1px solid var(--border-color); box-shadow:var(--shadow-sm);
+	color:var(--text-main); text-decoration:none; font-size:.8rem; font-weight:600;
+	transition:transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.rsn-pf-quick-item i{
+	width:40px; height:40px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+	font-size:1.05rem; color:#fff; background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
+	box-shadow:0 8px 18px -10px var(--accent-glow);
+}
+.rsn-pf-quick-item:hover{
+	transform:translateY(-2px); color:var(--accent-primary);
+	border-color:color-mix(in srgb, var(--accent-primary) 40%, var(--border-color)); box-shadow:var(--shadow-card);
+}
+
+/* ---------- 左侧导航 ---------- */
+.rsn-pf-nav-card{
+	background:var(--bg-card); border:1px solid var(--border-color);
+	border-radius:var(--radius-xl); box-shadow:var(--shadow-card); padding:8px;
+}
+@media (min-width:992px){ .rsn-pf-nav{ position:sticky; top:calc(var(--header-h) + 70px); } }
+.rsn-pf-nav-list{ display:flex; flex-direction:column; gap:2px; }
+.rsn-pf-nav-item{
+	display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-md);
+	color:var(--text-muted); text-decoration:none; font-weight:600; font-size:.88rem;
+	transition:background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.rsn-pf-nav-item i{ width:18px; text-align:center; opacity:.9; }
+.rsn-pf-nav-item:hover{ background:var(--bg-input); color:var(--text-strong); }
+.rsn-pf-nav-item.is-active{ background:color-mix(in srgb, var(--accent-primary) 12%, transparent); color:var(--accent-primary); }
+
+/* ---------- 内容面板 ---------- */
+.rsn-pf-panel{ background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-xl); box-shadow:var(--shadow-card); }
+.rsn-pf-panel .card-body{ padding:22px 24px; }
+
+/* 资料信息网格 */
+.rsn-pf-info{ display:grid; grid-template-columns:repeat(2,1fr); gap:2px 28px; }
+.rsn-pf-info-item{ display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px dashed var(--border-color); }
+.rsn-pf-info-item .k{ color:var(--text-muted); }
+.rsn-pf-info-item .v{ color:var(--text-main); font-weight:600; }
+
+/* 访客页分段控件 */
+.rsn-pf-seg{
+	display:inline-flex; gap:6px; padding:6px; margin-bottom:16px;
+	background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-pill);
+}
+.rsn-pf-seg a{
+	padding:7px 18px; border-radius:var(--radius-pill); color:var(--text-muted);
+	text-decoration:none; font-weight:600; font-size:.86rem;
+	transition:color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.rsn-pf-seg a:hover{ color:var(--text-strong); }
+.rsn-pf-seg a.is-active{ background:var(--grad); color:#fff; box-shadow:0 8px 18px -10px var(--accent-glow); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width:991px){
+	.rsn-pf-quick{ grid-template-columns:repeat(3,1fr); }
+	.rsn-pf-nav{ margin-bottom:16px; }
+	.rsn-pf-nav-list{ flex-direction:row; overflow-x:auto; scrollbar-width:none; }
+	.rsn-pf-nav-list::-webkit-scrollbar{ display:none; }
+	.rsn-pf-nav-item{ white-space:nowrap; }
+	.rsn-pf-nav-card{ padding:6px; }
+}
+@media (max-width:600px){
+	.rsn-pf-quick{ grid-template-columns:repeat(2,1fr); }
+	.rsn-pf-hero-main{ padding:46px 16px 16px; gap:14px; }
+	.rsn-pf-avatar img{ width:76px; height:76px; }
+	.rsn-pf-info{ grid-template-columns:1fr; }
+	.rsn-pf-cta{ width:100%; }
+	.rsn-pf-cta .btn{ flex:1; justify-content:center; }
+}
+
+@media (prefers-reduced-motion:reduce){
+	.rsn-pf-quick-item{ transition:none; }
+}
+
+/* ---------- 面板标题 / 表单 ---------- */
+.rsn-pf-h{
+	margin:0 0 16px; font-size:1.02rem; font-weight:600; letter-spacing:-.01em; color:var(--text-strong);
+	display:flex; align-items:center; gap:8px;
+}
+.rsn-pf-h::before{ content:''; width:4px; height:16px; border-radius:2px; background:var(--grad); }
+.rsn-pf-panel .auth-alert{ margin-bottom:12px; }
+.rsn-pf-avatar-edit{ display:flex; flex-direction:column; align-items:center; gap:16px; padding:8px 0; }
+.rsn-pf-avatar-edit .logo-4{ width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid var(--border-color); }
+.rsn-pf-avatar-edit .custom-file{ width:min(360px,100%); }
+
+/* ============================== 细节打磨 ============================== */
+
+/* 头像：品牌光环描边 */
+.rsn-pf-avatar img{
+	box-shadow:0 0 0 3px color-mix(in srgb, var(--accent-primary) 38%, transparent), var(--shadow-card);
+}
+.rsn-pf-avatar:hover img{ box-shadow:0 0 0 3px color-mix(in srgb, var(--accent-primary) 62%, transparent), var(--shadow-hover); }
+
+/* 统计卡：微交互 */
+.rsn-pf-stat{ transition:transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+a.rsn-pf-stat:hover{ transform:translateY(-1px); background:color-mix(in srgb, var(--accent-primary) 8%, var(--bg-input)); }
+.rsn-pf-stat b{ font-variant-numeric:tabular-nums; }
+
+/* 名称过长截断 */
+.rsn-pf-name{ min-width:0; }
+.rsn-pf-name > span:first-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+
+/* 关注按钮：与 Hero 视觉统一 */
+.rsn-pf-hero .xi-profile-follow{ margin-top:12px; }
+.rsn-pf-hero .xi-follow{
+	display:inline-flex; align-items:center; gap:6px; margin:0; padding:8px 18px;
+	border:none; border-radius:var(--radius-pill) !important;
+	font-weight:600; font-size:.86rem; color:#fff !important; background:var(--grad);
+	box-shadow:0 10px 22px -12px var(--accent-glow);
+	transition:filter var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.rsn-pf-hero .xi-follow:hover{ filter:brightness(1.06); color:#fff !important; transform:translateY(-1px); }
+.rsn-pf-hero .xi-follow.is-active{
+	color:var(--accent-primary) !important; background:color-mix(in srgb, var(--accent-primary) 12%, transparent);
+	box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 32%, transparent);
+}
+.rsn-pf-hero .xi-follow.is-active:hover{ filter:none; }
+.rsn-pf-hero .xi-profile-stats{ display:flex; gap:18px; margin-top:10px; }
+.rsn-pf-hero .xi-profile-stats .xi-stat-num{ font-variant-numeric:tabular-nums; }
+
+/* 面板内表单收窄，避免过宽 */
+.rsn-pf-panel form#form{ max-width:520px; }
+
+/* 个人主题网格：隐藏管理复选框，保持封面网格整洁 */
+.rsn-user-cards .thread input[type="checkbox"]{ display:none; }
+
+/* 键盘焦点 */
+.rsn-pf-nav-item:focus-visible,
+.rsn-pf-quick-item:focus-visible,
+.rsn-pf-seg a:focus-visible,
+.rsn-pf-stat:focus-visible,
+.rsn-pf-avatar:focus-visible,
+.rsn-pf-hero .xi-follow:focus-visible{ outline:2px solid var(--accent-primary); outline-offset:2px; border-radius:var(--radius-md); }

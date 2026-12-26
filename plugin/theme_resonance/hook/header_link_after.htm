@@ -1,0 +1,211 @@
+<?php
+// ============================================================
+// Resonance 共鸣 —— 防闪烁 + 动态 CSS 变量（必须在主样式之后引入）
+// ============================================================
+// 兜底引入函数库：正常情况下由 model_inc_file.php 已加载。
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$theme_setting = theme_resonance_setting();
+
+// 服务端首屏主题：优先 Cookie，其次默认主题，auto 交给 JS 判断系统偏好
+$default_theme = isset($theme_setting['default_theme']) ? $theme_setting['default_theme'] : 'auto';
+$cookie_theme  = isset($_COOKIE['theme']) ? $_COOKIE['theme'] : '';
+$ssr_theme     = in_array($cookie_theme, array('light', 'dark'), TRUE) ? $cookie_theme
+	: (in_array($default_theme, array('light', 'dark'), TRUE) ? $default_theme : 'light');
+
+$logo_type        = isset($theme_setting['logo_type']) ? $theme_setting['logo_type'] : 'text';
+$logo_text        = isset($theme_setting['logo_text']) ? $theme_setting['logo_text'] : 'Xiuno BBS';
+$logo_font_size   = theme_resonance_size($theme_setting['logo_font_size'], '1.5rem');
+$logo_font_weight = intval($theme_setting['logo_font_weight']);
+$logo_color_start = theme_resonance_color($theme_setting['logo_text_color_start'], '#4f46e5');
+$logo_color_end   = theme_resonance_color($theme_setting['logo_text_color_end'], '#7c3aed');
+
+// 品牌标记：取字标首字符并大写（CJK 保持不变）
+$logo_initial = function_exists('mb_substr') ? mb_substr($logo_text, 0, 1, 'UTF-8') : substr($logo_text, 0, 1);
+$logo_initial === '' AND $logo_initial = 'A';
+function_exists('mb_strtoupper') AND $logo_initial = mb_strtoupper($logo_initial, 'UTF-8');
+$logo_glow  = theme_resonance_hex2rgba($logo_color_start, 0.45);
+$logo_glow2 = theme_resonance_hex2rgba($logo_color_end, 0.40);
+
+$accent_light   = theme_resonance_color($theme_setting['accent_color_light'], '#5f4fe0');
+$accent_dark    = theme_resonance_color($theme_setting['accent_color_dark'], '#8b7bff');
+$accent2_light  = theme_resonance_color($theme_setting['accent_secondary_light'], '#a855f7');
+$accent2_dark   = theme_resonance_color($theme_setting['accent_secondary_dark'], '#c084fc');
+
+$glow_light = theme_resonance_hex2rgba($accent_light, 0.3);
+$glow_dark  = theme_resonance_hex2rgba($accent_dark, 0.4);
+
+$navbar_style   = isset($theme_setting['navbar_style']) ? $theme_setting['navbar_style'] : 'light';
+$logo_url       = isset($theme_setting['logo_url']) ? $theme_setting['logo_url'] : '';
+$custom_css     = isset($theme_setting['custom_css']) ? $theme_setting['custom_css'] : '';
+$theme_manifest = theme_resonance_manifest();
+$theme_hash     = !empty($theme_manifest['hash']) ? $theme_manifest['hash'] : 'n/a';
+?>
+<!-- Resonance · 共鸣 v<?php echo theme_resonance_version(); ?> · assets <?php echo htmlspecialchars($theme_hash, ENT_QUOTES); ?> -->
+<meta name="theme-name" content="Resonance">
+<meta name="theme-version" content="<?php echo theme_resonance_version(); ?>">
+<?php
+$resonance_base = rtrim(http_url_path(), '/');
+$resonance_logo = !empty($theme_setting['logo_url']) ? $theme_setting['logo_url'] : 'view/img/logo.png';
+if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_base . '/' . ltrim($resonance_logo, '/');
+?>
+<?php if(!empty($theme_setting['enable_pwa'])) { ?>
+<link rel="manifest" href="<?php echo htmlspecialchars($resonance_base . '/?manifest.htm', ENT_QUOTES); ?>">
+<?php } ?>
+<link rel="apple-touch-icon" href="<?php echo htmlspecialchars($resonance_logo, ENT_QUOTES); ?>">
+<?php if(!empty($theme_setting['enable_rss'])) { ?>
+<link rel="alternate" type="application/rss+xml" title="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES); ?>" href="<?php echo htmlspecialchars($resonance_base . '/?rss.htm', ENT_QUOTES); ?>">
+<?php } ?>
+<script>
+// 防 FOUC：在样式表生效前确定主题与用户外观偏好，尽早写入 <html>
+(function () {
+	var d = document.documentElement;
+	var theme;
+	try {
+		var saved = localStorage.getItem('theme');
+		if (saved === 'light' || saved === 'dark') {
+			theme = saved;
+		} else {
+			var def = <?php echo json_encode($default_theme); ?>;
+			if (def === 'light' || def === 'dark') {
+				theme = def;
+			} else {
+				theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			}
+		}
+	} catch (e) {
+		theme = <?php echo json_encode($ssr_theme); ?>;
+	}
+	d.setAttribute('data-theme', theme);
+	d.classList.add('theme-' + theme);
+
+	// 用户外观偏好：配色 / 密度 / 字号 / 版心（在首屏前应用，避免闪烁）
+	try {
+		var prefs = JSON.parse(localStorage.getItem('aurora_prefs') || '{}') || {};
+		var palette = ['default','indigo','forest','sunset','ocean','rose'];
+		var density = ['comfortable','compact'];
+		var font    = ['s','m','l','xl'];
+		var width   = ['normal','wide','full'];
+		if (palette.indexOf(prefs.palette) !== -1) d.setAttribute('data-palette', prefs.palette);
+		if (density.indexOf(prefs.density) !== -1) d.setAttribute('data-density', prefs.density);
+		if (font.indexOf(prefs.font) !== -1) d.setAttribute('data-font', prefs.font);
+		if (width.indexOf(prefs.width) !== -1) d.setAttribute('data-width', prefs.width);
+	} catch (e) {}
+
+	d.classList.add('no-transition');
+	setTimeout(function () { d.classList.remove('no-transition'); }, 50);
+})();
+</script>
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<a href="#body" class="skip-to-content" tabindex="0" aria-label="跳过导航，直接进入主要内容">跳过导航，直接进入主要内容</a>
+<?php
+$css_file = 'plugin/theme_resonance/view/css/resonance.min.css';
+$css_url  = theme_resonance_asset_url($css_file);
+?>
+<!-- FontAwesome 字体（icon-font.min.css 定义 @font-face 与 icon-* 字形），预加载加速图标渲染 -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo htmlspecialchars($conf['view_url'], ENT_QUOTES);?>font/fontawesome-webfont.woff2?v=4.6.3">
+<link rel="preload" as="style" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
+<link rel="stylesheet" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
+<style id="resonance-critical">
+:root{--bg-body:#f4f5fb;--bg-header:rgba(255,255,255,.78);--text-main:#22293a;--border-color:rgba(15,23,42,.08)}
+[data-theme="dark"]{--bg-body:#080a12;--bg-header:rgba(12,16,28,.8);--text-main:#d7dceb;--border-color:rgba(255,255,255,.08)}
+html{background:var(--bg-body)}
+body{margin:0;background:var(--bg-body);color:var(--text-main);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+header.navbar,.navbar{position:sticky;top:0;z-index:1040;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
+.container{width:100%;max-width:1240px;margin:0 auto;padding:0 22px}
+img{max-width:100%;height:auto}
+</style>
+<style id="resonance-dynamic">
+/* ===== 由后台配置动态生成的变量（覆盖主样式默认值） ===== */
+:root {
+	--accent-primary: <?php echo $accent_light; ?>;
+	--accent-secondary: <?php echo $accent2_light; ?>;
+	--accent-glow: <?php echo $glow_light; ?>;
+	--grad: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+}
+[data-theme="dark"] {
+	--accent-primary: <?php echo $accent_dark; ?>;
+	--accent-secondary: <?php echo $accent2_dark; ?>;
+	--accent-glow: <?php echo $glow_dark; ?>;
+	--grad: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+}
+<?php if($logo_type == 'text') { ?>
+/* ===== 文字 Logo：品牌标记（首字母方块）+ 渐变流光字标 ===== */
+.navbar-brand img, .navbar-brand .logo-2 { display: none !important; }
+.navbar-brand.text-truncate{
+	display: inline-flex; align-items: center; gap: .6rem;
+	padding-top: 0; padding-bottom: 0; overflow: visible;
+}
+.navbar-brand.text-truncate > .hidden-lg{ display: none !important; }
+
+/* 品牌标记：首字符 */
+.navbar-brand.text-truncate::before{
+	content: <?php echo json_encode($logo_initial); ?>;
+	display: inline-flex; align-items: center; justify-content: center;
+	flex: 0 0 auto;
+	width: 34px; height: 34px;
+	font-weight: 800; font-size: 1.05rem; line-height: 1; letter-spacing: 0;
+	color: #fff;
+	background: linear-gradient(135deg, <?php echo $logo_color_start; ?> 0%, <?php echo $logo_color_end; ?> 100%);
+	box-shadow: 0 6px 16px -6px <?php echo $logo_glow; ?>, inset 0 1px 0 rgba(255,255,255,.38);
+	transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.navbar-brand.text-truncate:hover::before{
+	transform: translateY(-1px);
+	box-shadow: 0 10px 22px -8px <?php echo $logo_glow; ?>, inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* 字标：三色渐变 + 横向流光 + 辉光 */
+.navbar-brand.text-truncate::after{
+	content: <?php echo json_encode($logo_text); ?>;
+	display: inline-block; white-space: nowrap;
+	font-weight: <?php echo $logo_font_weight; ?>;
+	font-size: <?php echo $logo_font_size; ?>;
+	line-height: 1.15; letter-spacing: -.02em;
+	background-image: linear-gradient(100deg, <?php echo $logo_color_start; ?> 0%, <?php echo $logo_color_end; ?> 45%, <?php echo $logo_color_start; ?> 100%);
+	background-size: 220% auto;
+	-webkit-background-clip: text; background-clip: text;
+	-webkit-text-fill-color: transparent; color: transparent;
+	filter: drop-shadow(0 2px 10px <?php echo $logo_glow; ?>);
+	animation: cyber-logo-sheen 7s linear infinite;
+}
+@keyframes cyber-logo-sheen{ 0%{ background-position: 0% center; } 100%{ background-position: 220% center; } }
+@media (prefers-reduced-motion: reduce){
+	.navbar-brand.text-truncate::after{ animation: none; }
+}
+
+/* 移动端底栏复用位置不显示标记 / 字标 */
+.mobile-bottom-nav .navbar-brand::before,
+.mobile-bottom-nav .navbar-brand::after,
+.mobile-bottom-nav .center-btn::after { content: none !important; display: none !important; }
+<?php } elseif(!empty($logo_url)) { ?>
+/* 图片 Logo 覆盖（JS 兜底写入，见 theme.js） */
+<?php } ?>
+/* 导航栏风格：glass / dark 为可选，light 使用默认样式 */
+<?php if($navbar_style == 'glass') { ?>
+header.navbar {
+	background-color: rgba(255, 255, 255, 0.8) !important;
+	backdrop-filter: blur(14px) saturate(180%);
+	-webkit-backdrop-filter: blur(14px) saturate(180%);
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+[data-theme="dark"] header.navbar {
+	background-color: rgba(20, 20, 22, 0.78) !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+<?php } elseif($navbar_style == 'dark') { ?>
+header.navbar {
+	background-color: #1a1a1c !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+header.navbar .nav-link, header.navbar .navbar-brand, header.navbar .navbar-toggler { color: #f8f9fa !important; }
+header.navbar .navbar-toggler-icon { filter: invert(1); }
+<?php } ?>
+<?php if(!empty($custom_css)) { ?>
+/* ===== 站长自定义 CSS ===== */
+<?php echo theme_resonance_css_filter($custom_css); ?>
+
+<?php } ?>
+</style>

@@ -1,0 +1,5 @@
+/* ============================== 21 · DARK FINE-TUNING ============================== */
+[data-theme="dark"] img{ color-scheme:dark; }
+[data-theme="dark"] select option{ background:var(--bg-elevated); color:var(--text-main); }
+[data-theme="dark"] .mobile-bottom-nav{ background:color-mix(in srgb, var(--bg-card) 92%, transparent); }
+

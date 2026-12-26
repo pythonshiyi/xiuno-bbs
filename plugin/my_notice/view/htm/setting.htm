@@ -1,0 +1,224 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+
+<div class="row">
+    <div class="col-lg-10 offset-lg-1">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="card-title mb-4">基本设置</h4>
+                <form action="<?php echo url('plugin-setting-my_notice');?>" method="post" id="form">
+                    <input type="hidden" name="custom_action" value="save_setting">
+                    
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">显示时长 (毫秒):</label>
+                        <div class="col-sm-10">
+                            <input type="number" name="duration" class="form-control" value="<?php echo $setting['duration'];?>" placeholder="默认 5000">
+                            <small class="form-text text-muted">弹幕通知在屏幕上停留的时间，单位为毫秒。</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">显示位置:</label>
+                        <div class="col-sm-10">
+                            <select name="position" class="form-control">
+                                <option value="top" <?php echo $setting['position'] == 'top' ? 'selected' : '';?>>顶部居中 (推荐)</option>
+                                <option value="center" <?php echo $setting['position'] == 'center' ? 'selected' : '';?>>屏幕正中</option>
+                                <option value="bottom" <?php echo $setting['position'] == 'bottom' ? 'selected' : '';?>>底部居中</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">积分变动通知:</label>
+                        <div class="col-sm-10">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="enable_credits" name="enable_credits" value="1" <?php echo !empty($setting['enable_credits']) ? 'checked' : '';?>>
+                                <label class="form-check-label" for="enable_credits">开启</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">轮询间隔 (毫秒):</label>
+                        <div class="col-sm-10">
+                            <input type="number" name="poll_interval" class="form-control" value="<?php echo intval($setting['poll_interval'] ?? 30000);?>" placeholder="默认 30000">
+                            <small class="form-text text-muted">未读徽章与全站公告的轮询间隔，最小 5000。</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 row">
+                        <div class="col-sm-10 offset-sm-2">
+                            <button type="submit" class="btn btn-primary w-100" id="submit" data-loading-text="正在提交...">保存设置</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Broadcast Management -->
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title mb-4">发布全站公告 (Broadcast)</h4>
+                <form action="<?php echo url('plugin-setting-my_notice');?>" method="post" id="broadcast_form">
+                    <input type="hidden" name="custom_action" value="broadcast">
+                    
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">公告内容:</label>
+                        <div class="col-sm-10">
+                            <textarea name="message" class="form-control" rows="3" placeholder="支持 HTML 内容"></textarea>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">类型:</label>
+                        <div class="col-sm-4">
+                            <select name="type" class="form-control">
+                                <option value="info">信息 (Info)</option>
+                                <option value="success">成功 (Success)</option>
+                                <option value="warning">警告 (Warning)</option>
+                                <option value="error">错误 (Error)</option>
+                                <option value="system">系统 (System)</option>
+                            </select>
+                        </div>
+                        <label class="col-sm-2 col-form-label">有效期 (小时):</label>
+                        <div class="col-sm-4">
+                            <input type="number" name="hours" class="form-control" value="24" min="0">
+                            <small class="form-text text-muted">0 = 永久有效</small>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">优先级:</label>
+                        <div class="col-sm-4">
+                            <input type="number" name="priority" class="form-control" value="100" min="0">
+                            <small class="form-text text-muted">数值越大越靠前</small>
+                        </div>
+                        <div class="col-sm-6 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-secondary" id="broadcast_preview">预览效果</button>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <div class="col-sm-10 offset-sm-2">
+                            <button type="submit" class="btn btn-danger w-100" id="broadcast_submit" data-loading-text="发送中...">立即发布</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Broadcast List -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                    <h4 class="card-title mb-0">公告管理</h4>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <?php
+                        $cur_src = isset($broadcast_source) ? $broadcast_source : '';
+                        $total_all = array_sum($broadcast_counts);
+                        ?>
+                        <a class="btn btn-<?php echo $cur_src === '' ? 'primary' : 'outline-secondary';?>" href="<?php echo url('plugin-setting-my_notice');?>">全部 <?php echo intval($total_all);?></a>
+                        <?php foreach(my_notice_source_map() as $sk => $sm) {
+                            $cnt = isset($broadcast_counts[$sk]) ? $broadcast_counts[$sk] : 0;
+                        ?>
+                        <a class="btn btn-<?php echo $cur_src === $sk ? 'primary' : 'outline-secondary';?>" href="<?php echo url('plugin-setting-my_notice');?>&source=<?php echo urlencode($sk);?>"><?php echo htmlspecialchars($sm['name'], ENT_QUOTES);?> <?php echo intval($cnt);?></a>
+                        <?php } ?>
+                    </div>
+                </div>
+                <?php if(!empty($broadcastlist)) { ?>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>内容</th>
+                                <th style="width:70px;">来源</th>
+                                <th style="width:80px;">类型</th>
+                                <th style="width:90px;">状态</th>
+                                <th style="width:150px;">有效期至</th>
+                                <th style="width:70px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach($broadcastlist as $b) {
+                                $st = my_notice_broadcast_status($b);
+                                $src = isset($b['source']) && $b['source'] !== '' ? $b['source'] : 'admin';
+                                $srcm = my_notice_source_meta($src);
+                            ?>
+                            <tr id="bc_<?php echo intval($b['bid']);?>">
+                                <td class="text-truncate" style="max-width:300px;" title="<?php echo htmlspecialchars(strip_tags($b['message']), ENT_QUOTES);?>"><?php echo htmlspecialchars(mb_substr(strip_tags($b['message']), 0, 40), ENT_QUOTES);?></td>
+                                <td><span class="badge" style="background:<?php echo $srcm['color'];?>;color:#fff;"><?php echo htmlspecialchars($srcm['name'], ENT_QUOTES);?></span></td>
+                                <td><span class="badge text-bg-secondary"><?php echo htmlspecialchars($b['type'], ENT_QUOTES);?></span></td>
+                                <td>
+                                    <?php if($st['key'] === 'active') { ?><span class="badge text-bg-success">生效中</span>
+                                    <?php } elseif($st['key'] === 'pending') { ?><span class="badge text-bg-warning">未开始</span>
+                                    <?php } else { ?><span class="badge text-bg-light">已过期</span><?php } ?>
+                                </td>
+                                <td class="small text-muted"><?php echo $b['end_time'] ? date('Y-m-d H:i', intval($b['end_time'])) : '永久';?></td>
+                                <td><button class="btn btn-sm btn-outline-danger bc-del" data-bid="<?php echo intval($b['bid']);?>">删除</button></td>
+                            </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php } else { ?>
+                <div class="text-center text-muted p-4">暂无公告</div>
+                <?php } ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+$('#form').on('submit', function() {
+    var postdata = $("#form").serialize();
+    $.xpost($('#form').attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            setTimeout(function() { window.location.reload(); }, 1000);
+        } else {
+            $.alert(message);
+        }
+    });
+    return false;
+});
+
+$('#broadcast_form').on('submit', function() {
+    var postdata = $("#broadcast_form").serialize();
+    if(!confirm('确定要向所有在线用户发送此公告吗？')) return false;
+    
+    $.xpost($('#broadcast_form').attr('action'), postdata, function(code, message) {
+        if(code == 0) {
+            $.alert(message);
+            setTimeout(function() { window.location.reload(); }, 1000);
+        } else {
+            $.alert(message);
+        }
+    });
+    return false;
+});
+
+// 预览公告
+$('#broadcast_preview').on('click', function() {
+    var msg = $('textarea[name="message"]').val();
+    var type = $('select[name="type"]').val();
+    if(!msg || !msg.trim()) { $.alert('请先填写公告内容'); return; }
+    if(window.MyNotice) {
+        window.MyNotice.show({ message: msg, type: type, duration: 5000, force: true, html: true });
+    } else {
+        $.alert(msg);
+    }
+});
+
+// 删除公告
+$('.bc-del').on('click', function() {
+    var bid = $(this).data('bid');
+    if(!confirm('确定删除这条公告吗？')) return;
+    $.xpost('<?php echo url('plugin-setting-my_notice');?>', { custom_action: 'broadcast_delete', bid: bid }, function(code, message) {
+        if(code == 0) {
+            $('#bc_' + bid).fadeOut(200, function(){ $(this).remove(); });
+            $.alert(message);
+        } else {
+            $.alert(message);
+        }
+    });
+});
+</script>

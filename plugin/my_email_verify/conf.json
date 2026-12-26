@@ -1,0 +1,11 @@
+{
+    "name": "AI灵感炼丹-邮箱验证增强",
+    "brief": "炼丹主题邮箱验证增强：白名单域名、IP/邮箱频次限制、蜜罐与脚本拦截、后台可自定义验证邮件模板与标题。",
+    "version": "2.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "author": "Xiuno BBS contributors",
+    "author_homepage": ""
+}

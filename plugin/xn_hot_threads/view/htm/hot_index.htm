@@ -1,0 +1,151 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+
+<!--{hook index_start.htm}-->
+
+<style>
+.hot-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-bottom:0; }
+.hot-head .nav-tabs{ border-bottom:none; }
+.hot-filter{ display:flex; gap:6px; flex-wrap:wrap; padding-bottom:8px; }
+.hot-chip{ font-size:.8rem; padding:4px 14px; border-radius:999px; border:1px solid var(--border-color); color:var(--text-muted); text-decoration:none; transition:all .18s; }
+.hot-chip:hover{ color:var(--accent-primary); border-color:var(--accent-primary); text-decoration:none; }
+.hot-chip.on{ background:linear-gradient(135deg,var(--accent-secondary),var(--accent-primary)); color:#fff; border-color:transparent; box-shadow:0 4px 14px var(--accent-glow, rgba(79,70,229,.3)); }
+.hot-empty{ text-align:center; padding:56px 16px; color:var(--text-muted); }
+.hot-empty .big{ font-size:3rem; display:block; opacity:.6; margin-bottom:10px; }
+.hot-empty .t{ font-size:.95rem; margin-bottom:16px; }
+.hot-empty-btn{ display:inline-block; padding:9px 26px; border-radius:999px; background:linear-gradient(135deg,var(--accent-secondary),var(--accent-primary)); color:#fff; text-decoration:none; font-weight:600; }
+.hot-empty-btn:hover{ color:#fff; text-decoration:none; opacity:.92; }
+.hot-rank{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 5px; margin-right:8px; border-radius:8px; font-size:.78rem; font-weight:800; font-style:normal; vertical-align:middle; background:var(--bg-input); color:var(--text-muted); border:1px solid var(--border-color); }
+.hot-rank-1{ background:linear-gradient(135deg,#ffd60a,#ff9500); color:#3a2b00; border-color:transparent; box-shadow:0 0 12px rgba(255,159,10,.45); }
+.hot-rank-2{ background:linear-gradient(135deg,#e6e9ee,#b9c2cc); color:#2b3138; border-color:transparent; }
+.hot-rank-3{ background:linear-gradient(135deg,#f4b183,#d98b4a); color:#3a2408; border-color:transparent; }
+.hot-info-card{ border:1px solid var(--border-color); }
+.hot-info-head{ font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+.hot-info-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.hot-info-item{ background:var(--bg-input); border:1px solid var(--border-color); border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:2px; }
+.hot-info-item .k{ font-size:.72rem; color:var(--text-muted); }
+.hot-info-item .v{ font-size:.9rem; font-weight:700; color:var(--text-main); }
+.hot-info-tip{ margin-top:12px; font-size:.8rem; color:var(--text-muted); line-height:1.7; }
+@media (max-width:576px){
+	.hot-head{ flex-direction:column; align-items:flex-start; }
+	.hot-filter{ width:100%; overflow-x:auto; flex-wrap:nowrap; }
+}
+</style>
+
+<div class="row">
+	<div class="col-lg-9 main">
+		<!--{hook index_main_start.htm}-->
+		<div class="card card-threadlist hot-card">
+			<div class="card-header hot-head">
+				<ul class="nav nav-tabs card-header-tabs">
+					<li class="nav-item">
+						<a class="nav-link" href="."><?php echo lang('new_thread');?></a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link active" href="<?php echo url('hot');?>"><i class="icon-fire"></i> 热门</a>
+					</li>
+				</ul>
+				<?php if(!empty($setting['frontend_filter_enable'])) { ?>
+				<div class="hot-filter">
+					<?php
+					$hot_ranges = array(1 => '今日', 3 => '3天', 7 => '本周', 30 => '本月', 0 => '历史');
+					foreach($hot_ranges as $r => $label) {
+						$on = ($time_range === intval($r)) ? ' on' : '';
+						echo '<a class="hot-chip'.$on.'" href="'.url('hot', array('time_range' => $r)).'">'.$label.'</a>';
+					}
+					?>
+				</div>
+				<?php } ?>
+			</div>
+
+			<div class="card-body">
+				<?php if($threadlist) { ?>
+				<ul class="list-unstyled threadlist mb-0">
+					<!--{hook index_threadlist_before.htm}-->
+					<?php include _include(APP_PATH.'view/htm/thread_list.inc.htm');?>
+					<!--{hook index_threadlist_after.htm}-->
+				</ul>
+				<?php } else { ?>
+				<div class="hot-empty">
+					<span class="big">🔥</span>
+					<div class="t">该时间范围内还没有热门帖子</div>
+					<a class="hot-empty-btn" href=".">去发第一帖</a>
+				</div>
+				<?php } ?>
+			</div>
+		</div>
+		
+		<?php include _include(APP_PATH.'view/htm/thread_list_mod.inc.htm');?>
+		
+		<!--{hook index_page_before.htm}-->
+		<nav class="my-3"><ul class="pagination justify-content-center flex-wrap"><?php echo $pagination; ?></ul></nav>
+		<!--{hook index_page_end.htm}-->
+
+		<!-- 榜单说明 -->
+		<div class="card hot-info-card mb-3">
+			<div class="card-body">
+				<div class="hot-info-head"><i class="icon-info-circle"></i> 热度榜说明</div>
+				<div class="hot-info-grid">
+					<div class="hot-info-item"><span class="k">统计范围</span><span class="v"><?php echo htmlspecialchars($hot_info['range'], ENT_QUOTES);?></span></div>
+					<div class="hot-info-item"><span class="k">浏览权重</span><span class="v">×<?php echo intval($hot_info['w']['views']);?></span></div>
+					<div class="hot-info-item"><span class="k">回复权重</span><span class="v">×<?php echo intval($hot_info['w']['posts']);?></span></div>
+					<div class="hot-info-item"><span class="k">近期回复</span><span class="v">+<?php echo intval($hot_info['w']['lastpid']);?>（<?php echo intval($hot_info['reply']);?>h 内）</span></div>
+					<div class="hot-info-item"><span class="k">新帖加分</span><span class="v">+<?php echo intval($hot_info['w']['newthread']);?>（<?php echo intval($hot_info['newt']);?>h 内）</span></div>
+				</div>
+				<div class="hot-info-tip">热度分 = 浏览×权重 + 回复×权重 + 近期回复加分 + 新帖加分。多回复、常被浏览、最近活跃的帖子更容易上榜。</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-3 d-none d-lg-block aside">
+		<a role="button" class="side-cta" href="<?php echo url('thread-create-'.$fid);?>">
+			<span class="side-cta-icon"><i class="icon icon-pencil"></i></span>
+			<span class="side-cta-body">
+				<span class="side-cta-title"><?php echo lang('thread_create_new');?></span>
+				<span class="side-cta-sub">分享你的想法与作品</span>
+			</span>
+			<i class="icon icon-angle-right side-cta-arrow"></i>
+		</a>
+		<!--{hook index_site_brief_before.htm}-->
+		<div class="side-card card-site-info" data-side-id="site-info">
+			<div class="side-head">
+				<i class="icon icon-home"></i>
+				<span class="side-head-title"><?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?></span>
+			</div>
+			<!--{hook index_site_brief_start.htm}-->
+			<div class="side-card-body">
+				<div class="side-brief"><?php echo $conf['sitebrief'];?></div>
+			</div>
+			<div class="side-stats <?php echo $runtime['onlines'] > 0 ? 'cols-4' : 'cols-3';?>">
+				<div class="side-stat">
+					<span class="side-stat-num"><?php echo intval($runtime['threads']);?></span>
+					<span class="side-stat-label"><?php echo lang('threads');?></span>
+				</div>
+				<div class="side-stat">
+					<span class="side-stat-num"><?php echo intval($runtime['posts']);?></span>
+					<span class="side-stat-label"><?php echo lang('posts');?></span>
+				</div>
+				<div class="side-stat">
+					<span class="side-stat-num"><?php echo intval($runtime['users']);?></span>
+					<span class="side-stat-label"><?php echo lang('users');?></span>
+				</div>
+				<?php if($runtime['onlines'] > 0) { ?>
+				<div class="side-stat">
+					<span class="side-stat-num is-accent"><?php echo intval($runtime['onlines']);?></span>
+					<span class="side-stat-label"><?php echo lang('online');?></span>
+				</div>
+				<?php } ?>
+			</div>
+			<!--{hook index_site_brief_end.htm}-->
+		</div>
+		<!--{hook index_site_brief_after.htm}-->
+	</div>
+</div>
+
+<!--{hook index_end.htm}-->
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+$('li[data-active="fid-0"]').addClass('active');
+</script>
+
+<!--{hook index_js.htm}-->

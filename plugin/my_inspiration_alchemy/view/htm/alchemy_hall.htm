@@ -1,0 +1,79 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_inspiration_alchemy/view/css/alchemy.css');?>">
+<?php
+$al_grades = $GLOBALS['alchemy_grades'];
+$medal = array(1=>'🥇', 2=>'🥈', 3=>'🥉');
+$top3 = array();
+foreach($hall as $i => $r) { if($i < 3) $top3[$i] = $r; }
+$rest = array_slice($hall, 3);
+?>
+<div class="container al-wrap">
+	<div class="al-card al-pagehead">
+		<div class="d-flex justify-content-between align-items-center flex-wrap">
+			<div>
+				<h1><i class="icon-star"></i> 仙界榜</h1>
+				<div class="sub">丹道修为排行 · 以仙丹数论高下</div>
+			</div>
+			<div class="al-links">
+				<a href="<?php echo url('alchemy');?>"><i class="icon-fire"></i> 炼丹台</a>
+				<a href="<?php echo url('alchemy-list');?>"><i class="icon-book"></i> 我的丹阁</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="al-stats mb-4">
+		<div class="al-statcard"><div class="v"><?php echo intval($global['total']);?></div><div class="k">全站炼丹（炉）</div></div>
+		<div class="al-statcard"><div class="v" style="color:var(--rc-xian)"><?php echo intval($global['legendary']);?></div><div class="k">仙丹 / 异变</div></div>
+		<div class="al-statcard"><div class="v"><?php echo intval($global['today']);?></div><div class="k">今日出炉</div></div>
+		<div class="al-statcard"><div class="v" style="font-size:1rem;padding-top:5px;"><?php echo $daily ? htmlspecialchars($daily['name'], ENT_QUOTES) : '—';?></div><div class="k">今日限定丹方</div></div>
+	</div>
+
+	<?php if($uid) { ?>
+	<div class="alert alert-info d-flex justify-content-between align-items-center">
+		<span>我的仙界排名：<?php echo $my_rank ? '第 <b>'.$my_rank.'</b> 名' : '尚未上榜，快去炼丹冲榜！';?></span>
+		<a href="<?php echo url('alchemy');?>" class="btn btn-sm btn-primary">去炼丹</a>
+	</div>
+	<?php } ?>
+
+	<?php if($hall) { ?>
+		<?php if($top3) { ?>
+		<div class="al-podium">
+			<?php foreach($top3 as $i => $r) {
+				$no = $i + 1; $u = $r['user'];
+				$uname = isset($u['username']) ? $u['username'] : ('用户#'.$r['uid']);
+				$av = isset($u['avatar_url']) ? $u['avatar_url'] : '';
+			?>
+			<div class="al-spot p<?php echo $no;?>">
+				<div class="crown"><?php echo $medal[$no];?></div>
+				<span class="av" style="color:var(--medal<?php echo $no;?>)">
+					<?php if($av) { ?><img src="<?php echo htmlspecialchars($av, ENT_QUOTES);?>" alt=""><?php } else { ?><img src="<?php echo $conf['view_url'];?>img/avatar.png" alt=""><?php } ?>
+				</span>
+				<div class="nm"><a href="<?php echo url('user-'.$r['uid']);?>" class="text-decoration-none" style="color:inherit"><?php echo htmlspecialchars($uname, ENT_QUOTES);?></a></div>
+				<div class="v"><?php echo intval($r['legendary']);?></div>
+				<div class="l">仙丹 / 异变 · 最高 <?php echo intval($r['best']);?> 分</div>
+			</div>
+			<?php } ?>
+		</div>
+		<?php } ?>
+
+		<?php if($rest) { foreach($rest as $i => $r) {
+			$no = $i + 4; $u = $r['user'];
+			$uname = isset($u['username']) ? $u['username'] : ('用户#'.$r['uid']);
+			$av = isset($u['avatar_url']) ? $u['avatar_url'] : '';
+		?>
+		<div class="al-rankrow <?php echo ($uid && intval($r['uid'])==$uid) ? 'me' : '';?>">
+			<div class="no"><?php echo $no;?></div>
+			<?php if($av) { ?><img class="av" src="<?php echo htmlspecialchars($av, ENT_QUOTES);?>" alt=""><?php } ?>
+			<div class="who"><a href="<?php echo url('user-'.$r['uid']);?>" class="nm text-decoration-none"><?php echo htmlspecialchars($uname, ENT_QUOTES);?></a></div>
+			<div class="metrics">
+				<span class="lg"><?php echo intval($r['legendary']);?> 仙丹</span>
+				<span class="hide-sm">最高 <b><?php echo intval($r['best']);?></b></span>
+				<span class="hide-sm">共 <b><?php echo intval($r['c']);?></b> 炉</span>
+			</div>
+		</div>
+		<?php }} ?>
+	<?php } else { ?>
+	<div class="al-card"><div class="al-empty-box"><div class="big">🏆</div><div class="mt-2">还未有人上榜，快去抢占首座～</div></div></div>
+	<?php } ?>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

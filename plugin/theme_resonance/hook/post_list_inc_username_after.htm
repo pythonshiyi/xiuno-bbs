@@ -1,0 +1,5 @@
+<?php
+if(isset($thread['uid'], $_post['uid']) && intval($_post['uid']) === intval($thread['uid'])) {
+	echo '<span class="rsn-op-badge">楼主</span>';
+}
+?>

@@ -1,0 +1,78 @@
+<!--{hook admin_footer_start.htm}-->
+
+<?php $db = G('db');?>
+<?php $time = G('time');?>
+<?php $ip = G('ip');?>
+<?php $useragent = G('useragent');?>
+<?php $starttime = G('starttime');?>
+<?php $forumlist = G('forumlist');?>
+<?php $forumarr = G('forumarr');?>
+<?php $fid = G('fid');?>
+<?php $conf = G('conf');?>
+<?php $static_version = $conf['static_version'];?>
+
+			<?php echo xn_debug_info();?>
+		</div>
+	</main>
+
+	<!--{hook admin_footer_footer_before.htm}-->
+	
+	<footer class="admin-footer" id="footer">
+		<div class="container-fluid d-flex flex-wrap gap-2 justify-content-between">
+			<div>
+				<!--{hook footer_footer_left_start.htm}-->
+				Powered by <b>Xiuno BBS</b> <span><?php echo $conf['version'];?></span>
+				<!--{hook footer_footer_left_end.htm}-->
+			</div>
+			<div class="text-end">
+				<!--{hook footer_footer_right_start.htm}-->
+				Time <b><?php echo substr(microtime(1) - $starttime, 0, 5);?></b>s · SQL <b><?php echo count($db->sqls);?></b>
+				<!--{hook footer_footer_right_end.htm}-->
+			</div>
+		</div>
+	</footer>
+	
+	<!--{hook admin_footer_footer_after.htm}-->
+	</div><!-- /admin-main -->
+</div><!-- /admin-shell -->
+	
+	
+	<!--{hook admin_footer_js_before.htm}-->
+	
+	<script src="<?php echo xn_asset('lang/'.$conf['lang'].'/bbs.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/jquery-3.7.1.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/bootstrap.bundle.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/xiuno.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/bootstrap-plugin.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/async.min.js', '../');?>"></script>
+	<script src="<?php echo xn_asset('view/js/form.js', '../');?>"></script>
+	<script>
+	var debug = DEBUG = <?php echo DEBUG; ?>;
+	var url_rewrite_on = <?php echo $conf['url_rewrite_on'];?>;
+	var fid = <?php echo $fid;?>;
+	</script>
+	<script src="<?php echo xn_asset('view/js/bbs.js', '../');?>"></script>
+
+<script>
+// 后台 CSRF：与前台共用同一 token；jQuery 的 $.ajaxPrefilter 会自动为 POST 附加 _token，
+// 这里再为原生表单提交补一个隐藏字段，保证后台所有写操作都能通过全局校验。
+var csrf_token = '<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>';
+if(typeof jQuery !== 'undefined' && csrf_token) {
+	jQuery(function($) {
+		$('form').each(function() {
+			if(!$(this).find('input[name=_token]').length) {
+				$('<input type="hidden" name="_token" />').val(csrf_token).appendTo(this);
+			}
+		});
+	});
+}
+</script>
+	
+	<script src="view/js/admin.js?v=<?php echo @filemtime(ADMIN_PATH.'view/js/admin.js');?>"></script>
+	
+	<!--{hook admin_footer_js_after.htm}-->
+	
+</body>
+</html>
+
+<!--{hook admin_footer_end.htm}-->

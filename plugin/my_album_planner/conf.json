@@ -1,0 +1,15 @@
+{
+    "name": "AI专辑企划助手",
+    "brief": "输入一个概念，AI 自动生成概念专辑全案：专辑名、企划概念、叙事线、风格定位、关键词与整张曲目表（曲名/风格/情绪/简介/副歌钩子），可选一键生成全套歌词、单曲展开完整歌词、公开到企划广场与一键晒帖。基于「AI 核心网关」与「积分系统」。访问：?album.htm",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": [
+        "my_credits",
+        "my_ai_core"
+    ],
+    "author": "Xiuno BBS contributors",
+    "author_homepage": ""
+}

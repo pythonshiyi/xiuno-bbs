@@ -1,0 +1,155 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_ai_hub/view/css/plaza.css');?>">
+<?php
+if(!function_exists('hub_h')) { function hub_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$hub_logged = !empty($uid);
+$type_meta = isset($type_meta) ? $type_meta : my_ai_hub_type_meta($item['type']);
+$hue = my_ai_hub_hue($item['id']);
+$author_name = isset($author['username']) ? $author['username'] : ('用户#'.intval($item['uid']));
+?>
+<div class="hub">
+	<div class="hub-detail-hero">
+		<div class="hub-detail-cover" style="--hub-hue:<?php echo $hue;?>">
+			<span class="hub-cover-wave"><i></i><i></i><i></i><i></i><i></i></span>
+			<i class="<?php echo hub_h($type_meta['icon']);?> hub-cover-glyph"></i>
+		</div>
+		<div class="hub-detail-main">
+			<div class="hub-detail-badges">
+				<span class="hub-type-badge"><?php echo hub_h($type_meta['name']);?></span>
+				<?php if(!empty($item['is_featured'])) { ?><span class="hub-type-badge is-featured"><i class="icon-star"></i> 精选</span><?php } ?>
+			</div>
+			<h1 class="hub-detail-title"><?php echo hub_h($item['title']);?></h1>
+			<div class="hub-detail-meta">
+				<span><i class="icon-user"></i> <?php echo hub_h($author_name);?></span>
+				<span><i class="icon-clock-o"></i> <?php echo date('Y-m-d H:i', intval($item['create_date']));?></span>
+				<span><i class="icon-eye"></i> <?php echo intval($item['views']);?></span>
+			</div>
+			<?php if(!empty($item['tags'])) { ?>
+			<div class="hub-card-tags"><?php foreach($item['tags'] as $tg) { ?><span class="hub-tag"><?php echo hub_h($tg);?></span><?php } ?></div>
+			<?php } ?>
+			<div class="hub-detail-actions">
+				<a href="javascript:void(0);" class="hub-btn hub-btn-sm hub-like<?php echo $liked ? ' is-active' : '';?>" data-id="<?php echo intval($item['id']);?>"><i class="icon-thumbs-up"></i> 点赞 <span class="cnt"><?php echo intval($like_count);?></span></a>
+				<a href="javascript:void(0);" class="hub-btn hub-btn-sm hub-fav<?php echo $faved ? ' is-active' : '';?>" data-id="<?php echo intval($item['id']);?>"><i class="icon-star"></i> 收藏 <span class="cnt"><?php echo intval($fav_count);?></span></a>
+				<?php if(!empty($item['source_url'])) { ?>
+				<a href="<?php echo hub_h($item['source_url']);?>" class="hub-btn hub-btn-sm"><i class="icon-external-link"></i> 在工具中查看</a>
+				<?php } ?>
+				<?php if(!empty($setting['forum_fid']) && !empty($is_owner)) { ?>
+				<a href="javascript:void(0);" class="hub-btn hub-btn-sm" id="hub_post"><i class="icon-share"></i> 发布到论坛</a>
+				<?php } ?>
+				<?php if($gid == 1) { ?>
+				<a href="javascript:void(0);" class="hub-btn hub-btn-sm hub-danger" id="hub_remove" data-id="<?php echo intval($item['id']);?>"><i class="icon-trash"></i> 移除</a>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+
+	<div class="hub-detail-body">
+		<?php echo $body_html;?>
+	</div>
+
+	<?php if(!empty($setting['comments_on'])) { ?>
+	<div class="hub-comments" id="hub_comments">
+		<div class="hub-comments-head"><i class="icon-comment-o"></i> 评论 <span id="hub_comment_count"><?php echo intval($comment_count);?></span></div>
+		<div class="hub-comment-list" id="hub_comment_list">
+			<?php foreach((array)$comments as $c) {
+				$cu = isset($cusers[$c['uid']]) ? $cusers[$c['uid']] : array();
+				$cname = isset($cu['username']) ? $cu['username'] : ('用户#'.$c['uid']);
+				$cavatar = isset($cu['avatar_url']) ? $cu['avatar_url'] : $conf['view_url'].'img/avatar.png';
+				$can_del = ($gid == 1 || intval($c['uid']) === $uid);
+			?>
+			<div class="hub-comment" data-cid="<?php echo intval($c['id']);?>">
+				<img class="hub-comment-avatar" src="<?php echo hub_h($cavatar);?>" alt="">
+				<div class="hub-comment-body">
+					<div class="hub-comment-meta"><b><?php echo hub_h($cname);?></b> <span><?php echo humandate(intval($c['create_date']));?></span>
+						<?php if($can_del) { ?><a href="javascript:void(0);" class="hub-comment-del" data-id="<?php echo intval($c['id']);?>">删除</a><?php } ?>
+					</div>
+					<div class="hub-comment-content"><?php echo nl2br(hub_h($c['content']));?></div>
+				</div>
+			</div>
+			<?php } ?>
+			<?php if(empty($comments)) { ?><div class="hub-comment-empty" id="hub_comment_empty">还没有评论，来说点什么～</div><?php } ?>
+		</div>
+		<?php if($hub_logged || empty($setting['comments_need_login'])) { ?>
+		<div class="hub-comment-form">
+			<textarea id="hub_comment_input" class="hub-textarea" rows="3" placeholder="友善评论，说说你的想法…"></textarea>
+			<div class="hub-comment-form-foot">
+				<button type="button" class="hub-btn hub-btn-primary hub-btn-sm" id="hub_comment_submit"><i class="icon-send"></i> 发表评论</button>
+			</div>
+		</div>
+		<?php } else { ?>
+		<div class="hub-comment-login"><a class="hub-btn hub-btn-primary hub-btn-sm" href="<?php echo url('user-login');?>">登录后评论</a></div>
+		<?php } ?>
+	</div>
+	<?php } ?>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function () {
+	var logged = <?php echo $hub_logged ? 'true' : 'false';?>;
+	var endpoint = '<?php echo url('plaza');?>';
+	var hubid = <?php echo intval($item['id']);?>;
+	var loginUrl = '<?php echo url('user-login');?>';
+
+	function act(sel, a) {
+		$(sel).on('click', function () {
+			if (!logged) { location.href = loginUrl; return; }
+			var el = $(this);
+			$.xpost(endpoint, {action: a, id: hubid}, function (code, message) {
+				if (code == 0 && message) { el.toggleClass('is-active', message.active == 1); el.find('.cnt').text(message.count); }
+				else { window.MyNotice ? MyNotice.error(message) : alert(message); }
+			});
+		});
+	}
+	act('.hub-like', 'like');
+	act('.hub-fav', 'fav');
+
+	$('#hub_comment_submit').on('click', function () {
+		if (!logged) { location.href = loginUrl; return; }
+		var content = $.trim($('#hub_comment_input').val());
+		if (!content) { window.MyNotice ? MyNotice.warning('请输入评论内容') : alert('请输入评论内容'); return; }
+		var jbtn = $(this).prop('disabled', true);
+		$.xpost(endpoint, {action: 'comment', id: hubid, content: content}, function (code, message) {
+			jbtn.prop('disabled', false);
+			if (code == 0 && message) {
+				$('#hub_comment_empty').remove();
+				var html = '<div class="hub-comment" data-cid="' + message.id + '">'
+					+ '<img class="hub-comment-avatar" src="' + message.avatar + '" alt="">'
+					+ '<div class="hub-comment-body"><div class="hub-comment-meta"><b>' + message.username + '</b> <span>' + message.date + '</span></div>'
+					+ '<div class="hub-comment-content">' + message.content + '</div></div></div>';
+				$('#hub_comment_list').append(html);
+				$('#hub_comment_count').text(parseInt($('#hub_comment_count').text() || '0') + 1);
+				$('#hub_comment_input').val('');
+			} else {
+				window.MyNotice ? MyNotice.error(message) : alert(message);
+			}
+		});
+	});
+
+	$(document).on('click', '.hub-comment-del', function () {
+		if (!confirm('删除这条评论？')) return;
+		var id = $(this).data('id');
+		$.xpost(endpoint, {action: 'comment_delete', id: id}, function (code, message) {
+			if (code == 0) { $('.hub-comment[data-cid="' + id + '"]').remove(); $('#hub_comment_count').text(Math.max(0, parseInt($('#hub_comment_count').text() || '1') - 1)); }
+			else { window.MyNotice ? MyNotice.error(message) : alert(message); }
+		});
+	});
+
+	$('#hub_post').on('click', function () {
+		if (!confirm('将该内容以 Markdown 发布为论坛主题？')) return;
+		var jbtn = $(this).prop('disabled', true);
+		$.xpost(endpoint, {action: 'post_thread', id: hubid}, function (code, message) {
+			if (code == 0 && typeof message === 'string') { location.href = message; }
+			else { window.MyNotice ? MyNotice.error(message) : alert(message); jbtn.prop('disabled', false); }
+		});
+	});
+
+	$('#hub_remove').on('click', function () {
+		if (!confirm('确定从广场移除该内容？')) return;
+		$.xpost(endpoint, {action: 'delete', id: hubid}, function (code, message) {
+			if (code == 0) { location.href = '<?php echo url('plaza');?>'; }
+			else { window.MyNotice ? MyNotice.error(message) : alert(message); }
+		});
+	});
+});
+</script>

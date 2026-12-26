@@ -1,0 +1,40 @@
+<script type="text/javascript">
+var t_external_toolbar = [],
+    t_external_plugins = {};
+// 内容区样式版本（供 init.js 生成 content_css 查询串，避免旧缓存）
+window.XN_TINYMCE_VER = '<?php echo @filemtime(APP_PATH.'plugin/xn_tinymce/tinymce/style.css');?>';
+</script>
+
+<!-- 代码高亮：使用本站 Prism（避免 codesample 默认从 CDN 拉取，国内慢/易超时） -->
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/xn_tinymce/prism/prism.css');?>">
+<!-- 预加载体积最大的内核与主题，尽早开始下载 -->
+<link rel="preload" as="script" href="<?php echo xn_asset('plugin/xn_tinymce/tinymce/tinymce.min.js');?>">
+<!-- 主题/模型由 TinyMCE 按 baseURL 动态加载（不带查询串），预加载须与之一致 -->
+<link rel="preload" as="script" href="plugin/xn_tinymce/tinymce/themes/silver/theme.min.js">
+<link rel="preload" as="script" href="plugin/xn_tinymce/tinymce/models/dom/model.min.js">
+<!-- 延迟加载，避免阻塞首屏；defer 保持顺序：prism → tinymce → init -->
+<script defer type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/prism/prism.js');?>"></script>
+<script defer type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/tinymce/tinymce.min.js');?>"></script>
+<script defer type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/tinymce/init.js');?>"></script>
+<script type="text/javascript">
+$.require_css('<?php echo xn_asset('plugin/xn_tinymce/css/editor-theme.css');?>');
+$.require_css('<?php echo xn_asset('plugin/xn_tinymce/css/md.css');?>');
+
+// 富文本默认按 HTML 存储（Markdown 模式由 md.js 接管 doctype=2）
+if (typeof jform != 'undefined' && jform.length) {
+    jform.find('[name="doctype"]').val(0);
+}
+
+// 提交前同步 TinyMCE 内容（优先级设为最前）
+var xn_sbform = $('#message').parents('form');
+if (xn_sbform.length) {
+    xn_sbform.on('submit', function() {
+        if (window.tinymce && tinymce.activeEditor && !tinymce.activeEditor.isHidden()) tinymce.activeEditor.save();
+    });
+    var xn_sbevents = $._data(xn_sbform[0], 'events');
+    if (xn_sbevents && xn_sbevents.submit) {
+        xn_sbevents.submit.splice(0, 0, xn_sbevents.submit.pop());
+    }
+}
+</script>
+<script type="text/javascript" src="<?php echo xn_asset('plugin/xn_tinymce/js/md.js');?>"></script>

@@ -1,0 +1,26 @@
+/* ============================== 19 · CONTENT TYPOGRAPHY ============================== */
+.message h1,.message h2,.message h3,.message h4,.message h5,.message h6{
+	margin:1.1em 0 .55em; font-weight:600; line-height:1.35; color:var(--text-strong);
+}
+.message p{ margin:0 0 1rem; }
+.message ul,.message ol{ margin:0 0 1rem; padding-left:1.6em; }
+.message a{ color:var(--accent-primary); text-decoration:none; }
+.message a:hover{ text-decoration:underline; }
+.message blockquote{
+	margin:1rem 0; padding:.6rem 1rem; border-left:4px solid var(--accent-primary);
+	background:var(--bg-input); border-radius:0 var(--radius-md) var(--radius-md) 0; color:var(--text-muted);
+}
+.message code,.mce-content-body code{
+	font-family:var(--font-mono); font-size:.88em; background:var(--bg-input); color:var(--c-danger);
+	padding:.15em .4em; border-radius:6px;
+}
+.message pre,.mce-content-body pre{
+	background:var(--bg-sunken); border:1px solid var(--border-color); color:var(--text-main);
+	padding:14px 16px; border-radius:var(--radius-md); overflow:auto; line-height:1.65;
+}
+.message pre code{ background:transparent; color:inherit; padding:0; }
+.message table{ width:100%; border-collapse:collapse; margin:1rem 0; }
+.message th,.message td{ border:1px solid var(--border-color); padding:8px 12px; }
+.message thead th{ background:var(--bg-input); }
+.message hr{ border-top:1px solid var(--border-color); margin:1.4rem 0; }
+

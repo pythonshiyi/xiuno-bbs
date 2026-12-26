@@ -1,0 +1,19 @@
+/* ============================== 01 · BASE ============================== */
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body{
+	background:var(--bg-body) !important;
+	color:var(--text-main) !important;
+	font-family:var(--font-stack) !important;
+	line-height:1.7;
+	letter-spacing:-.003em;
+	-webkit-font-smoothing:antialiased;
+	transition:background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+a{ color:var(--accent-primary); }
+a:hover{ color:var(--accent-secondary); }
+img{ max-width:100%; height:auto; }
+hr{ border-color:var(--border-color); }
+::selection{ background:var(--accent-glow); color:var(--text-strong); }
+.no-transition,.no-transition *{ transition:none !important; }
+

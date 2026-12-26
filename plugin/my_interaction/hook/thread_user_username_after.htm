@@ -1,0 +1,5 @@
+<?php
+if(function_exists('my_interaction_follow_button') && !empty($thread['user']['uid'])) {
+	echo '<div class="xi-profile-follow">'.my_interaction_follow_button($thread['user']['uid']).'</div>';
+}
+?>

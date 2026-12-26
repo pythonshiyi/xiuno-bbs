@@ -1,0 +1,52 @@
+<script>
+/* Resonance · 左侧栏（全站三栏）：抽屉开合 + 当前页高亮 + pjax 兼容 */
+(function () {
+	var rail = document.getElementById('rsn-rail');
+	if (!rail) return;
+	var backdrop = document.getElementById('rsn-rail-backdrop');
+	var toggle = document.getElementById('rsn-rail-toggle');
+	var closeBtn = document.getElementById('rsn-rail-close');
+	var mqMobile = window.matchMedia('(max-width:1199.98px)');
+
+	function open() {
+		rail.classList.add('is-open');
+		document.body.classList.add('rsn-rail-open');
+		if (backdrop) { backdrop.hidden = false; requestAnimationFrame(function () { backdrop.classList.add('is-show'); }); }
+		if (toggle) toggle.setAttribute('aria-expanded', 'true');
+	}
+	function close() {
+		rail.classList.remove('is-open');
+		document.body.classList.remove('rsn-rail-open');
+		if (backdrop) { backdrop.classList.remove('is-show'); setTimeout(function () { if (!rail.classList.contains('is-open')) backdrop.hidden = true; }, 260); }
+		if (toggle) toggle.setAttribute('aria-expanded', 'false');
+	}
+
+	function syncActive() {
+		var cur;
+		try { cur = location.pathname + location.search; } catch (e) { cur = ''; }
+		var links = rail.querySelectorAll('.rsn-rail-link');
+		for (var i = 0; i < links.length; i++) {
+			var href = links[i].getAttribute('href') || '';
+			if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) continue;
+			var a = document.createElement('a');
+			a.href = href;
+			if ((a.pathname + a.search) === cur) links[i].classList.add('active');
+			else links[i].classList.remove('active');
+		}
+	}
+
+	toggle && toggle.addEventListener('click', function () {
+		rail.classList.contains('is-open') ? close() : open();
+	});
+	closeBtn && closeBtn.addEventListener('click', close);
+	backdrop && backdrop.addEventListener('click', close);
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+	rail.addEventListener('click', function (e) {
+		var a = e.target.closest ? e.target.closest('a') : null;
+		if (a && mqMobile.matches) close();
+	});
+	window.addEventListener('resize', function () { if (!mqMobile.matches) close(); });
+	window.addEventListener('rsn:navigated', syncActive);
+	syncActive();
+})();
+</script>

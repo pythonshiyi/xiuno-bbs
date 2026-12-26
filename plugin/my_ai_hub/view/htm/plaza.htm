@@ -1,0 +1,137 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_ai_hub/view/css/plaza.css');?>">
+<?php
+if(!function_exists('hub_h')) { function hub_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$hub_logged = !empty($uid);
+?>
+<div class="hub">
+	<div class="hub-hero">
+		<div>
+			<h1 class="hub-hero-title"><i class="icon-globe"></i> AI 内容广场</h1>
+			<p class="hub-hero-sub">社区公开的 AI 创作产出 · 专辑企划 / 词曲 / 歌词 / 提示词 / 灵感 · 浏览 · 点赞 · 收藏 · 评论</p>
+		</div>
+		<div class="hub-hero-side">
+			<span class="hub-chip"><i class="icon-database"></i> 共 <b><?php echo intval($total);?></b> 件</span>
+			<a class="hub-btn hub-btn-primary hub-btn-sm" href="<?php echo url('album');?>"><i class="icon-magic"></i> 去创作</a>
+			<!--{hook plaza_hero_side_end.htm}-->
+		</div>
+	</div>
+
+	<?php if(!empty($pinned)) { ?>
+	<div class="hub-pinned">
+		<div class="hub-pinned-head"><i class="icon-star"></i> 编辑推荐</div>
+		<div class="hub-pinned-row">
+			<?php foreach($pinned as $it) { $tm = my_ai_hub_type_meta($it['type']); ?>
+			<a class="hub-pinned-item" style="--hub-hue:<?php echo my_ai_hub_hue($it['id']);?>" href="<?php echo url('plaza-view-'.intval($it['id']));?>">
+				<span class="hub-pinned-badge"><?php echo hub_h($tm['name']);?></span>
+				<span class="hub-pinned-title"><?php echo hub_h($it['title']);?></span>
+			</a>
+			<?php } ?>
+		</div>
+	</div>
+	<?php } ?>
+
+	<div class="hub-layout">
+		<div class="hub-main">
+			<div class="hub-toolbar">
+				<div class="hub-tabs">
+					<a class="<?php echo $type === '' ? 'is-active' : '';?>" href="<?php echo url('plaza');?>">全部</a>
+					<?php foreach($types as $tk => $tm) { ?>
+					<a class="<?php echo $type === $tk ? 'is-active' : '';?>" href="<?php echo url('plaza-'.$tk);?>"><i class="<?php echo hub_h($tm['icon']);?>"></i> <?php echo hub_h($tm['name']);?></a>
+					<?php } ?>
+					<?php if(function_exists('my_music_setting')) { $mm_plaza_tab = my_music_setting(); if(!empty($mm_plaza_tab['enable'])) { ?>
+					<a href="<?php echo url('music');?>"><i class="icon-headphones"></i> 原创音乐</a>
+					<?php } } ?>
+				</div>
+				<div class="hub-sorts">
+					<?php
+					$hub_sort_links = array('new'=>'最新','hot'=>'热门','featured'=>'精选');
+					foreach($hub_sort_links as $sk => $sl) {
+						$u = url('plaza'.($type !== '' ? '-'.$type : '')).($sk != 'new' ? '&sort='.$sk : '');
+					?>
+					<a class="<?php echo $sort === $sk ? 'is-active' : '';?>" href="<?php echo $u;?>"><?php echo $sl;?></a>
+					<?php } ?>
+				</div>
+			</div>
+
+			<?php if(!empty($list)) { ?>
+				<?php include _include(APP_PATH.'plugin/my_ai_hub/view/htm/_cards.inc.htm');?>
+				<nav class="my-3"><ul class="pagination justify-content-center flex-wrap"><?php echo $pagination;?></ul></nav>
+			<?php } else { ?>
+			<div class="hub-empty">
+				<div class="hub-empty-ic"><i class="icon-globe"></i></div>
+				<div class="hub-empty-t">这里还很安静 —— 去用 AI 工具创作并公开你的第一件作品吧</div>
+				<a class="hub-btn hub-btn-primary" href="<?php echo url('album');?>"><i class="icon-magic"></i> 从「专辑企划」开始</a>
+			</div>
+			<?php } ?>
+		</div>
+
+		<aside class="hub-aside">
+			<?php if(!empty($hot_top)) { ?>
+			<div class="hub-side-card">
+				<div class="hub-side-head"><i class="icon-fire"></i> 本周热门</div>
+				<ul class="hub-rank">
+					<?php $i=0; foreach($hot_top as $h) { $i++; ?>
+					<li>
+						<span class="hub-rank-no<?php echo $i<=3 ? ' is-top' : '';?>"><?php echo $i;?></span>
+						<a class="hub-rank-title" href="<?php echo url('plaza-view-'.intval($h['id']));?>"><?php echo hub_h($h['title']);?></a>
+						<span class="hub-rank-meta"><i class="icon-thumbs-up"></i> <?php echo intval(isset($h['like_count'])?$h['like_count']:0);?></span>
+					</li>
+					<?php } ?>
+				</ul>
+			</div>
+			<?php } ?>
+
+			<?php if(!empty($creators)) {
+				$hub_cbase = url('plaza'.($type !== '' ? '-'.$type : '')).($sort != 'new' ? '&sort='.$sort : '');
+			?>
+			<div class="hub-side-card">
+				<div class="hub-side-head"><i class="icon-trophy"></i> 创作者榜
+					<span class="hub-side-tabs">
+						<a class="<?php echo $cperiod === 'week' ? 'is-active' : '';?>" href="<?php echo $hub_cbase.'&cperiod=week';?>">周</a>
+						<a class="<?php echo $cperiod === 'month' ? 'is-active' : '';?>" href="<?php echo $hub_cbase.'&cperiod=month';?>">月</a>
+						<a class="<?php echo $cperiod === 'all' ? 'is-active' : '';?>" href="<?php echo $hub_cbase.'&cperiod=all';?>">总</a>
+					</span>
+				</div>
+				<ul class="hub-creators">
+					<?php $i=0; foreach($creators as $c) { $i++; ?>
+					<li>
+						<span class="hub-rank-no<?php echo $i<=3 ? ' is-top' : '';?>"><?php echo $i;?></span>
+						<img class="hub-creator-avatar" src="<?php echo hub_h($c['avatar'] !== '' ? $c['avatar'] : $conf['view_url'].'img/avatar.png');?>" alt="">
+						<div class="hub-creator-main">
+							<a href="<?php echo url('user-'.intval($c['uid']));?>"><?php echo hub_h($c['username']);?></a>
+							<span class="hub-creator-meta"><?php echo intval($c['items']);?> 件 · <?php echo intval($c['likes']);?> 赞</span>
+						</div>
+					</li>
+					<?php } ?>
+				</ul>
+			</div>
+			<?php } ?>
+			<!--{hook plaza_side_end.htm}-->
+		</aside>
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function () {
+	var logged = <?php echo $hub_logged ? 'true' : 'false';?>;
+	var endpoint = '<?php echo url('plaza');?>';
+	function bindAct(sel, act) {
+		$(document).on('click', sel, function () {
+			if (!logged) { location.href = '<?php echo url('user-login');?>'; return; }
+			var el = $(this), id = el.data('id');
+			$.xpost(endpoint, {action: act, id: id}, function (code, message) {
+				if (code == 0 && message) {
+					el.toggleClass('is-active', message.active == 1);
+					el.find('.cnt').text(message.count);
+				} else {
+					window.MyNotice ? MyNotice.error(message) : alert(message);
+				}
+			});
+		});
+	}
+	bindAct('.hub-like', 'like');
+	bindAct('.hub-fav', 'fav');
+});
+</script>

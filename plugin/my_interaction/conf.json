@@ -1,0 +1,10 @@
+{
+    "name": "社区互动",
+    "brief": "点赞（主题/回复）、收藏（主题）、关注（用户）三类互动，个人中心列表、通知与积分联动，均支持后台配置。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": []
+}

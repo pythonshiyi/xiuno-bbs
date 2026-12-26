@@ -1,0 +1,15 @@
+<?php
+$xi_setting = function_exists('my_interaction_setting') ? my_interaction_setting() : array();
+if(!empty($xi_setting['enable'])) {
+	$xi_tabs = array();
+	if(!empty($xi_setting['enable_like']))     $xi_tabs['likes']     = '我的点赞';
+	if(!empty($xi_setting['enable_favorite'])) $xi_tabs['favorites'] = '我的收藏';
+	if(!empty($xi_setting['enable_follow'])) {
+		$xi_tabs['following'] = '我的关注';
+		$xi_tabs['followers'] = '我的粉丝';
+	}
+	foreach($xi_tabs as $xi_k => $xi_label) {
+		echo '<li class="nav-item"><a class="nav-link" href="'.url("my-$xi_k").'" data-active="my-'.$xi_k.'">'.htmlspecialchars($xi_label, ENT_QUOTES).'</a></li>';
+	}
+}
+?>

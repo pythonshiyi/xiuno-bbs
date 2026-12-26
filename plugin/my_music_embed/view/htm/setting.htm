@@ -1,0 +1,102 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<div class="row">
+	<div class="col-lg-10 mx-auto">
+		<div class="card">
+			<div class="card-body">
+				<h4 class="card-title">原创音乐分享广场 · 设置</h4>
+				<p class="text-muted small mb-3">
+					创作者分享自己在网易云音乐 / QQ音乐 / 汽水音乐的原创作品，自动解析为可播放卡片。仅使用各平台<b>官方外链播放器</b>，不抓取音频与歌词。
+				</p>
+				<div class="mb-3">
+					<a class="btn btn-outline-secondary btn-sm" href="<?php echo url('plugin-setting-my_music_embed-items');?>"><i class="icon-list-ul"></i> 条目管理 / 公开切换</a>
+				</div>
+
+				<form action="<?php echo url('plugin-setting-my_music_embed');?>" method="post" id="form">
+					<h5 class="mb-3">基本设置</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启播放器：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('enable', $setting['enable']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">广场每页数量：</label>
+						<div class="col-sm-3"><input type="number" name="per_page" class="form-control" min="4" max="60" value="<?php echo intval($setting['per_page']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">发布需登录：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('require_login_to_publish', $setting['require_login_to_publish']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">每小时发布/解析上限：</label>
+						<div class="col-sm-3"><input type="number" name="rate_per_hour" class="form-control" min="0" value="<?php echo intval($setting['rate_per_hour']);?>"></div>
+						<div class="col-sm-6 col-form-label text-muted small">0 = 不限制</div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">播放与展示</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">使用官方嵌入式播放器：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('embed_enabled', $setting['embed_enabled']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">帖子正文自动嵌入：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('auto_embed_posts', $setting['auto_embed_posts']);?>
+							<div class="form-text text-muted">开启后，主题/回帖中的音乐链接会自动显示为播放器卡片。</div>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">抓取元数据（标题/封面）：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('fetch_meta', $setting['fetch_meta']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">元数据缓存天数：</label>
+						<div class="col-sm-3"><input type="number" name="meta_cache_days" class="form-control" min="0" max="90" value="<?php echo intval($setting['meta_cache_days']);?>"></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">分享与联动</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">「晒到论坛」目标版块 fid：</label>
+						<div class="col-sm-3"><input type="number" name="forum_fid" class="form-control" min="0" value="<?php echo intval($setting['forum_fid']);?>"></div>
+						<div class="col-sm-6 col-form-label text-muted small">0 = 关闭该入口</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">同步到内容广场：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('hub_sync', $setting['hub_sync']);?>
+							<div class="form-text text-muted">需已安装 my_ai_hub 内容广场。</div>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">广场内容类型标识：</label>
+						<div class="col-sm-3"><input type="text" name="hub_type" class="form-control" value="<?php echo htmlspecialchars($setting['hub_type'], ENT_QUOTES);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">屏蔽词：</label>
+						<div class="col-sm-9">
+							<textarea name="block_words" class="form-control" rows="3" placeholder="每行一个，或逗号分隔"><?php echo htmlspecialchars($setting['block_words'], ENT_QUOTES);?></textarea>
+							<div class="form-text text-muted">命中标题/歌手的发布会被拒绝。</div>
+						</div>
+					</div>
+
+					<div class="mb-3">
+						<button type="submit" class="btn btn-primary">保存设置</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+$(function () {
+	var jform = $('#form'), jsubmit = jform.find('button[type=submit]');
+	jform.on('submit', function () {
+		jsubmit.button('loading');
+		$.xpost(jform.attr('action'), jform.serialize(), function (code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			jsubmit.button('reset');
+		});
+		return false;
+	});
+});
+</script>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

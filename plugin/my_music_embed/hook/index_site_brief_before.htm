@@ -1,0 +1,41 @@
+<?php
+// 首页侧栏：原创音乐广场快捷入口 + 最新原创音乐
+if(function_exists('my_music_setting')) {
+	$mm_side = my_music_setting();
+	if(!empty($mm_side['enable'])) {
+?>
+<a role="button" class="side-cta side-cta--music" href="<?php echo url('music');?>">
+	<span class="side-cta-icon"><i class="icon icon-headphones"></i></span>
+	<span class="side-cta-body">
+		<span class="side-cta-title">原创音乐广场</span>
+		<span class="side-cta-sub">分享你的原创歌曲作品</span>
+	</span>
+	<i class="icon icon-angle-right side-cta-arrow"></i>
+</a>
+<?php
+		$mm_home_latest = function_exists('my_music_list') ? my_music_list(array('is_public'=>1), 1, 5, 'new') : array();
+		if($mm_home_latest) {
+?>
+<div class="side-card card-music-latest" data-side-id="music-latest">
+	<div class="side-head">
+		<i class="icon icon-headphones"></i>
+		<span class="side-head-title">最新原创音乐</span>
+		<a class="side-head-more" href="<?php echo url('music');?>">更多 <i class="icon-angle-right"></i></a>
+	</div>
+	<ul class="side-list">
+		<?php $mm_i = 0; foreach($mm_home_latest as $mm_m) { $mm_i++; $mm_pm = my_music_platform_meta($mm_m['platform']); ?>
+		<li>
+			<span class="side-list-idx"><?php echo $mm_i; ?></span>
+			<span class="side-list-main">
+				<a class="side-list-title" href="<?php echo url('music-view-'.intval($mm_m['id'])); ?>"><?php echo htmlspecialchars($mm_m['title'], ENT_QUOTES); ?></a>
+				<span class="side-list-meta"><?php echo htmlspecialchars($mm_m['artist'] !== '' ? $mm_m['artist'] : $mm_pm['short'], ENT_QUOTES); ?></span>
+			</span>
+		</li>
+		<?php } ?>
+	</ul>
+</div>
+<?php
+		}
+	}
+}
+?>

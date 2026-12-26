@@ -1,0 +1,143 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_inspiration_alchemy/view/css/alchemy.css');?>">
+<?php
+$al_grades = $GLOBALS['alchemy_grades'];
+$al_titles = $GLOBALS['alchemy_titles'];
+$al_unlocked = $uid ? my_alchemy_achievements($uid) : array();
+$al_uk = array();
+foreach($al_unlocked as $t) { $al_uk[$t['key']] = $t; }
+$al_top = $uid ? my_alchemy_top_title($uid) : NULL;
+$al_avatar = isset($user['avatar_url']) ? $user['avatar_url'] : '';
+$al_all_recipes = isset($all_recipes) ? $all_recipes : array();
+$al_got = 0;
+foreach($al_all_recipes as $rc) { if(isset($collected[$rc['key']])) $al_got++; }
+$al_recipe_total = count($al_all_recipes);
+$al_recipe_pct = $al_recipe_total ? round($al_got / $al_recipe_total * 100) : 0;
+?>
+<div class="container al-wrap">
+	<!-- 页头 -->
+	<div class="al-card al-pagehead">
+		<div class="d-flex justify-content-between align-items-center flex-wrap">
+			<div>
+				<h1><i class="icon-book"></i> 我的丹阁</h1>
+				<div class="sub">收藏你炼出的每一枚丹 · 集齐丹方 · 解锁称号</div>
+			</div>
+			<div class="al-links">
+				<a href="<?php echo url('alchemy');?>"><i class="icon-fire"></i> 炼丹台</a>
+				<a href="<?php echo url('alchemy-hall');?>"><i class="icon-star"></i> 仙界榜</a>
+			</div>
+		</div>
+	</div>
+
+	<?php if($uid) { ?>
+	<div class="row">
+		<!-- 左栏：概览 / 称号 / 图鉴 -->
+		<div class="col-lg-4">
+			<div class="al-panel mb-3">
+				<div class="al-author mb-3">
+					<?php if($al_avatar) { ?><span class="al-frame tier<?php echo $al_top ? intval($al_top['tier']) : 1;?>"><img src="<?php echo htmlspecialchars($al_avatar, ENT_QUOTES);?>" alt=""></span><?php } ?>
+					<div>
+						<div class="nm"><?php echo htmlspecialchars(isset($user['username']) ? $user['username'] : '我', ENT_QUOTES);?></div>
+						<?php if($al_top) { ?><span class="al-title-badge tier<?php echo intval($al_top['tier']);?>"><?php echo htmlspecialchars($al_top['name'], ENT_QUOTES);?></span><?php } else { ?><span class="text-muted small">尚未解锁称号</span><?php } ?>
+					</div>
+				</div>
+				<div class="al-stats" style="grid-template-columns:1fr 1fr;">
+					<div class="al-statcard"><div class="v"><?php echo intval($stats['total']);?></div><div class="k">共炼（炉）</div></div>
+					<div class="al-statcard"><div class="v" style="color:var(--rc-xian)"><?php echo intval($stats['legendary']);?></div><div class="k">仙丹 / 异变</div></div>
+					<div class="al-statcard"><div class="v"><?php echo intval($stats['best']);?></div><div class="k">最高分</div></div>
+					<div class="al-statcard"><div class="v"><?php echo $al_got;?>/<?php echo $al_recipe_total;?></div><div class="k">丹方图鉴</div></div>
+				</div>
+				<?php
+				$al_sum = 0; foreach($stats['grades'] as $c) $al_sum += intval($c);
+				if($al_sum > 0) { ?>
+				<div class="al-gradebar mt-3" title="品阶分布">
+					<?php foreach($al_grades as $gi => $g) { $c = isset($stats['grades'][$gi]) ? intval($stats['grades'][$gi]) : 0; if($c <= 0) continue; ?>
+					<span style="width:<?php echo round($c / $al_sum * 100, 2);?>%;background:var(--rc-<?php echo $g['key'];?>)" title="<?php echo $g['name'];?> <?php echo $c;?>"></span>
+					<?php } ?>
+				</div>
+				<div class="small text-muted mt-2">
+					<?php foreach($al_grades as $gi => $g) { $c = isset($stats['grades'][$gi]) ? intval($stats['grades'][$gi]) : 0; if($c <= 0) continue; ?>
+					<span class="me-3" style="color:var(--rc-<?php echo $g['key'];?>)"><?php echo $g['name'];?> <?php echo $c;?></span>
+					<?php } ?>
+				</div>
+				<?php } ?>
+			</div>
+
+			<div class="al-panel mb-3">
+				<div class="al-sec">称号收藏</div>
+				<?php foreach($al_titles as $t) { $on = isset($al_uk[$t['key']]); ?>
+				<span class="al-title-badge tier<?php echo intval($t['tier']);?><?php echo $on ? '' : ' off';?>" title="<?php echo htmlspecialchars($t['desc'], ENT_QUOTES);?>"><?php echo ($on ? '✓ ' : '🔒 ').htmlspecialchars($t['name'], ENT_QUOTES);?></span>
+				<?php } ?>
+			</div>
+
+			<?php if($al_recipe_total) { ?>
+			<div class="al-panel">
+				<div class="al-sec">丹方图鉴 · <?php echo $al_got;?>/<?php echo $al_recipe_total;?></div>
+				<div class="al-progress mb-2"><div class="fill" style="width:<?php echo $al_recipe_pct;?>%"></div></div>
+				<?php foreach($al_all_recipes as $rc) { $on = isset($collected[$rc['key']]); ?>
+				<span class="al-title-badge tier<?php echo !empty($rc['rare']) ? 4 : 2;?><?php echo $on ? '' : ' off';?>" title="<?php echo htmlspecialchars($rc['name'], ENT_QUOTES);?>"><?php echo ($on ? '✓ ' : '🔒 ').htmlspecialchars($rc['name'], ENT_QUOTES);?></span>
+				<?php } ?>
+			</div>
+			<?php } ?>
+		</div>
+
+		<!-- 右栏：收藏列表 -->
+		<div class="col-lg-8">
+			<div class="al-panel">
+				<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+					<div class="al-sec mb-0" style="margin-top:0">我的收藏</div>
+					<div class="al-filter" id="alFilter">
+						<span class="al-pick active" role="button" tabindex="0" data-f="all">全部</span>
+						<?php foreach($al_grades as $gi => $g) { ?>
+						<span class="al-pick rc-<?php echo $g['key'];?>" role="button" tabindex="0" data-f="<?php echo $gi;?>"><?php echo $g['name'];?></span>
+						<?php } ?>
+					</div>
+				</div>
+
+				<?php if($list) { ?>
+				<div class="al-dangrid">
+					<?php foreach($list as $row) {
+						$g = isset($al_grades[$row['grade']]) ? $al_grades[$row['grade']] : $al_grades[0];
+					?>
+					<a class="al-dancard rc-<?php echo $g['key'];?>" data-grade="<?php echo intval($row['grade']);?>" href="<?php echo url('alchemy-view-'.$row['id']);?>">
+						<div class="top">
+							<span class="nm"><?php echo htmlspecialchars($row['name'], ENT_QUOTES);?></span>
+							<span class="grade"><?php echo $g['name'];?></span>
+						</div>
+						<div class="ex"><?php echo htmlspecialchars(mb_substr($row['inspiration'], 0, 70), ENT_QUOTES);?></div>
+						<div class="ft">
+							<span><?php echo htmlspecialchars($row['recipe_name'], ENT_QUOTES);?></span>
+							<span><?php echo intval($row['score']);?> 分 · <?php echo date('m-d H:i', $row['create_date']);?></span>
+						</div>
+					</a>
+					<?php } ?>
+				</div>
+				<?php } else { ?>
+				<div class="al-empty-box"><div class="big">⚗️</div><div class="mt-2">丹阁空空如也，<a href="<?php echo url('alchemy');?>">去开炉炼一炉</a> 吧～</div></div>
+				<?php } ?>
+
+				<?php if($pagination) { ?><nav class="mt-3"><ul class="pagination justify-content-center flex-wrap"><?php echo $pagination; ?></ul></nav><?php } ?>
+			</div>
+		</div>
+	</div>
+	<?php } else { ?>
+	<div class="al-card p-4 text-center">
+		<div class="al-empty-box"><div class="big">🔐</div><div class="mt-2">登录后即可拥有你的丹阁</div>
+			<a class="al-cta d-inline-block mt-3" href="<?php echo url('user-login');?>" style="flex:0 0 auto">登录 / 注册</a>
+		</div>
+	</div>
+	<?php } ?>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function(){
+	$('#alFilter').on('click', '.al-pick', function(){
+		$('#alFilter .al-pick').removeClass('active'); $(this).addClass('active');
+		var f = $(this).data('f') + '';
+		$('.al-dancard').each(function(){
+			$(this).toggle(f === 'all' || ($(this).data('grade') + '') === f);
+		});
+	});
+	$('#alFilter').on('keydown', '.al-pick', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $(this).trigger('click'); } });
+});
+</script>

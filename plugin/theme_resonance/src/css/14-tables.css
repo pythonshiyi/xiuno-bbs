@@ -1,0 +1,7 @@
+/* ============================== 14 · TABLES ============================== */
+.table{ color:var(--text-main); background:transparent !important; }
+.table th{ font-weight:600; border-bottom:2px solid var(--border-strong) !important; }
+.table td{ border-bottom:1px solid var(--border-color) !important; padding:11px 10px; }
+.table-striped tbody tr:nth-of-type(odd){ background:color-mix(in srgb, var(--text-main) 3%, transparent) !important; }
+.table-hover tbody tr:hover{ background:var(--bg-input) !important; }
+

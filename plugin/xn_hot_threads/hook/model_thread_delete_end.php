@@ -1,0 +1,1 @@
+xn_hot_threads_cache_delete();

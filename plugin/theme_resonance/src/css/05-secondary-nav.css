@@ -1,0 +1,50 @@
+/* ============================== 05 · SECONDARY NAV (栏目导航条) ==============================
+   版块/栏目快捷条：胶囊分段控件，激活项填充品牌色；两端渐隐提示可横向滚动。 */
+.secondary-navbar{
+	position:relative; z-index:1030; width:100%;
+	background:color-mix(in srgb, var(--bg-card) 96%, transparent);
+	border-bottom:1px solid var(--border-color);
+	box-shadow:0 6px 20px -16px rgba(0,0,0,.35);
+}
+/* 容器：两端渐隐遮罩 */
+.secondary-navbar .container{ position:relative; }
+.secondary-navbar .container::before,
+.secondary-navbar .container::after{
+	content:''; position:absolute; top:0; bottom:0; width:24px; pointer-events:none; z-index:2;
+	opacity:0; transition:opacity var(--dur) var(--ease);
+}
+.secondary-navbar .container::before{ left:0; background:linear-gradient(90deg, var(--bg-card), transparent); }
+.secondary-navbar .container::after{ right:0; background:linear-gradient(270deg, var(--bg-card), transparent); }
+.secondary-navbar.can-scroll-left .container::before{ opacity:1; }
+.secondary-navbar.can-scroll-right .container::after{ opacity:1; }
+
+.secondary-navbar .nav{
+	display:flex; flex-wrap:nowrap; align-items:center; gap:6px; width:100%;
+	padding:9px 4px; overflow-x:auto; white-space:nowrap;
+	-webkit-overflow-scrolling:touch; scrollbar-width:none; -ms-overflow-style:none;
+}
+.secondary-navbar .nav::-webkit-scrollbar{ display:none; width:0; height:0; }
+.secondary-navbar .nav-item{ flex:0 0 auto; }
+.secondary-navbar .nav-link{
+	display:inline-flex; align-items:center; gap:6px;
+	height:34px; padding:0 .95rem !important; position:relative;
+	border-radius:var(--radius-pill);
+	background:transparent !important; color:var(--text-muted) !important;
+	font-weight:600; font-size:.9rem; white-space:nowrap;
+	transition:color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.secondary-navbar .nav-link:hover{ color:var(--text-strong) !important; background:var(--bg-input) !important; }
+.secondary-navbar .nav-link .nav-icon{ display:inline-flex; align-items:center; font-size:1.05em; opacity:.9; }
+.secondary-navbar .nav-link > i{ font-size:1.05em; opacity:.85; }
+/* 兼容模板里遗留的 Bootstrap 边距工具类，统一由 gap 控制间距 */
+.secondary-navbar .nav-link > i.mr-1,
+.secondary-navbar .nav-link .nav-icon.mr-1{ margin-right:0 !important; }
+.secondary-navbar .nav-link svg{ width:1.15em; height:1.15em; fill:currentColor; }
+.secondary-navbar .nav-item.active .nav-link{
+	color:#fff !important;
+	background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
+	box-shadow:0 8px 20px -10px var(--accent-glow);
+}
+.secondary-navbar .nav-item.active .nav-link .nav-icon{ opacity:1; }
+.secondary-navbar .nav-item.active .nav-link::after{ content:none; }
+

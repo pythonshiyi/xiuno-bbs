@@ -1,0 +1,203 @@
+/* ============================================================
+   my_interaction —— 点赞 / 收藏 / 关注 组件样式
+   令牌优先，未定义时回退到内置值；适配深浅色。
+   ============================================================ */
+
+:root {
+	--xi-accent: var(--accent-primary, #4f46e5);
+	--xi-muted: var(--text-muted, #6b7280);
+	--xi-border: var(--border-color, rgba(0, 0, 0, 0.1));
+	--xi-surface: var(--surface-2, rgba(0, 0, 0, 0.03));
+}
+
+[data-theme="dark"] {
+	--xi-accent: var(--accent-primary, #22d3ee);
+	--xi-muted: var(--text-muted, #9ca3af);
+	--xi-border: var(--border-color, rgba(255, 255, 255, 0.12));
+	--xi-surface: var(--surface-2, rgba(255, 255, 255, 0.06));
+}
+
+/* ---- 行内按钮 ---- */
+.xi-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: .28rem;
+	margin-left: .65rem;
+	padding: .12rem .55rem;
+	font-size: .82rem;
+	line-height: 1.5;
+	color: var(--xi-muted);
+	background: transparent;
+	border: 1px solid var(--xi-border);
+	border-radius: var(--radius-btn, 3px);
+	text-decoration: none !important;
+	transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+	vertical-align: middle;
+}
+
+.xi-btn:hover {
+	color: var(--xi-accent);
+	border-color: var(--xi-accent);
+	background: var(--xi-surface);
+}
+
+.xi-btn.is-active {
+	color: var(--xi-accent);
+	border-color: var(--xi-accent);
+	background: var(--xi-surface);
+}
+
+.xi-btn .xi-count {
+	min-width: 1ch;
+	font-variant-numeric: tabular-nums;
+}
+
+.xi-btn.xi-follow {
+	margin-left: 0;
+}
+
+.xi-btn.xi-follow.is-active {
+	opacity: .92;
+}
+
+/* ---- 个人主页关注区 ---- */
+.xi-profile-follow {
+	margin-top: .55rem;
+}
+
+.xi-profile-stats {
+	display: flex;
+	justify-content: center;
+	gap: 1.25rem;
+	margin-top: .45rem;
+	font-size: .82rem;
+	color: var(--xi-muted);
+}
+
+.xi-profile-stats a {
+	color: var(--xi-muted);
+	text-decoration: none;
+}
+
+.xi-profile-stats a:hover {
+	color: var(--xi-accent);
+}
+
+.xi-profile-stats .xi-stat-num {
+	color: inherit;
+	font-weight: 600;
+}
+
+/* ---- 列表 ---- */
+.xi-list-item {
+	padding: .8rem .2rem;
+	border-bottom: 1px solid var(--xi-border);
+}
+
+.xi-list-item:last-child {
+	border-bottom: 0;
+}
+
+.xi-list-head {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+.xi-list-title {
+	font-weight: 600;
+	color: inherit;
+	text-decoration: none;
+	word-break: break-all;
+}
+
+.xi-list-title:hover {
+	color: var(--xi-accent);
+}
+
+.xi-list-tag {
+	flex: 0 0 auto;
+	padding: .02rem .4rem;
+	font-size: .72rem;
+	color: var(--xi-muted);
+	background: var(--xi-surface);
+	border: 1px solid var(--xi-border);
+	border-radius: var(--radius-sm, 3px);
+}
+
+.xi-list-brief {
+	margin-top: .3rem;
+	font-size: .84rem;
+	color: var(--xi-muted);
+	word-break: break-all;
+}
+
+.xi-list-meta {
+	margin-top: .3rem;
+	font-size: .78rem;
+	color: var(--xi-muted);
+}
+
+/* ---- 用户列表 ---- */
+.xi-user-item {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	padding: .75rem .2rem;
+	border-bottom: 1px solid var(--xi-border);
+}
+
+.xi-user-item:last-child {
+	border-bottom: 0;
+}
+
+.xi-user-avatar {
+	width: 44px;
+	height: 44px;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
+.xi-user-body {
+	min-width: 0;
+}
+
+.xi-user-name {
+	display: block;
+	font-weight: 600;
+	color: inherit;
+	text-decoration: none;
+}
+
+.xi-user-name:hover {
+	color: var(--xi-accent);
+}
+
+.xi-user-meta {
+	font-size: .78rem;
+	color: var(--xi-muted);
+}
+
+.xi-user-action {
+	margin-left: auto;
+	flex: 0 0 auto;
+}
+
+/* ---- 小标签切换 ---- */
+.xi-tab {
+	display: inline-block;
+	padding: .12rem .6rem;
+	margin-left: .35rem;
+	font-size: .82rem;
+	color: var(--xi-muted);
+	border: 1px solid var(--xi-border);
+	border-radius: 999px;
+	text-decoration: none !important;
+}
+
+.xi-tab:hover,
+.xi-tab.is-active {
+	color: var(--xi-accent);
+	border-color: var(--xi-accent);
+	background: var(--xi-surface);
+}

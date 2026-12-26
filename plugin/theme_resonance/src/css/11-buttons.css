@@ -1,0 +1,20 @@
+/* ============================== 11 · BUTTONS ============================== */
+.btn{
+	border-radius:var(--radius-btn) !important;
+	font-weight:600; letter-spacing:.01em; padding:.5rem 1.05rem;
+	border:1px solid transparent;
+	transition:transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.btn:active{ transform:translateY(1px); }
+.btn-primary{
+	background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary)) !important;
+	border:none !important; color:#fff !important; box-shadow:0 6px 18px -6px var(--accent-glow);
+}
+.btn-primary:hover{ filter:brightness(1.05); box-shadow:0 10px 26px -8px var(--accent-glow); color:#fff !important; }
+.btn-secondary{ background:var(--bg-input) !important; border-color:transparent !important; color:var(--text-main) !important; }
+.btn-secondary:hover{ background:var(--border-strong) !important; color:var(--text-strong) !important; }
+.btn-outline-secondary{ border-color:var(--border-strong) !important; color:var(--text-muted) !important; }
+.btn-outline-secondary:hover{ background:var(--bg-input) !important; color:var(--text-strong) !important; }
+.btn-link{ color:var(--accent-primary) !important; }
+.btn-block{ width:100%; }
+

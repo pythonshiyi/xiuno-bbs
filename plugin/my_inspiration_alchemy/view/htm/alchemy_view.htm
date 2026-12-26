@@ -1,0 +1,102 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_inspiration_alchemy/view/css/alchemy.css');?>">
+<?php
+$al_grades = $GLOBALS['alchemy_grades'];
+$g = isset($al_grades[$dan['grade']]) ? $al_grades[$dan['grade']] : $al_grades[0];
+$ing = $dan['ingredients'];
+$author_name = isset($author['username']) ? $author['username'] : ('用户#'.$dan['uid']);
+$author_avatar = isset($author['avatar_url']) ? $author['avatar_url'] : '';
+$full_text = "【{$g['name']}】{$dan['name']}\n丹方：{$dan['recipe_name']}　火候：".intval($ing['fire'])."%\n\n【灵感】\n{$dan['inspiration']}\n\n【提示词】\n{$dan['prompt']}\n";
+if(!empty($dan['vibe'])) $full_text .= "【听感】\n{$dan['vibe']}\n";
+if(!empty($dan['instruments'])) $full_text .= "【编曲】\n{$dan['instruments']}\n";
+$full_text .= "\n【歌词】\n{$dan['lyric']}";
+?>
+<div class="container al-wrap">
+	<div class="al-card al-pagehead">
+		<div class="d-flex justify-content-between align-items-center flex-wrap">
+			<div><h1><i class="icon-fire"></i> 丹成详情</h1><div class="sub">一枚独一无二的丹</div></div>
+			<div class="al-links">
+				<a href="<?php echo url('alchemy');?>"><i class="icon-fire"></i> 炼丹台</a>
+				<a href="<?php echo url('alchemy-list');?>"><i class="icon-book"></i> 我的丹阁</a>
+				<a href="<?php echo url('alchemy-hall');?>"><i class="icon-star"></i> 仙界榜</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-lg-8">
+			<div class="al-detail-hero rc-<?php echo $g['key'];?><?php echo $dan['is_hidden'] ? ' hidden-glow' : '';?> mb-3">
+				<div class="g">【<?php echo $g['name'];?>】</div>
+				<div class="n"><?php echo htmlspecialchars($dan['name'], ENT_QUOTES);?></div>
+				<div class="m">丹方 <?php echo htmlspecialchars($dan['recipe_name'], ENT_QUOTES);?> · 火候 <?php echo intval($ing['fire']);?>% · 天时 <?php echo htmlspecialchars($ing['heaven'], ENT_QUOTES);?> · <?php echo date('Y-m-d H:i', $dan['create_date']);?></div>
+				<div class="score">得分 <?php echo intval($dan['score']);?></div>
+				<div class="d small"><?php echo $g['desc'];?></div>
+			</div>
+
+			<div class="al-panel mb-3">
+				<div class="al-author">
+					<?php if($author_avatar) { ?><span class="al-frame tier<?php echo $author_title ? intval($author_title['tier']) : 1;?>"><img src="<?php echo htmlspecialchars($author_avatar, ENT_QUOTES);?>" alt=""></span><?php } ?>
+					<div>
+						<div class="nm"><a href="<?php echo url('user-'.$dan['uid']);?>" class="text-decoration-none" style="color:inherit"><?php echo htmlspecialchars($author_name, ENT_QUOTES);?></a></div>
+						<?php if($author_title) { ?><span class="al-title-badge tier<?php echo intval($author_title['tier']);?>"><?php echo htmlspecialchars($author_title['name'], ENT_QUOTES);?></span><?php } ?>
+					</div>
+				</div>
+				<div class="al-ing">
+					<span class="tag">[君] <b><?php echo htmlspecialchars($ing['jun'], ENT_QUOTES);?></b></span>
+					<span class="tag">[臣] <b><?php echo htmlspecialchars($ing['chen'], ENT_QUOTES);?></b></span>
+					<span class="tag">[佐] <b><?php echo htmlspecialchars($ing['zuo'], ENT_QUOTES);?></b></span>
+					<span class="tag">[使] <b><?php echo htmlspecialchars($ing['shi'], ENT_QUOTES);?></b></span>
+					<?php if(!empty($ing['detox'])) { ?><span class="tag">排毒 <b><?php echo htmlspecialchars($ing['detox'], ENT_QUOTES);?></b></span><?php } ?>
+				</div>
+			</div>
+
+			<div class="al-panel">
+				<div class="al-block"><span class="al-label">Inspiration ｜ 灵感手记</span><div class="al-content"><?php echo nl2br(htmlspecialchars($dan['inspiration'], ENT_QUOTES));?></div></div>
+				<div class="al-block"><span class="al-label">Prompt ｜ 音乐提示词</span><div class="al-content mono" id="alPromptText"><?php echo htmlspecialchars($dan['prompt'], ENT_QUOTES);?></div></div>
+				<?php if(!empty($dan['vibe'])) { ?><div class="al-block"><span class="al-label">Vibe ｜ 听感气质</span><div class="al-content"><?php echo nl2br(htmlspecialchars($dan['vibe'], ENT_QUOTES));?></div></div><?php } ?>
+				<?php if(!empty($dan['instruments'])) { ?><div class="al-block"><span class="al-label">Instruments ｜ 编曲</span><div class="al-content"><?php echo nl2br(htmlspecialchars($dan['instruments'], ENT_QUOTES));?></div></div><?php } ?>
+				<div class="al-block"><span class="al-label">Lyric ｜ 歌词</span><div class="al-content" id="alLyricText"><?php echo nl2br(htmlspecialchars($dan['lyric'], ENT_QUOTES));?></div></div>
+				<textarea id="alFull" style="position:absolute;left:-9999px"><?php echo htmlspecialchars($full_text, ENT_QUOTES);?></textarea>
+				<div class="al-actions2">
+					<button class="btn btn-outline-secondary" id="alCopyAll"><i class="icon-copy"></i> 复制全部</button>
+					<button class="btn btn-outline-secondary" id="alCopyPrompt"><i class="icon-copy"></i> 复制提示词</button>
+					<button class="btn btn-outline-secondary" id="alCopyLyric"><i class="icon-copy"></i> 复制歌词</button>
+					<a class="btn btn-outline-primary" href="<?php echo url('alchemy', array('reuse'=>intval($dan['id'])));?>"><i class="icon-refresh"></i> 复用此丹方</a>
+					<a class="btn btn-primary" href="<?php echo url('alchemy');?>"><i class="icon-fire"></i> 再炼一炉</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-lg-4">
+			<div class="al-panel mb-3">
+				<div class="al-sec">品阶图鉴</div>
+				<?php foreach($al_grades as $gi) { ?>
+				<span class="lg me-2" style="display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid currentColor;color:var(--rc-<?php echo $gi['key'];?>);<?php echo intval($gi) === intval($dan['grade']) ? 'box-shadow:0 0 0 2px var(--al-input);' : '';?>" title="<?php echo htmlspecialchars($gi['desc'], ENT_QUOTES);?>"><?php echo $gi['name'];?></span>
+				<?php } ?>
+			</div>
+
+			<?php if($related) { ?>
+			<div class="al-panel">
+				<div class="al-sec">TA 的其它丹</div>
+				<div class="al-dangrid">
+					<?php foreach($related as $rr) { $rg = isset($al_grades[$rr['grade']]) ? $al_grades[$rr['grade']] : $al_grades[0]; ?>
+					<a class="al-dancard rc-<?php echo $rg['key'];?>" href="<?php echo url('alchemy-view-'.$rr['id']);?>">
+						<div class="top"><span class="nm"><?php echo htmlspecialchars($rr['name'], ENT_QUOTES);?></span><span class="grade"><?php echo $rg['name'];?></span></div>
+						<div class="ft"><span><?php echo date('m-d H:i', $rr['create_date']);?></span><span><?php echo intval($rr['score']);?> 分</span></div>
+					</a>
+					<?php } ?>
+				</div>
+			</div>
+			<?php } ?>
+		</div>
+	</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function(){
+	function cp(txt,msg){ if(!txt) return; if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ $.alert(msg); },function(){ $.alert('复制失败'); }); } else { var t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); document.execCommand('Copy'); t.remove(); $.alert(msg); } }
+	$('#alCopyAll').on('click', function(){ cp($('#alFull').val(), '已复制全部'); });
+	$('#alCopyPrompt').on('click', function(){ cp($('#alPromptText').text(), '已复制提示词'); });
+	$('#alCopyLyric').on('click', function(){ cp($('#alLyricText').text(), '已复制歌词'); });
+});
+</script>

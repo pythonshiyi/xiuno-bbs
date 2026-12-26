@@ -1,0 +1,39 @@
+<?php
+if(!function_exists('my_email_verify_setting')) {
+	include_once APP_PATH.'plugin/my_email_verify/model/email_verify.func.php';
+}
+$ev_setting = my_email_verify_setting();
+$ev_domain_text = '';
+if(!empty($ev_setting['enable'])) {
+	$ev_domains = my_email_verify_domains($ev_setting);
+	if(!empty($ev_setting['whitelist_enable']) && $ev_domains) {
+		$ev_domain_text = implode(' / ', array_slice($ev_domains, 0, 6));
+		if(count($ev_domains) > 6) $ev_domain_text .= ' 等';
+	}
+}
+// 注意：不向前端暴露任何频次/风控阈值（如“发送频率限制 N 次/小时”），避免为非法分子提供试探依据。
+?>
+<script>
+$(function () {
+	// 邮箱域名白名单提示：渲染到注册表单的「邮箱字段」下方（新版 auth 布局）；
+	// 旧布局回退到发送验证码按钮附近。绝不输出任何风控/频率限制细节。
+	var domainText = <?php echo json_encode($ev_domain_text, JSON_UNESCAPED_UNICODE); ?>;
+	if(!domainText) return;
+
+	var html = '<div class="auth-hint"><i class="icon icon-info-circle"></i> 支持邮箱：' + domainText + '</div>';
+
+	var $anchor = $('[data-field="email"]');
+	if($anchor.length) {
+		var $fb = $anchor.find('.invalid-feedback');
+		if($fb.length) { $fb.after(html); } else { $anchor.append(html); }
+		return;
+	}
+
+	var jsend = $('#sendcode');
+	if(jsend.length) {
+		jsend.closest('.media').after(html);
+	} else {
+		$('input[name="email"]').closest('.mb-3').after(html);
+	}
+});
+</script>

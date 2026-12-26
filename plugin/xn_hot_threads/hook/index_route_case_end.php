@@ -1,0 +1,1 @@
+case 'hot': include _include(APP_PATH.'plugin/xn_hot_threads/route/hot.php'); break;

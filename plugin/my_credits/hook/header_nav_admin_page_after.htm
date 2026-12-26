@@ -1,0 +1,1 @@
+<li class="nav-item"><a class="nav-link" href="<?php echo url('my-credits');?>"><?php echo htmlspecialchars(my_credits_setting()['credits_name'], ENT_QUOTES);?>: <?php echo isset($user['credits']) ? intval($user['credits']) : 0;?></a></li>

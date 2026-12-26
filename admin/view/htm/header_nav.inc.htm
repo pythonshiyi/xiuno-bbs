@@ -1,0 +1,87 @@
+<?php
+	!isset($user['avatar_url']) AND $user['avatar_url'] = '';
+	$admin_route = function_exists('G') ? G('route') : (isset($route) ? $route : 'index');
+	$admin_action = function_exists('G') ? G('action') : '';
+	$admin_is_login = ($admin_route === 'index' && $admin_action === 'login');
+	$admin_active = $admin_is_login ? '' : $admin_route;
+	$admin_active_text = '';
+	$admin_active_icon = 'icon-dashboard';
+	if(!$admin_is_login && isset($menu[$admin_active])) {
+		$admin_active_text = $menu[$admin_active]['text'];
+		$admin_active_icon = $menu[$admin_active]['icon'];
+	}
+?>
+<!--{hook admin_header_nav_start.htm}-->
+
+<?php if($admin_is_login) { ?>
+
+<div class="admin-shell admin-shell--login">
+	<div class="admin-main">
+		<div class="admin-login-top">
+			<img src="../view/img/logo.png" alt="logo">
+			<span><?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?> · 管理后台</span>
+		</div>
+
+<?php } else { ?>
+
+<div class="admin-shell" id="adminShell">
+	<aside class="admin-sidebar" id="adminSidebar">
+		<a class="admin-brand" href="./">
+			<img src="../view/img/logo.png" alt="logo">
+			<span><?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?><span class="admin-brand-sub">管理后台 · Xiuno <?php echo $conf['version'];?></span></span>
+		</a>
+
+		<!--{hook admin_header_nav_logo_after.htm}-->
+
+		<nav class="admin-menu">
+			<div class="admin-menu-group<?php echo $admin_active === '' ? ' active' : '';?>">
+				<a class="admin-menu-item" href="./"><i class="icon-home"></i> <span><?php echo lang('admin_index_page');?></span></a>
+			</div>
+
+			<!--{hook admin_header_nav_menu_start.htm}-->
+
+			<?php foreach($menu as $k => $v) { ?>
+			<?php $has_sub = !empty($v['tab']); $group_active = ($admin_active === $k); ?>
+			<div class="admin-menu-group<?php echo $group_active ? ' active' : '';?>">
+				<a class="admin-menu-item" href="<?php echo $v['url'];?>"><i class="<?php echo $v['icon'];?>"></i> <span><?php echo $v['text'];?></span></a>
+				<?php if($has_sub) { ?>
+				<ul class="admin-submenu">
+					<?php foreach($v['tab'] as $tk => $tv) { ?>
+					<li><a class="<?php echo ($group_active && $admin_action === $tk) ? 'active' : '';?>" href="<?php echo $tv['url'];?>"><?php echo $tv['text'];?></a></li>
+					<?php } ?>
+				</ul>
+				<?php } ?>
+			</div>
+			<?php } ?>
+
+			<!--{hook admin_header_nav_end.htm}-->
+		</nav>
+
+		<div class="admin-sidebar-foot">Xiuno BBS · v<?php echo $conf['version'];?></div>
+	</aside>
+
+	<div class="admin-backdrop" id="adminBackdrop"></div>
+
+	<div class="admin-main">
+		<header class="admin-topbar" id="header">
+			<button class="admin-burger" type="button" id="adminBurger" aria-label="menu">☰</button>
+			<div class="admin-crumbs">
+				<i class="<?php echo $admin_active_icon;?>"></i>
+				<span><?php echo $admin_active_text ? htmlspecialchars($admin_active_text, ENT_QUOTES) : lang('admin_index_page');?></span>
+				<?php if($header['mobile_title'] ?? '') { ?><span class="admin-crumb-sub d-none d-md-inline">/ <?php echo htmlspecialchars($header['mobile_title'], ENT_QUOTES);?></span><?php } ?>
+			</div>
+			<div class="admin-topbar-spacer"></div>
+			<div class="admin-top-user">
+				<!--{hook admin_header_nav_user_start.htm}-->
+				<a href="../<?php echo url('my');?>" title="前台个人中心">
+					<img class="avatar-1" src="<?php echo (strpos($user['avatar_url'], '//') === FALSE ? '../' : '').$user['avatar_url'];?>" alt="">
+					<?php echo htmlspecialchars(isset($user['username']) ? $user['username'] : '', ENT_QUOTES);?>
+				</a>
+				<a href="../" title="<?php echo lang('front_index_page');?>"><i class="icon-home"></i></a>
+				<a href="<?php echo url('index-logout');?>" title="<?php echo lang('logout');?>"><i class="icon-sign-out"></i></a>
+				<!--{hook admin_header_nav_user_end.htm}-->
+			</div>
+		</header>
+
+<?php } ?>
+<!--{hook admin_header_nav_footer.htm}-->

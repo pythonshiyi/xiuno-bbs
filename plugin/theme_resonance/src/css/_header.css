@@ -1,0 +1,19 @@
+@charset "utf-8";
+/* ==========================================================================
+   Resonance · 共鸣 — a music-forward, token-driven theme for Xiuno BBS 4.0
+   "让每一次创作都被听见。"  Where every creation is heard.
+   --------------------------------------------------------------------------
+   00 Tokens · 01 Base · 02 A11y · 03 Layout · 04 Header · 05 Secondary nav
+   06 Mobile nav · 07 Cards · 08 Thread list · 09 Posts · 10 Tabs · 11 Buttons
+   12 Forms · 13 Dropdown/Modal · 14 Tables · 15 Pagination · 16 Badges/Alerts
+   17 Footer · 18 Back-to-top · 19 Content typography · 20 Utils
+   21 Dark utilities · 22 Responsive · 23 Reduced motion · 24 Auth
+   25 Sidebar · 26 Rounded · 27 View modes · 28 Lightbox · 29 Reading progress
+   30 Code copy · 31 Palettes · 32 Personalize · 33 Command · 34 Content/media
+   35 Instant nav · 36 Focus reading · 37 Syntax · 38 Link preview
+   39 Signature visual · 40 AI assist · 41 Polish · 42 Print
+   90 Resonance identity (视觉身份层)
+   --------------------------------------------------------------------------
+   NOTE: tokens --bg-body/--bg-card/--text-main/--accent-primary/--radius-card
+   ... are public API used by plugins (e.g. my_inspiration_alchemy). Keep names.
+   ========================================================================== */

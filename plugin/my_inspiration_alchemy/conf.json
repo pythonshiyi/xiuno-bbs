@@ -1,0 +1,13 @@
+{
+    "name": "AI灵感炼丹池",
+    "brief": "随机碰撞式音乐灵感生成（开炉仪式 UI）：丹方 + 君臣佐使 + 火候，出丹评定品阶（凡品~仙丹~异变）；新增全屏开炉揭晓、生成式音效、今日限定丹方、丹运值保底，以及丹阁/称号/丹方图鉴/仙界榜/全站播报，一键晒丹到 Markdown 编辑器。",
+    "version": "4.6.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": [
+        "my_credits",
+        "my_ai_core"
+    ]
+}

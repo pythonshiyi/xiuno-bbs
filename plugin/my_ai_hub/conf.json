@@ -1,0 +1,12 @@
+{
+    "name": "AI 内容广场",
+    "brief": "全站统一的 AI 内容产出展示与互动中枢（性质同 AI 网关）：任何工具插件把产出推送进来，即可获得统一的卡片展示、类型筛选、点赞/收藏/评论/浏览与热度排序；内容可再单独发布到论坛，二者互不冲突。对外 API：my_ai_hub_publish / list / read / like / fav / comment。访问：?plaza.htm",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": [],
+    "author": "Xiuno BBS contributors",
+    "author_homepage": ""
+}

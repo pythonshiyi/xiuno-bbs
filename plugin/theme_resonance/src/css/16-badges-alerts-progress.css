@@ -1,0 +1,15 @@
+/* ============================== 16 · BADGES / ALERTS / PROGRESS ============================== */
+.badge{ padding:.32em .6em; border-radius:var(--radius-sm); font-weight:600; }
+.badge-primary{ background:color-mix(in srgb, var(--accent-primary) 14%, transparent) !important; color:var(--accent-primary) !important; }
+.badge-secondary{ background:var(--bg-input) !important; color:var(--text-muted) !important; }
+.badge-light{ background:var(--bg-input) !important; color:var(--text-muted) !important; }
+.badge-danger{ background:var(--c-danger) !important; color:#fff !important; }
+.badge-success{ background:var(--c-success) !important; color:#fff !important; }
+.alert{ border-radius:var(--radius-md); border:1px solid var(--border-color); background:var(--bg-input) !important; color:var(--text-main) !important; }
+.alert-info{ background:color-mix(in srgb, var(--c-info) 12%, transparent) !important; border-color:color-mix(in srgb, var(--c-info) 30%, transparent) !important; color:var(--c-info) !important; }
+.alert-success{ background:color-mix(in srgb, var(--c-success) 12%, transparent) !important; border-color:color-mix(in srgb, var(--c-success) 30%, transparent) !important; color:var(--c-success) !important; }
+.alert-danger{ background:color-mix(in srgb, var(--c-danger) 12%, transparent) !important; border-color:color-mix(in srgb, var(--c-danger) 30%, transparent) !important; color:var(--c-danger) !important; }
+.alert-warning{ background:color-mix(in srgb, var(--c-warning) 12%, transparent) !important; border-color:color-mix(in srgb, var(--c-warning) 30%, transparent) !important; color:var(--c-warning) !important; }
+.progress{ background:var(--bg-input) !important; border-radius:var(--radius-pill); }
+.progress-bar{ background:var(--accent-primary) !important; color:#fff; }
+

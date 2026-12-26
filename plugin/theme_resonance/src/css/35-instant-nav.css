@@ -1,0 +1,31 @@
+/* ============================== 35 · INSTANT NAV (即时导航) ==============================
+   无刷新页面切换的加载指示与视图过渡。内容被 #body 替换，头部保持稳定。 */
+
+#rsn-nav-loading{
+	position:fixed; top:0; left:0; right:0; height:2px; z-index:1098;
+	pointer-events:none; overflow:hidden; opacity:0;
+	transition:opacity var(--dur-fast) var(--ease);
+}
+#rsn-nav-loading.is-loading{ opacity:1; }
+/* 页面切换时隐藏当前页阅读进度条，避免与顶部加载条叠在一起 */
+body:has(#rsn-nav-loading.is-loading) #rsn-progress{ opacity:0; }
+#rsn-nav-loading span{
+	display:block; height:100%; width:40%;
+	background:linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent);
+	animation:rsn-nav-slide 1s ease-in-out infinite;
+}
+@keyframes rsn-nav-slide{
+	0%{ transform:translateX(-100%); }
+	100%{ transform:translateX(320%); }
+}
+@media (prefers-reduced-motion:reduce){
+	#rsn-nav-loading span{ animation-duration:1.6s; }
+}
+
+/* 视图过渡：内容轻交叉淡化，头部保持不动 */
+::view-transition-old(root),
+::view-transition-new(root){ animation-duration:.18s; animation-timing-function:var(--ease); }
+@media (prefers-reduced-motion:reduce){
+	::view-transition-old(root),
+	::view-transition-new(root){ animation:none; }
+}

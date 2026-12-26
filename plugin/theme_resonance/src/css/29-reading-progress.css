@@ -1,0 +1,15 @@
+/* ============================== 29 · READING PROGRESS (阅读进度) ============================== */
+#rsn-progress{
+	position:fixed; top:0; left:0; right:0; height:3px; z-index:1095;
+	pointer-events:none; opacity:0;
+	transition:opacity var(--dur) var(--ease);
+}
+#rsn-progress.is-active{ opacity:1; }
+html.rsn-lb-open #rsn-progress{ opacity:0; }
+#rsn-progress span{
+	display:block; height:100%; width:100%;
+	transform:scaleX(0); transform-origin:0 50%;
+	background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+	box-shadow:0 0 12px var(--accent-glow);
+}
+

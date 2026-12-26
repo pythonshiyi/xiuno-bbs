@@ -1,0 +1,12 @@
+{
+    "name": "原创音乐分享广场",
+    "brief": "原创音乐分享广场：创作者把自己在网易云音乐 / QQ音乐 / 汽水音乐的原创作品分享到这里，自动解析为可播放卡片；支持发布到广场、帖子内音乐卡、点赞收藏与后台管理。访问：?music.htm",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": {},
+    "dependencies": [],
+    "author": "Xiuno BBS contributors",
+    "author_homepage": ""
+}

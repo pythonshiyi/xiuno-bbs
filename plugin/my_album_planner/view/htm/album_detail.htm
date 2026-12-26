@@ -1,0 +1,220 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_album_planner/view/css/album.css');?>">
+<?php
+if(!function_exists('alb_h')) { function alb_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$alb_unit = (function_exists('my_credits_setting') && isset(my_credits_setting()['credits_unit'])) ? my_credits_setting()['credits_unit'] : '积分';
+$alb_can_post = $is_owner && !empty($setting['forum_fid']);
+$meta = (isset($plan['meta']) && is_array($plan['meta'])) ? $plan['meta'] : array();
+$info = (isset($meta['info']) && is_array($meta['info'])) ? $meta['info'] : array();
+?>
+<div class="alb">
+	<div class="alb-hero">
+		<div>
+			<h1 class="alb-hero-title"><?php echo alb_h($plan['title']);?></h1>
+			<?php if(!empty($meta['tagline'])) { ?>
+			<p class="alb-hero-tagline"><?php echo alb_h($meta['tagline']);?></p>
+			<?php } ?>
+			<p class="alb-hero-sub">
+				<?php if(!empty($plan['style'])) { echo alb_h($plan['style']);?> · <?php } ?>
+				<?php echo intval($plan['tracks_count']);?> 首
+				· <?php if($author) { ?><a href="<?php echo url('user-'.$author['uid']);?>"><?php echo alb_h($author['username']);?></a><?php } else { echo '匿名'; } ?>
+				· <?php echo date('Y-m-d', intval($plan['create_date']));?>
+				· <span class="badge bg-<?php echo intval($plan['is_public']) ? 'success' : 'secondary';?>"><?php echo intval($plan['is_public']) ? '公开' : '私密';?></span>
+			</p>
+		</div>
+		<div class="alb-actions">
+			<a class="alb-btn alb-btn-sm alb-btn-primary" href="<?php echo url('album', array('reuse'=>intval($plan['id'])));?>"><i class="icon-refresh"></i> 复用此企划</a>
+			<a class="alb-btn alb-btn-sm" href="<?php echo url('album');?>"><i class="icon-magic"></i> 再策划一张</a>
+			<button type="button" class="alb-btn alb-btn-sm" id="alb_copy"><i class="icon-copy"></i> 复制 Markdown</button>
+			<?php if($alb_can_post) { ?>
+			<button type="button" class="alb-btn alb-btn-sm alb-btn-primary" id="alb_post"><i class="icon-share"></i> 晒到论坛</button>
+			<?php } ?>
+			<?php if($is_owner) { ?>
+			<button type="button" class="alb-btn alb-btn-sm" id="alb_toggle_public"><i class="icon-globe"></i> <?php echo intval($plan['is_public']) ? '设为私密' : '公开到广场';?></button>
+			<button type="button" class="alb-btn alb-btn-sm alb-btn-danger" id="alb_delete"><i class="icon-trash"></i> 删除</button>
+			<?php } ?>
+		</div>
+	</div>
+
+	<?php if(!empty($meta['positioning'])) { ?>
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">定位与制作方式</div>
+		<div class="alb-prose"><?php echo nl2br(alb_h($meta['positioning']));?></div>
+	</div>
+	<?php } ?>
+
+	<?php if(!empty($plan['concept'])) { ?>
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">一、概念内核</div>
+		<div class="alb-prose"><?php echo nl2br(alb_h($plan['concept']));?></div>
+	</div>
+	<?php } ?>
+
+	<?php if(!empty($plan['story'])) { ?>
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">二、叙事线与情绪弧线</div>
+		<div class="alb-prose"><?php echo nl2br(alb_h($plan['story']));?></div>
+		<?php if(!empty($meta['mood_curve'])) { ?>
+		<div class="alb-mood-curve"><i class="icon icon-random"></i> <?php echo alb_h($meta['mood_curve']);?></div>
+		<?php } ?>
+	</div>
+	<?php } ?>
+
+	<?php if(!empty($meta['sound_design']) || !empty($meta['avoid']) || !empty($meta['references'])) { ?>
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">三、音乐定位与声音设计</div>
+		<?php if(!empty($meta['sound_design'])) { ?>
+		<ul class="alb-bullets">
+			<?php foreach($meta['sound_design'] as $s) { ?><li><?php echo alb_h($s);?></li><?php } ?>
+		</ul>
+		<?php } ?>
+		<?php if(!empty($meta['avoid'])) { ?>
+		<div class="alb-subhead">明确不做</div>
+		<ul class="alb-bullets alb-bullets-avoid">
+			<?php foreach($meta['avoid'] as $s) { ?><li><?php echo alb_h($s);?></li><?php } ?>
+		</ul>
+		<?php } ?>
+		<?php if(!empty($meta['references'])) { ?>
+		<div class="alb-subhead">参考</div>
+		<div class="alb-refs"><?php foreach($meta['references'] as $s) { ?><span class="alb-tag"><?php echo alb_h($s);?></span> <?php } ?></div>
+		<?php } ?>
+		<?php if(!empty($plan['palette'])) { ?>
+		<div class="alb-subhead">关键词</div>
+		<div class="alb-track-tags"><?php foreach($plan['palette'] as $w) { ?><span class="alb-tag"><?php echo alb_h($w);?></span><?php } ?></div>
+		<?php } ?>
+	</div>
+	<?php } ?>
+
+	<?php if(!empty($info['english']) || !empty($info['lead_track']) || !empty($info['duration']) || !empty($info['motif_words'])) { ?>
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">四、专辑信息</div>
+		<div class="alb-kv">
+			<?php if(!empty($info['english'])) { ?><div class="alb-kv-item"><span class="k">英文名</span><span class="v"><?php echo alb_h($info['english']);?></span></div><?php } ?>
+			<?php if(!empty($info['lead_track'])) { ?><div class="alb-kv-item"><span class="k">首波主打</span><span class="v"><?php echo alb_h($info['lead_track']);?></span></div><?php } ?>
+			<?php if(!empty($info['duration'])) { ?><div class="alb-kv-item"><span class="k">时长预估</span><span class="v"><?php echo alb_h($info['duration']);?></span></div><?php } ?>
+			<?php if(!empty($info['motif_words'])) { ?><div class="alb-kv-item"><span class="k">母题词</span><span class="v"><?php echo alb_h(implode(' / ', $info['motif_words']));?></span></div><?php } ?>
+		</div>
+	</div>
+	<?php } ?>
+
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">五、曲目与叙事结构</div>
+		<?php if(empty($plan['tracks'])) { ?>
+		<p class="text-muted">曲目表为空。</p>
+		<?php } else { ?>
+		<div class="alb-table-wrap">
+			<table class="alb-table">
+				<thead><tr><th>#</th><th>曲名</th><th>场景</th><th>BPM</th><th>调</th><th>功能</th></tr></thead>
+				<tbody>
+					<?php foreach($plan['tracks'] as $t) { ?>
+					<tr>
+						<td class="c-no"><?php echo sprintf('%02d', intval($t['no']));?></td>
+						<td class="c-title"><?php echo alb_h($t['title']);?></td>
+						<td><?php echo alb_h($t['scene']);?></td>
+						<td class="c-mono"><?php echo alb_h($t['bpm']);?></td>
+						<td class="c-mono"><?php echo alb_h($t['key']);?></td>
+						<td><?php echo alb_h($t['function']);?></td>
+					</tr>
+					<?php } ?>
+				</tbody>
+			</table>
+		</div>
+		<?php } ?>
+	</div>
+
+	<div class="alb-card">
+		<div class="alb-section-title" style="margin-top:0;">六、曲目详情</div>
+		<?php foreach((array)$plan['tracks'] as $t) { ?>
+		<div class="alb-track" data-no="<?php echo intval($t['no']);?>">
+			<div class="alb-track-head">
+				<span class="alb-track-no"><?php echo sprintf('%02d', intval($t['no']));?></span>
+				<h3 class="alb-track-title"><?php echo alb_h($t['title']);?><?php if(!empty($t['scene'])) { ?> <small class="alb-track-scene">· <?php echo alb_h($t['scene']);?></small><?php } ?></h3>
+			</div>
+			<div class="alb-track-tags">
+				<?php if($t['style'] !== '') { ?><span class="alb-tag"><?php echo alb_h($t['style']);?></span><?php } ?>
+				<?php if($t['mood'] !== '') { ?><span class="alb-tag"><?php echo alb_h($t['mood']);?></span><?php } ?>
+				<?php if($t['bpm'] !== '') { ?><span class="alb-tag">BPM <?php echo alb_h($t['bpm']);?></span><?php } ?>
+				<?php if($t['key'] !== '') { ?><span class="alb-tag"><?php echo alb_h($t['key']);?></span><?php } ?>
+			</div>
+			<?php if(!empty($t['function'])) { ?><div class="alb-track-func"><i class="icon icon-flag"></i> <?php echo alb_h($t['function']);?></div><?php } ?>
+			<?php if($t['summary'] !== '') { ?><div class="alb-track-summary"><?php echo nl2br(alb_h($t['summary']));?></div><?php } ?>
+			<?php if($t['hook'] !== '') { ?><div class="alb-track-hook">Hook：<?php echo alb_h($t['hook']);?></div><?php } ?>
+			<div class="alb-lyric-box">
+				<?php if(!empty($t['lyric'])) { ?>
+				<div class="alb-lyric"><?php echo alb_h($t['lyric']);?></div>
+				<?php } elseif($is_owner || $gid == 1) { ?>
+				<div style="margin-top:10px;">
+					<button type="button" class="alb-btn alb-btn-sm alb-gen-lyric" data-no="<?php echo intval($t['no']);?>">
+						<i class="icon-music"></i> 生成完整歌词（<?php echo intval(my_album_cost('lyric_one', $setting));?> <?php echo alb_h($alb_unit);?>）
+					</button>
+				</div>
+				<?php } ?>
+			</div>
+		</div>
+		<?php } ?>
+	</div>
+</div>
+
+<textarea id="alb_md" class="d-none"><?php echo alb_h($markdown);?></textarea>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function() {
+	var endpoint = '<?php echo url('album');?>';
+	var planId = <?php echo intval($plan['id']);?>;
+
+	$('#alb_copy').on('click', function() {
+		var ta = document.getElementById('alb_md');
+		var done = function(){ window.MyNotice ? MyNotice.success('已复制到剪贴板') : alert('已复制'); };
+		if(navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(ta.value).then(done, function(){ ta.classList.remove('d-none'); ta.select(); document.execCommand('copy'); ta.classList.add('d-none'); done(); });
+		} else {
+			ta.classList.remove('d-none'); ta.select(); document.execCommand('copy'); ta.classList.add('d-none'); done();
+		}
+	});
+
+	<?php if($is_owner) { ?>
+	$('#alb_toggle_public').on('click', function() {
+		$.xpost(endpoint, {action:'public', id:planId, public: <?php echo intval($plan['is_public']) ? 0 : 1;?>}, function(code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : alert(message);
+			if(code == 0) setTimeout(function(){ location.reload(); }, 600);
+		});
+	});
+	$('#alb_delete').on('click', function() {
+		if(!confirm('确定删除该企划？不可恢复。')) return;
+		$.xpost(endpoint, {action:'delete', id:planId}, function(code, message) {
+			if(code == 0) { window.MyNotice ? MyNotice.success(message) : 0; setTimeout(function(){ location.href = '<?php echo url('my-albums');?>'; }, 600); }
+			else { window.MyNotice ? MyNotice.error(message) : alert(message); }
+		});
+	});
+	<?php } ?>
+
+	<?php if($alb_can_post) { ?>
+	$('#alb_post').on('click', function() {
+		var jbtn = $(this);
+		jbtn.prop('disabled', true);
+		$.xpost(endpoint, {action:'post_thread', id:planId}, function(code, message) {
+			if(code == 0 && typeof message === 'string') { location.href = message; }
+			else { window.MyNotice ? MyNotice.error(message) : alert(message); jbtn.prop('disabled', false); }
+		});
+	});
+	<?php } ?>
+
+	$('.alb-gen-lyric').on('click', function() {
+		var jbtn = $(this);
+		var no = jbtn.data('no');
+		jbtn.prop('disabled', true).text('生成中…');
+		$.xpost(endpoint, {action:'lyric', id:planId, no:no}, function(code, message) {
+			if(code == 0 && message && message.lyric) {
+				var $box = jbtn.closest('.alb-lyric-box');
+				$box.html($('<div>').addClass('alb-lyric').text(message.lyric));
+				window.MyNotice ? MyNotice.success('歌词已生成并保存') : 0;
+			} else {
+				var msg = (message && message.length) ? message : '生成失败，请重试';
+				window.MyNotice ? MyNotice.error(msg) : alert(msg);
+				jbtn.prop('disabled', false).html('<i class="icon-music"></i> 重新生成歌词');
+			}
+		});
+	});
+});
+</script>

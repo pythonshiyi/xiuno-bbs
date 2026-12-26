@@ -1,0 +1,117 @@
+<?php
+if(!function_exists('theme_resonance_setting')) {
+	include_once APP_PATH.'plugin/theme_resonance/model/theme.func.php';
+}
+$theme_setting = theme_resonance_setting();
+
+$enable_back_to_top       = !empty($theme_setting['enable_back_to_top']);
+$enable_mobile_nav        = !empty($theme_setting['enable_mobile_nav']);
+$logo_url                 = isset($theme_setting['logo_url']) ? $theme_setting['logo_url'] : '';
+$mobile_toolbox_url       = theme_resonance_url_filter(isset($theme_setting['mobile_toolbox_url']) ? $theme_setting['mobile_toolbox_url'] : '');
+$enable_view_modes        = !empty($theme_setting['enable_view_modes']);
+$enable_lightbox          = !empty($theme_setting['enable_lightbox']);
+$enable_reading_progress  = !empty($theme_setting['enable_reading_progress']);
+$enable_code_copy         = !empty($theme_setting['enable_code_copy']);
+$enable_personalize       = !empty($theme_setting['enable_personalize']);
+$enable_command           = !empty($theme_setting['enable_command']);
+$enable_video_facade      = !empty($theme_setting['enable_video_facade']);
+$enable_instant_nav       = !empty($theme_setting['enable_instant_nav']);
+$enable_reading_mode      = !empty($theme_setting['enable_reading_mode']);
+$enable_highlight         = !empty($theme_setting['enable_highlight']);
+$enable_link_preview      = !empty($theme_setting['enable_link_preview']);
+$enable_v6_skin           = !empty($theme_setting['enable_v6_skin']);
+$enable_covers            = !empty($theme_setting['enable_covers']);
+$enable_motion            = !empty($theme_setting['enable_motion']);
+$enable_ai_summary        = !empty($theme_setting['enable_ai_summary']);
+$ai_summary_auto          = !empty($theme_setting['ai_summary_auto']);
+$enable_rss               = !empty($theme_setting['enable_rss']);
+$enable_pwa               = !empty($theme_setting['enable_pwa']);
+$default_thread_view      = isset($theme_setting['default_thread_view']) ? $theme_setting['default_thread_view'] : 'list';
+in_array($default_thread_view, array('list', 'cards', 'compact'), TRUE) OR $default_thread_view = 'list';
+
+// 侧栏布局排序为管理员专属功能：仅 gid=1（管理员组）可见排序入口。
+$is_admin = (isset($gid) && intval($gid) === 1);
+?>
+
+<?php if($enable_back_to_top) { ?>
+<div id="back-to-top" role="button" tabindex="0" aria-label="回到页面顶部" title="回到顶部">
+	<i class="icon-arrow-up" aria-hidden="true"></i>
+</div>
+<?php } ?>
+
+<?php if($enable_mobile_nav) { ?>
+<div id="theme-fab" class="theme-fab d-md-none" role="button" tabindex="0" aria-label="切换深色 / 浅色主题" title="切换主题" aria-pressed="false">
+	<i class="icon-moon-o" id="theme-fab-icon" aria-hidden="true"></i>
+</div>
+<nav class="mobile-bottom-nav d-md-none" aria-label="移动端底部导航">
+	<a href="./" class="nav-item <?php echo $route == 'index' ? 'active' : ''; ?>" aria-label="首页">
+		<i class="icon-home" aria-hidden="true"></i>
+		<span>首页</span>
+	</a>
+	<?php if($mobile_toolbox_url !== '') { ?>
+	<a href="<?php echo htmlspecialchars($mobile_toolbox_url, ENT_QUOTES); ?>" class="nav-item <?php echo $route == 'aimusic' ? 'active' : ''; ?>" aria-label="工具箱">
+		<i class="icon-wrench" aria-hidden="true"></i>
+		<span>工具箱</span>
+	</a>
+	<?php } ?>
+	<a href="<?php echo url('thread-create-'.$fid); ?>" class="nav-item center-btn" aria-label="发布新帖">
+		<span class="plus-icon"><i class="icon-plus" aria-hidden="true"></i></span>
+	</a>
+	<?php $is_my = ($route == 'my'); $is_my_thread = ($is_my && !empty($action) && $action == 'thread'); ?>
+	<a href="<?php echo url('my-thread'); ?>" class="nav-item <?php echo $is_my_thread ? 'active' : ''; ?>" aria-label="我的帖子">
+		<i class="icon-comment" aria-hidden="true"></i>
+		<span>帖子</span>
+	</a>
+	<a href="<?php echo url('my'); ?>" class="nav-item <?php echo ($is_my && !$is_my_thread) ? 'active' : ''; ?>" aria-label="个人中心">
+		<i class="icon-user" aria-hidden="true"></i>
+		<span>我的</span>
+	</a>
+</nav>
+<?php } ?>
+
+<script>
+window.RESONANCE = {
+	logoUrl: <?php echo json_encode($logo_url); ?>,
+	backToTop: <?php echo $enable_back_to_top ? 'true' : 'false'; ?>,
+	isAdmin: <?php echo $is_admin ? 'true' : 'false'; ?>,
+	viewModes: <?php echo $enable_view_modes ? 'true' : 'false'; ?>,
+	defaultView: <?php echo json_encode($default_thread_view); ?>,
+	lightbox: <?php echo $enable_lightbox ? 'true' : 'false'; ?>,
+	readingProgress: <?php echo $enable_reading_progress ? 'true' : 'false'; ?>,
+	codeCopy: <?php echo $enable_code_copy ? 'true' : 'false'; ?>,
+	personalize: <?php echo $enable_personalize ? 'true' : 'false'; ?>,
+	command: <?php echo $enable_command ? 'true' : 'false'; ?>,
+	videoFacade: <?php echo $enable_video_facade ? 'true' : 'false'; ?>,
+	instantNav: <?php echo $enable_instant_nav ? 'true' : 'false'; ?>,
+	readingMode: <?php echo $enable_reading_mode ? 'true' : 'false'; ?>,
+	highlight: <?php echo $enable_highlight ? 'true' : 'false'; ?>,
+	linkPreview: <?php echo $enable_link_preview ? 'true' : 'false'; ?>,
+	v6: <?php echo $enable_v6_skin ? 'true' : 'false'; ?>,
+	covers: <?php echo $enable_covers ? 'true' : 'false'; ?>,
+	motion: <?php echo $enable_motion ? 'true' : 'false'; ?>,
+	aiSummary: <?php echo $enable_ai_summary ? 'true' : 'false'; ?>,
+	aiAuto: <?php echo $ai_summary_auto ? 'true' : 'false'; ?>,
+	rss: <?php echo $enable_rss ? 'true' : 'false'; ?>,
+	pwa: <?php echo $enable_pwa ? 'true' : 'false'; ?>,
+	uid: <?php echo intval($uid); ?>
+};
+window.RESONANCE_CONFIG = window.RESONANCE; // 向后兼容别名
+</script>
+<script src="<?php echo htmlspecialchars(theme_resonance_asset_url('plugin/theme_resonance/view/js/resonance.js'), ENT_QUOTES); ?>" defer></script>
+<?php
+// 按页面类型加载附加脚本包，减小首屏 JS
+$rsn_page_bundle = '';
+if (isset($route)) {
+	if ($route === 'thread') {
+		$rsn_page_bundle = 'content';
+	} elseif (in_array($route, array('index', 'forum'), TRUE)) {
+		$rsn_page_bundle = 'list';
+	}
+}
+if ($rsn_page_bundle !== '') {
+	$rsn_page_js = 'plugin/theme_resonance/view/js/resonance.' . $rsn_page_bundle . '.js';
+	if (is_file(APP_PATH . $rsn_page_js)) {
+		echo '<script src="' . htmlspecialchars(theme_resonance_asset_url($rsn_page_js), ENT_QUOTES) . '" defer></script>' . "\n";
+	}
+}
+?>

@@ -1,0 +1,14 @@
+{
+    "name": "xiuno-bbs",
+    "version": "4.0.7",
+    "private": true,
+    "description": "Xiuno BBS 4.0.7 社区维护版（现代化改造）— 前端资源构建",
+    "scripts": {
+        "install:esbuild": "bash tools/install-esbuild.sh",
+        "build": "bash tools/build-assets.sh",
+        "ci": "bash tools/ci.sh"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.2"
+    }
+}

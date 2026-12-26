@@ -1,0 +1,15 @@
+/* ============================== 09 · POSTS ============================== */
+.card-postlist .card-body{ padding:0 !important; }
+.card-postlist .postlist{ display:flex; flex-direction:column; gap:14px; }
+.card-postlist li.media{
+	background:var(--bg-card); border:1px solid var(--border-color);
+	border-radius:var(--radius-lg); padding:16px 18px;
+	transition:border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.card-postlist li.media:hover{ border-color:var(--hover-highlight); box-shadow:var(--shadow-sm); }
+.avatar-3{ width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--border-color); }
+.message{ font-size:1.02rem; line-height:1.85; color:var(--text-main); }
+.message img{ border-radius:10px; }
+.floor-parent .floor{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; margin-right:3px; border-radius:6px; background:var(--bg-input); font-size:.75rem; font-weight:600; color:var(--text-muted); }
+.post.newpost .message textarea{ min-height:120px; }
+

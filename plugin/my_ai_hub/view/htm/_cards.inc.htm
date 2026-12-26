@@ -1,0 +1,43 @@
+<?php
+// 复用卡片网格：需要 $list, $acts, $ccnt, $users；hub_h 由调用方或此处兜底定义
+if(!function_exists('hub_h')) { function hub_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+?>
+<div class="hub-grid">
+	<?php foreach((array)$list as $it) {
+		$hid = intval($it['id']);
+		$tm = my_ai_hub_type_meta($it['type']);
+		$au = isset($users[$it['uid']]) ? $users[$it['uid']] : array();
+		$uname = isset($au['username']) ? $au['username'] : ('用户#'.$it['uid']);
+		$hue = my_ai_hub_hue($hid);
+		$like = isset($acts['like'][$hid]) ? $acts['like'][$hid] : 0;
+		$fav  = isset($acts['fav'][$hid]) ? $acts['fav'][$hid] : 0;
+		$cm   = isset($ccnt[$hid]) ? $ccnt[$hid] : 0;
+		$liked = !empty($acts['mine'][$hid]['like']);
+		$faved = !empty($acts['mine'][$hid]['fav']);
+	?>
+	<div class="hub-card" data-hid="<?php echo $hid;?>">
+		<a class="hub-cover" style="--hub-hue:<?php echo $hue;?>" href="<?php echo url('plaza-view-'.$hid);?>">
+			<span class="hub-cover-wave"><i></i><i></i><i></i><i></i><i></i></span>
+			<i class="<?php echo hub_h($tm['icon']);?> hub-cover-glyph"></i>
+			<span class="hub-type-badge"><?php echo hub_h($tm['name']);?></span>
+		</a>
+		<div class="hub-card-body">
+			<a class="hub-card-title" href="<?php echo url('plaza-view-'.$hid);?>"><?php echo hub_h($it['title']);?></a>
+			<?php if(!empty($it['summary'])) { ?><div class="hub-card-summary"><?php echo hub_h(my_ai_hub_clip($it['summary'], 90));?></div><?php } ?>
+			<?php if(!empty($it['tags'])) { ?>
+			<div class="hub-card-tags"><?php foreach(array_slice($it['tags'],0,4) as $tg) { ?><span class="hub-tag"><?php echo hub_h($tg);?></span><?php } ?></div>
+			<?php } ?>
+			<div class="hub-card-meta">
+				<span><i class="icon-user"></i> <?php echo hub_h($uname);?></span>
+				<span><i class="icon-clock-o"></i> <?php echo date('Y-m-d', intval($it['create_date']));?></span>
+			</div>
+			<div class="hub-card-actions">
+				<a href="javascript:void(0);" class="hub-act hub-like<?php echo $liked ? ' is-active' : '';?>" data-id="<?php echo $hid;?>" aria-label="点赞"><i class="icon-thumbs-up"></i> <span class="cnt"><?php echo intval($like);?></span></a>
+				<a href="javascript:void(0);" class="hub-act hub-fav<?php echo $faved ? ' is-active' : '';?>" data-id="<?php echo $hid;?>" aria-label="收藏"><i class="icon-star"></i> <span class="cnt"><?php echo intval($fav);?></span></a>
+				<a class="hub-act" href="<?php echo url('plaza-view-'.$hid);?>" aria-label="评论"><i class="icon-comment-o"></i> <span class="cnt"><?php echo intval($cm);?></span></a>
+				<span class="hub-act hub-view"><i class="icon-eye"></i> <span class="cnt"><?php echo intval($it['views']);?></span></span>
+			</div>
+		</div>
+	</div>
+	<?php } ?>
+</div>

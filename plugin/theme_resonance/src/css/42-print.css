@@ -1,0 +1,20 @@
+/* ============================== 42 · PRINT (打印样式) ==============================
+   帖子/列表打印时去除导航与浮层，突出正文与链接。 */
+@media print{
+	header.navbar,.secondary-navbar,.mobile-bottom-nav,.rsn-fab,.rsn-panel,
+	#back-to-top,#rsn-progress,#rsn-nav-loading,.rsn-toc,.rsn-lb,.rsn-cmd,
+	.aside,.side-cta,#footer,.rsn-read-tools,.rsn-ai,.breadcrumb{ display:none !important; }
+
+	body{ background:#fff !important; color:#000 !important; }
+	main#body{ padding:0 !important; }
+	.row{ display:block !important; }
+	.main{ width:100% !important; max-width:100% !important; flex:0 0 100% !important; }
+	.card,.card-thread,.card-postlist{ border:0 !important; box-shadow:none !important; margin:0 !important; }
+	.card-body{ padding:0 !important; }
+	.message{ font-size:12pt; line-height:1.6; }
+	.message a{ color:#000 !important; text-decoration:underline; }
+	.message a[href]::after{ content:" (" attr(href) ")"; font-size:9pt; color:#555; }
+	.thread-cover{ display:none !important; }
+	h1,h2,h3{ page-break-after:avoid; }
+	img,pre,blockquote,table{ page-break-inside:avoid; }
+}

@@ -1,0 +1,10 @@
+{
+    "name": "AI 异步任务队列",
+    "brief": "为 AI 长任务（专辑企划/批量歌词、灵感炼丹）提供后台异步队列、任务状态查询与自动 worker，避免长时间占用前台请求。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": ["my_ai_core"]
+}
