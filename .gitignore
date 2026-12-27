@@ -57,3 +57,7 @@ Thumbs.db
 /ads.txt
 /robots.txt
 /docs/internal/
+
+# ===== Python cache =====
+__pycache__/
+*.pyc

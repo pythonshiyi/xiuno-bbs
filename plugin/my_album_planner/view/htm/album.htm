@@ -29,7 +29,7 @@ $alb_lang_options = array('中文', '英文', '日语', '粤语', '中英双语'
 			<div class="alb-card">
 				<h2 class="alb-card-title"><i class="icon-magic"></i> 策划新专辑</h2>
 				<?php if($uid) { ?>
-				<?php if(!empty($reuse_plan)) { ?><div class="alb-hint" style="margin-bottom:10px;color:#4f46e5"><i class="icon-refresh"></i> 已载入历史企划「<?php echo alb_h($reuse_plan['title']);?>」的主题与设定，可直接修改后重新生成。</div><?php } ?>
+				<?php if(!empty($reuse_plan)) { ?><div class="alb-hint" style="margin-bottom:10px;color:var(--accent-primary)"><i class="icon-refresh"></i> 已载入历史企划「<?php echo alb_h($reuse_plan['title']);?>」的主题与设定，可直接修改后重新生成。</div><?php } ?>
 				<form id="alb_form" action="<?php echo url('album');?>" method="post">
 					<input type="hidden" name="action" value="generate">
 					<div class="alb-field">

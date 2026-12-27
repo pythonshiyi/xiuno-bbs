@@ -10,6 +10,17 @@
 	function curTid() { return (location.search.match(/thread-(\d+)/) || [])[1] || ''; }
 	function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
+	function placeToc(toc) {
+		if (!toc) return;
+		var slot = A.$('#rsn-toc-slot');
+		var wide = window.matchMedia && window.matchMedia('(min-width: 992px)').matches;
+		if (wide && slot) {
+			if (toc.parentNode !== slot) slot.appendChild(toc);
+		} else if (toc.parentNode !== document.body) {
+			document.body.appendChild(toc);
+		}
+	}
+
 	// 窄屏：目录作为抽屉；宽屏：目录常驻
 	function tocOpen(on) {
 		document.documentElement.classList.toggle('rsn-toc-open', on);
@@ -70,7 +81,7 @@
 			A.each(list, function (item) { tocIO.observe(item.el); });
 		}
 		toc.setAttribute('data-tid', curTid());
-		document.body.appendChild(toc);
+		placeToc(toc);
 		return toc;
 	}
 
@@ -94,7 +105,9 @@
 		btn.title = '隐藏侧栏与其他干扰，专注正文';
 		A.on(btn, 'click', function () { setReading(!document.documentElement.classList.contains('rsn-reading')); });
 		tools.appendChild(btn);
-		card.insertBefore(tools, card.firstChild);
+		var host = A.$('#rsn-thread-tools');
+		if (host) host.appendChild(tools);
+		else card.insertBefore(tools, card.firstChild);
 		return tools;
 	}
 
@@ -135,6 +148,11 @@
 			}
 			var sameThread = staleToc && staleToc.getAttribute('data-tid') === curTid();
 			if (staleToc && !sameThread) staleToc.remove();
+			if (sameThread) placeToc(staleToc);
+			if (!A._tocResizeWired) {
+				A._tocResizeWired = true;
+				A.on(window, 'resize', function () { placeToc(A.$('.rsn-toc')); });
+			}
 
 			var tools = ensureTools(card);
 			var msg = card.querySelector('.message');

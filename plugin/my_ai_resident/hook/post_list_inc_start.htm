@@ -1,0 +1,9 @@
+<?php
+if(function_exists('my_ai_resident_preload') && !empty($postlist)) {
+	$airs_pre_uids = array();
+	foreach($postlist as $airs_p) {
+		if(!empty($airs_p['uid'])) $airs_pre_uids[] = intval($airs_p['uid']);
+	}
+	my_ai_resident_preload($airs_pre_uids);
+}
+?>

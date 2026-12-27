@@ -13,7 +13,7 @@ if(function_exists('my_ai_hub_setting')) {
 ?>
 <div class="hub-home-feat" style="margin-bottom:16px">
 	<div class="hub-home-feat-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-		<div style="font-weight:800;font-size:1.05rem"><i class="icon-star"></i> 编辑精选 <span class="text-muted small fw-normal" style="font-weight:400">· 社区 AI 创作精选</span></div>
+		<div style="font-family:var(--font-serif);font-weight:700;font-size:1.05rem"><i class="icon-star"></i> 编辑精选 <span class="text-muted small fw-normal" style="font-weight:400;font-family:var(--font-sans)">· 社区 AI 创作精选</span></div>
 		<a class="small hub-home-more" href="<?php echo url('plaza');?>">进入内容广场 <i class="icon-angle-right"></i></a>
 	</div>
 	<div class="hub-home-feat-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
@@ -22,10 +22,10 @@ if(function_exists('my_ai_hub_setting')) {
 			$fau = isset($feat_users[intval($fi['uid'])]) ? $feat_users[intval($fi['uid'])] : array();
 			$fname = isset($fau['username']) ? $fau['username'] : '创作者';
 		?>
-		<a href="<?php echo url('plaza-view-'.intval($fi['id']));?>" style="display:block;text-decoration:none;color:inherit;border:1px solid rgba(99,102,241,.18);border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,rgba(99,102,241,.07),rgba(139,92,246,.04));transition:transform .15s,box-shadow .15s">
-			<span style="display:inline-flex;align-items:center;gap:6px;font-size:.76rem;color:#6366f1;font-weight:600"><i class="<?php echo htmlspecialchars($ftm['icon'], ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($ftm['name'], ENT_QUOTES);?></span>
+		<a href="<?php echo url('plaza-view-'.intval($fi['id']));?>" style="display:block;text-decoration:none;color:inherit;border:1px solid var(--border-color);border-radius:6px;padding:12px 14px;background:var(--bg-card)">
+			<span style="display:inline-flex;align-items:center;gap:6px;font-size:.76rem;color:var(--accent-primary);font-weight:500;font-family:var(--font-mono);letter-spacing:.02em"><i class="<?php echo htmlspecialchars($ftm['icon'], ENT_QUOTES);?>"></i> <?php echo htmlspecialchars($ftm['name'], ENT_QUOTES);?></span>
 			<div style="font-weight:700;font-size:.94rem;margin:6px 0 4px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><?php echo htmlspecialchars($fi['title'], ENT_QUOTES);?></div>
-			<div style="font-size:.76rem;color:#94a3b8;display:flex;justify-content:space-between;gap:8px"><span><i class="icon-user"></i> <?php echo htmlspecialchars($fname, ENT_QUOTES);?></span><span><i class="icon-eye"></i> <?php echo intval($fi['views']);?></span></div>
+			<div style="font-size:.76rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px"><span><i class="icon-user"></i> <?php echo htmlspecialchars($fname, ENT_QUOTES);?></span><span><i class="icon-eye"></i> <?php echo intval($fi['views']);?></span></div>
 		</a>
 		<?php } ?>
 	</div>

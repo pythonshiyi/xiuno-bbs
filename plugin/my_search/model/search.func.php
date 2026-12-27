@@ -42,17 +42,29 @@ if(!function_exists('my_search_clean_q')) {
 		return my_search_hl($text, $q);
 	}
 
-	// 论坛主题：标题 + 首帖内容，权限过滤
-	function my_search_threads($q, $gid, $limit = 300) {
+	// 论坛主题：标题 + 首帖内容，权限过滤；支持社区类型/状态/标签筛选
+	function my_search_threads($q, $gid, $limit = 300, $filters = array()) {
 		global $db, $forumlist;
 		if(empty($db)) return array();
 		$tp = $db->tablepre;
 		$like = addslashes($q);
 		$limit = max(1, min(500, intval($limit)));
-		$rows = db_sql_find("SELECT t.tid,t.fid,t.uid,t.subject,t.create_date,t.last_date,t.posts,t.views,t.top,p.message AS first_message
+		$extra_sql = '';
+		$type = isset($filters['type']) ? trim((string)$filters['type']) : '';
+		if($type !== '' && function_exists('my_community_types') && isset(my_community_types()[$type])) $extra_sql .= " AND m.`type`='".addslashes($type)."'";
+		$status = isset($filters['status']) ? trim((string)$filters['status']) : '';
+		if($status !== '' && function_exists('my_community_statuses') && isset(my_community_statuses()[$status])) $extra_sql .= " AND m.`status`='".addslashes($status)."'";
+		$tag = isset($filters['tag']) ? trim((string)$filters['tag']) : '';
+		if($tag !== '' && function_exists('my_community_clean_tag')) {
+			$tag = my_community_clean_tag($tag);
+			if($tag !== '') $extra_sql .= " AND FIND_IN_SET('".addslashes($tag)."', m.`tags`)>0";
+		}
+		if(!empty($filters['unanswered'])) $extra_sql .= " AND t.`posts`=0";
+		$rows = db_sql_find("SELECT t.tid,t.fid,t.uid,t.subject,t.create_date,t.last_date,t.posts,t.views,t.top,p.message AS first_message,m.type AS mc_type,m.status AS mc_status,m.tags AS mc_tags,m.featured AS mc_featured
 			FROM `{$tp}thread` t
 			LEFT JOIN `{$tp}post` p ON p.tid=t.tid AND p.isfirst=1
-			WHERE t.subject LIKE '%{$like}%' OR p.message LIKE '%{$like}%'
+			LEFT JOIN `{$tp}thread_meta` m ON m.tid=t.tid
+			WHERE (t.subject LIKE '%{$like}%' OR p.message LIKE '%{$like}%') {$extra_sql}
 			ORDER BY t.last_date DESC LIMIT {$limit}");
 		$rows = is_array($rows) ? $rows : array();
 		$out = array();
@@ -72,6 +84,7 @@ if(!function_exists('my_search_clean_q')) {
 			$r['title_hl']   = my_search_hl($r['subject'], $q);
 			$r['snippet']    = my_search_snippet(isset($r['first_message']) ? $r['first_message'] : $r['subject'], $q, 150);
 			$r['url']        = url('thread-'.intval($r['tid']));
+			$r['mc_tags']    = !empty($r['mc_tags']) ? array_values(array_filter(explode(',', $r['mc_tags']))) : array();
 			unset($r['first_message']);
 		}
 		unset($r);
@@ -167,7 +180,7 @@ if(!function_exists('my_search_clean_q')) {
 	}
 
 	// 聚合执行：返回各类型 total 及按 type/page 切片后的结果
-	function my_search_run($q, $type = 'all', $gid = 0, $page = 1, $pagesize = 20) {
+	function my_search_run($q, $type = 'all', $gid = 0, $page = 1, $pagesize = 20, $thread_filters = array()) {
 		$q = my_search_clean_q($q);
 		$type = in_array($type, array('all', 'thread', 'plaza', 'music', 'user'), TRUE) ? $type : 'all';
 		$page = max(1, intval($page));
@@ -179,7 +192,7 @@ if(!function_exists('my_search_clean_q')) {
 		);
 		if($q === '') return $res;
 
-		$threads = my_search_threads($q, intval($gid), 500);
+		$threads = my_search_threads($q, intval($gid), 500, $thread_filters);
 		$plaza   = my_search_plaza($q, 500);
 		$music   = my_search_music($q, 500);
 		$users   = my_search_users($q, 100);

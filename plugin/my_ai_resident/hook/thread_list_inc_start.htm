@@ -1,0 +1,10 @@
+<?php
+if(function_exists('my_ai_resident_preload') && !empty($threadlist)) {
+	$airs_pre_uids = array();
+	foreach($threadlist as $airs_t) {
+		if(!empty($airs_t['uid'])) $airs_pre_uids[] = intval($airs_t['uid']);
+		if(!empty($airs_t['lastuid'])) $airs_pre_uids[] = intval($airs_t['lastuid']);
+	}
+	my_ai_resident_preload($airs_pre_uids);
+}
+?>

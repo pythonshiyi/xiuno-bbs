@@ -40,21 +40,10 @@
 		return h + '</ul>';
 	}
 
-	function related(list) {
-		if (!list || !list.length) return '';
-		var h = '<div class="rsn-ai-related"><span class="rsn-ai-related-title"><i class="icon-comments-o" aria-hidden="true"></i> 相关讨论</span><ul>';
-		list.forEach(function (r) {
-			if (!/^\d+$/.test(String(r.tid))) return;
-			h += '<li><a href="?thread-' + r.tid + '.htm">' + r.subject + '</a></li>';
-		});
-		return h + '</ul></div>';
-	}
-
 	function render(body, d) {
 		body.innerHTML = '<p class="rsn-ai-sum">' + d.summary + '</p>'
 			+ points(d.keypoints)
-			+ chips(d.tags)
-			+ related(d.related);
+			+ chips(d.tags);
 	}
 
 	A.island('ai-summary', {
@@ -79,9 +68,14 @@
 				+ '</div>'
 				+ '<div class="rsn-ai-body"><span class="rsn-ai-hint">滚动到此处后加载摘要…</span></div>';
 
-			var anchor = card.querySelector('.rsn-read-tools');
-			if (anchor && anchor.nextSibling) card.insertBefore(box, anchor.nextSibling);
-			else card.insertBefore(box, card.firstChild);
+			var slot = card.querySelector('.rsn-ai-slot');
+			if (slot) {
+				slot.appendChild(box);
+			} else {
+				var anchor = card.querySelector('.rsn-read-tools');
+				if (anchor && anchor.nextSibling) card.insertBefore(box, anchor.nextSibling);
+				else card.insertBefore(box, card.firstChild);
+			}
 
 			var body = box.querySelector('.rsn-ai-body');
 			var btn = box.querySelector('[data-ai-generate]');
@@ -618,6 +612,17 @@
 	function curTid() { return (location.search.match(/thread-(\d+)/) || [])[1] || ''; }
 	function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
+	function placeToc(toc) {
+		if (!toc) return;
+		var slot = A.$('#rsn-toc-slot');
+		var wide = window.matchMedia && window.matchMedia('(min-width: 992px)').matches;
+		if (wide && slot) {
+			if (toc.parentNode !== slot) slot.appendChild(toc);
+		} else if (toc.parentNode !== document.body) {
+			document.body.appendChild(toc);
+		}
+	}
+
 	// 窄屏：目录作为抽屉；宽屏：目录常驻
 	function tocOpen(on) {
 		document.documentElement.classList.toggle('rsn-toc-open', on);
@@ -678,7 +683,7 @@
 			A.each(list, function (item) { tocIO.observe(item.el); });
 		}
 		toc.setAttribute('data-tid', curTid());
-		document.body.appendChild(toc);
+		placeToc(toc);
 		return toc;
 	}
 
@@ -702,7 +707,9 @@
 		btn.title = '隐藏侧栏与其他干扰，专注正文';
 		A.on(btn, 'click', function () { setReading(!document.documentElement.classList.contains('rsn-reading')); });
 		tools.appendChild(btn);
-		card.insertBefore(tools, card.firstChild);
+		var host = A.$('#rsn-thread-tools');
+		if (host) host.appendChild(tools);
+		else card.insertBefore(tools, card.firstChild);
 		return tools;
 	}
 
@@ -743,6 +750,11 @@
 			}
 			var sameThread = staleToc && staleToc.getAttribute('data-tid') === curTid();
 			if (staleToc && !sameThread) staleToc.remove();
+			if (sameThread) placeToc(staleToc);
+			if (!A._tocResizeWired) {
+				A._tocResizeWired = true;
+				A.on(window, 'resize', function () { placeToc(A.$('.rsn-toc')); });
+			}
 
 			var tools = ensureTools(card);
 			var msg = card.querySelector('.message');

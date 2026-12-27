@@ -1,0 +1,279 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+
+<!--{hook thread_start.htm}-->
+
+<?php
+$rsn_words = function_exists('mb_strlen') ? mb_strlen(strip_tags((string)(isset($first['message_fmt']) ? $first['message_fmt'] : '')), 'UTF-8') : strlen(strip_tags((string)(isset($first['message_fmt']) ? $first['message_fmt'] : '')));
+$rsn_read_min = max(1, (int)ceil($rsn_words / 400));
+$rsn_pub_ts = !empty($thread['create_date']) ? intval($thread['create_date']) : 0;
+$rsn_pub_fmt = $rsn_pub_ts ? date('Y-m-d H:i', $rsn_pub_ts) : (isset($thread['create_date_fmt']) ? $thread['create_date_fmt'] : '');
+$rsn_pub_iso = $rsn_pub_ts ? date('c', $rsn_pub_ts) : '';
+$rsn_user_group = isset($thread['user']['groupname']) ? $thread['user']['groupname'] : '';
+?>
+
+<div class="row">
+	<div class="col-lg-9 main">
+		<div class="rsn-thread-topbar">
+			<div class="rsn-thread-crumb">
+				<!--{hook thread_breadcrumb_before.htm}-->
+				<?php if(empty($hide_breadcrumb)) { ?>
+				<ol class="breadcrumb d-none d-md-flex">
+					<li class="breadcrumb-item"><a href="./" aria-label="<?php echo lang('index_page');?>"><i class="icon-home"></i></a></li>
+					<li class="breadcrumb-item"><a href="<?php echo url("forum-$fid");?>"><?php echo $forum['name'];?></a></li>
+					<li class="breadcrumb-item active"><a href="<?php echo url("thread-$tid");?>" title="<?php echo lang('index_page');?>返回主题第一页"><?php echo $thread['subject'];?></a></li>
+					<!--{hook thread_breadcrumb.htm}-->
+				</ol>
+				<?php } ?>
+				<!--{hook thread_breadcrumb_after.htm}-->
+			</div>
+			<div class="rsn-thread-tools" id="rsn-thread-tools" aria-label="阅读工具"></div>
+		</div>
+
+		<article class="rsn-thread-sheet">
+			<div class="card card-thread rsn-thread-article">
+				<div class="card-body">
+					<header class="rsn-thread-head">
+						<div class="rsn-thread-main">
+							<!--{hook thread_subject_before.htm}-->
+							<!--{hook thread_subject_after.htm}-->
+							<h1 class="rsn-thread-title break-all">
+								<!--{hook thread_subject_start.htm}-->
+								<?php echo $thread['subject'];?>
+								<!--{hook thread_subject_end.htm}-->
+							</h1>
+							<?php if(!function_exists('my_community_get_meta') && !empty($forum['name'])) { ?>
+							<div class="rsn-thread-kicker"><a class="rsn-kicker-board" href="<?php echo url("forum-$fid");?>"><?php echo htmlspecialchars($forum['name'], ENT_QUOTES);?></a></div>
+							<?php } ?>
+							<div class="rsn-thread-byline">
+								<a class="rsn-thread-avatar" href="<?php echo url("user-$thread[uid]");?>" tabindex="-1" aria-label="<?php echo htmlspecialchars($thread['username'], ENT_QUOTES);?>">
+									<img src="<?php echo $thread['user_avatar_url'];?>" alt="<?php echo htmlspecialchars($thread['username'], ENT_QUOTES);?> 的头像">
+								</a>
+								<div class="rsn-thread-byline-main">
+									<div class="rsn-thread-authorline">
+										<a class="rsn-thread-author" href="<?php echo url("user-$thread[uid]");?>"><?php echo $thread['username'];?></a>
+										<!--{hook thread_username_before.htm}-->
+										<?php if($rsn_user_group !== '') { ?><span class="rsn-thread-group"><?php echo htmlspecialchars($rsn_user_group, ENT_QUOTES);?></span><?php } ?>
+										<!--{hook thread_user_username_after.htm}-->
+									</div>
+									<div class="rsn-thread-dateline">
+										<span class="rsn-date-item"><i class="icon-clock-o" aria-hidden="true"></i> <time datetime="<?php echo htmlspecialchars($rsn_pub_iso, ENT_QUOTES);?>"><?php echo htmlspecialchars($rsn_pub_fmt, ENT_QUOTES);?></time></span>
+										<span class="rsn-meta-dot" aria-hidden="true">·</span>
+										<span class="rsn-date-item"><i class="icon-book" aria-hidden="true"></i> 阅读 <?php echo intval($rsn_read_min);?> 分钟</span>
+										<span class="rsn-meta-dot rsn-byline-mobile-only" aria-hidden="true">·</span>
+										<span class="rsn-date-item rsn-byline-mobile-only">浏览 <?php echo intval($thread['views']);?></span>
+										<span class="rsn-meta-dot rsn-byline-mobile-only" aria-hidden="true">·</span>
+										<span class="rsn-date-item rsn-byline-mobile-only">回复 <?php echo intval($thread['posts']);?></span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</header>
+
+					<div class="rsn-ai-slot" id="rsn-ai-slot"></div>
+
+					<div class="message break-all rsn-thread-message" isfirst="1">
+					<?php if($page == 1) { ?>
+
+						<!--{hook thread_message_before.htm}-->
+						<?php echo $first['message_fmt'];?>
+						<!--{hook thread_message_after.htm}-->
+
+						<?php echo post_file_list_html($first['filelist']);?>
+						<!--{hook thread_filelist_after.htm}-->
+
+					<?php } else { ?>
+
+						<!--{hook thread_message_more_before.htm}-->
+						<p><a href="<?php echo url("thread-$tid");?>"><?php echo lang('view_thread_message');?></a></p>
+						<!--{hook thread_message_more_after.htm}-->
+
+					<?php } ?>
+					</div>
+
+					<!--{hook thread_plugin_before.htm}-->
+					<div class="plugin d-flex justify-content-center mt-3">
+						<!--{hook thread_plugin_body.htm}-->
+					</div>
+					<!--{hook thread_plugin_after.htm}-->
+
+					<footer class="rsn-thread-actionbar">
+						<div class="rsn-thread-interactions">
+							<!--{hook thread_views_after.htm}-->
+						</div>
+						<div class="rsn-thread-owner-actions">
+							<!--{hook thread_update_before.htm}-->
+							<?php if($allowupdate || $first['allowupdate']) { ?>
+							<a href="<?php echo url("post-update-$thread[firstpid]");?>" class="rsn-act post_update"><i class="icon-edit" aria-hidden="true"></i> <?php echo lang('edit');?></a>
+							<?php } ?>
+							<?php if($allowdelete || $first['allowdelete']) { ?>
+							<a data-href="<?php echo url("post-delete-$thread[firstpid]");?>" href="javascript:void(0);" class="rsn-act post_delete" isfirst="1"><i class="icon-remove" aria-hidden="true"></i> <?php echo lang('delete');?></a>
+							<?php } ?>
+							<!--{hook thread_delete_after.htm}-->
+						</div>
+					</footer>
+				</div>
+			</div>
+
+			<!--{hook thread_postlist_before.htm}-->
+			<section class="rsn-discussion" id="discussion" aria-label="讨论">
+				<header class="rsn-discussion-head">
+					<div class="rsn-discussion-title">
+						<b>讨论</b>
+						<span class="rsn-discussion-count"><?php echo intval($thread['posts']);?></span>
+					</div>
+					<div class="rsn-discussion-tools">
+						<!--{hook thread_post_list_title_middle.htm}-->
+						<!--{hook thread_post_list_title_right.htm}-->
+					</div>
+				</header>
+
+				<ul class="list-unstyled postlist rsn-reply-list">
+					<?php include _include(APP_PATH.'view/htm/post_list.inc.htm'); ?>
+
+					<?php if(!empty($user)) { ?>
+					<li class="post newpost media rsn-reply rsn-reply-composer">
+						<div class="rsn-composer-head">
+							<div class="rsn-composer-title"><i class="icon-comment" aria-hidden="true"></i> 参与讨论</div>
+							<div class="rsn-composer-user">
+								<img class="avatar-3" src="<?php echo $user['avatar_url'];?>" alt="">
+								<span><?php echo htmlspecialchars($user['username'], ENT_QUOTES);?></span>
+								<span class="rsn-composer-floor" id="newfloor"><?php echo ($thread['posts'] + 2);?></span>
+							</div>
+						</div>
+						<div class="media-body">
+							<form action="<?php echo url("post-create-$tid-1");?>" method="post" id="quick_reply_form" class="d-block">
+							<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>" />
+								<input type="hidden" name="doctype" value="1" />
+								<input type="hidden" name="return_html" value="1" />
+								<input type="hidden" name="quotepid" value="0" />
+								<!--{hook thread_quick_reply_message_before.htm}-->
+								<div class="message mt-1">
+									<textarea class="form-control" placeholder="<?php echo lang('message');?>" name="message" id="message"></textarea>
+								</div>
+								<!--{hook thread_quick_reply_message_after.htm}-->
+								<div class="rsn-composer-foot">
+									<div class="rsn-composer-foot-left">
+										<!--{hook thread_quick_reply_left_start.htm}-->
+										<button type="submit" class="btn btn-primary rsn-reply-submit" id="submit" data-loading-text="<?php echo lang('submiting');?>..."><?php echo lang('post_create');?></button>
+										<!--{hook thread_quick_reply_left_end.htm}-->
+									</div>
+									<div class="rsn-composer-foot-right">
+										<!--{hook thread_quick_reply_right_start.htm}-->
+										<a class="rsn-advanced-reply" href="<?php echo url("post-create-$tid");?>" id="advanced_reply"><i class="icon-mail-forward" aria-hidden="true"></i> <?php echo lang('advanced_reply');?></a>
+										<!--{hook thread_quick_reply_right_end.htm}-->
+									</div>
+								</div>
+								<!--{hook thread_quick_reply_submit_after.htm}-->
+							</form>
+						</div>
+					</li>
+					<?php } else { ?>
+					<li class="post newpost rsn-reply rsn-reply-guest">
+						<div class="rsn-guest-prompt">
+							<span>登录后即可参与讨论、点赞与收藏。</span>
+							<a class="btn btn-primary btn-sm" href="<?php echo url('user-login');?>">登录</a>
+							<a class="rsn-guest-link" href="<?php echo url('user-create');?>">注册账号</a>
+						</div>
+					</li>
+					<?php } ?>
+				</ul>
+
+				<?php if($pagination) { ?>
+				<nav class="rsn-discussion-pagination" aria-label="分页"><ul class="pagination my-4 justify-content-center flex-wrap"><?php echo $pagination;?></ul></nav>
+				<?php }?>
+			</section>
+			<!--{hook thread_postlist_after.htm}-->
+
+			<div class="d-none threadlist"><input type="checkbox" name="modtid" value="<?php echo $thread['tid']; ?>" checked /></div>
+			<?php include _include(APP_PATH.'view/htm/thread_list_mod.inc.htm');?>
+
+			<!--{hook thread_page_after.htm}-->
+
+			<a role="button" class="rsn-thread-back" href="javascript:history.back();"><i class="icon-angle-left" aria-hidden="true"></i> <?php echo lang('back');?></a>
+		</article>
+	</div>
+	<div class="col-lg-3 d-none d-lg-block aside rsn-thread-rail">
+		<div class="rsn-thread-rail-sticky">
+			<div class="rsn-toc-slot" id="rsn-toc-slot"></div>
+			<section class="rsn-rail-card rsn-rail-info" aria-label="本文信息">
+				<h2 class="rsn-rail-title">本文信息</h2>
+				<dl class="rsn-rail-stats">
+					<div><dt>阅读</dt><dd><?php echo intval($rsn_read_min);?> 分钟</dd></div>
+					<div><dt>字数</dt><dd><?php echo number_format($rsn_words);?> 字</dd></div>
+					<div><dt>浏览</dt><dd><?php echo number_format(intval($thread['views']));?></dd></div>
+					<div><dt>回复</dt><dd><?php echo number_format(intval($thread['posts']));?></dd></div>
+				</dl>
+			</section>
+			<!--{hook thread_user_after.htm}-->
+		</div>
+	</div>
+</div>
+
+<!--{hook thread_end.htm}-->
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+
+<script>
+var jform = $('#quick_reply_form');
+var jsubmit = $('#submit');
+jform.on('submit', function() {
+	jform.reset();
+	jsubmit.button('loading');
+	var postdata = jform.serialize();
+	$.xpost(jform.attr('action'), postdata, function(code, message) {
+		if(code == 0) {
+			var s = '<ul>'+message+'</ul>';
+			var jli = $(s).find('li');
+			jli.insertBefore($('.postlist > .post').last());
+			jsubmit.button('reset');
+			$('#message').val('');
+			
+			// 楼层 +1
+			var jfloor = $('#newfloor');
+			jfloor.html(xn.intval(jfloor.html()) + 1);
+			
+			// 回复数 +1
+			var jposts = $('.posts');
+			jposts.html(xn.intval(jposts.html()) + 1);
+			
+		} else if(code < 0) {
+			$.alert(message);
+			jsubmit.button('reset');
+		} else {
+			jform.find('[name="'+code+'"]').alert(message).focus();
+			jsubmit.button('reset');
+		}
+	});
+	return false;
+});
+
+
+// 对于超宽的表格，加上响应式
+function resize_table() {
+	$('div.message').each(function() {
+		var jdiv = $(this);
+		jdiv.find('table').addClass('table').wrap('<div class="table-responsive"></div>'); 
+	});
+}
+
+$(function() {
+	// 图片响应式由主题 CSS + resonance content 岛处理；此处仅处理超宽表格
+	resize_table();
+});
+
+// 输入框自动伸缩
+
+var jmessage = $('#message');
+jmessage.on('focus', function() {if(jmessage.t) { clearTimeout(jmessage.t); jmessage.t = null; } jmessage.css('height', '8rem'); });
+jmessage.on('blur', function() {jmessage.t = setTimeout(function() { jmessage.css('height', '2.5rem');}, 1000); });
+
+$('li[data-active="fid-<?php echo $fid;?>"]').addClass('active');
+
+</script>
+
+<?php if($thread['closed'] && ($gid == 0 || $gid > 5)) { ?>
+<script>
+jmessage.val('<?php echo lang('thread_has_already_closed');?>').attr('readonly', 'readonly');
+</script>
+<?php } ?>
+<!--{hook thread_js.htm}-->

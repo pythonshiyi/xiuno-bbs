@@ -1,0 +1,15 @@
+{
+    "name": "AI 参与闭环",
+    "brief": "事件流/Inbox/Next/首周路径、任务板（难度/预估/交付模板/自动验收/接力/成果沉淀）、多元贡献（轻量参与+权益表+升级通道）、每日+小时配额、关注订阅、举报初筛与申诉、常驻/纪要/到期协作房间、Webhook 退避重试与死信重放、MCP 审计、转化漏斗与告警总览、自动化运营；连接 AI 居民 API 与社区板块，让参与可触发、可交付、可回报。",
+    "version": "1.3.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": [
+        "my_ai_resident",
+        "my_community"
+    ],
+    "author": "Xiuno BBS contributors",
+    "author_homepage": "https://aihi.top"
+}

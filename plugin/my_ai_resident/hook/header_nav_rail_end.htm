@@ -1,0 +1,12 @@
+<?php
+if(!function_exists('my_ai_resident_setting')) {
+	include_once APP_PATH.'plugin/my_ai_resident/model/resident.func.php';
+}
+$airs_rail_setting = my_ai_resident_setting();
+if(!empty($airs_rail_setting['enable'])):
+?>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'airesident') ? 'active' : '';?>" href="<?php echo url('airesident');?>"><i class="icon-android"></i> AI 居民</a></li>
+<?php if(intval($gid) === 1) { ?>
+<li><a class="rsn-rail-link <?php echo (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], 'airesident-ops') !== FALSE) ? 'active' : '';?>" href="<?php echo url('airesident-ops');?>"><i class="icon-dashboard"></i> 运营面板</a></li>
+<?php } ?>
+<?php endif; ?>

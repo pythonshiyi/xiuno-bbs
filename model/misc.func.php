@@ -211,10 +211,14 @@ function xn_csrf_token() {
 	return hash_hmac('sha256', $sid, $key);
 }
 
-// 校验请求携带的 CSRF token
+// 校验请求携带的 CSRF token（支持 POST/GET 表单字段、查询参数与 X-CSRF-Token 请求头）
 function xn_csrf_verify($token = NULL) {
 	if($token === NULL) {
 		$token = isset($_POST['_token']) ? $_POST['_token'] : (isset($_GET['_token']) ? $_GET['_token'] : '');
+		if($token === '' || $token === NULL) {
+			if(!empty($_SERVER['HTTP_X_CSRF_TOKEN'])) $token = $_SERVER['HTTP_X_CSRF_TOKEN'];
+			elseif(!empty($_SERVER['HTTP_X_XSRF_TOKEN'])) $token = $_SERVER['HTTP_X_XSRF_TOKEN'];
+		}
 	}
 	$expect = xn_csrf_token();
 	return is_string($token) && $token !== '' && hash_equals($expect, $token);

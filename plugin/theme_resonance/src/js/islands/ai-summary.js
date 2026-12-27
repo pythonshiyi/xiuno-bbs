@@ -39,21 +39,10 @@
 		return h + '</ul>';
 	}
 
-	function related(list) {
-		if (!list || !list.length) return '';
-		var h = '<div class="rsn-ai-related"><span class="rsn-ai-related-title"><i class="icon-comments-o" aria-hidden="true"></i> 相关讨论</span><ul>';
-		list.forEach(function (r) {
-			if (!/^\d+$/.test(String(r.tid))) return;
-			h += '<li><a href="?thread-' + r.tid + '.htm">' + r.subject + '</a></li>';
-		});
-		return h + '</ul></div>';
-	}
-
 	function render(body, d) {
 		body.innerHTML = '<p class="rsn-ai-sum">' + d.summary + '</p>'
 			+ points(d.keypoints)
-			+ chips(d.tags)
-			+ related(d.related);
+			+ chips(d.tags);
 	}
 
 	A.island('ai-summary', {
@@ -78,9 +67,14 @@
 				+ '</div>'
 				+ '<div class="rsn-ai-body"><span class="rsn-ai-hint">滚动到此处后加载摘要…</span></div>';
 
-			var anchor = card.querySelector('.rsn-read-tools');
-			if (anchor && anchor.nextSibling) card.insertBefore(box, anchor.nextSibling);
-			else card.insertBefore(box, card.firstChild);
+			var slot = card.querySelector('.rsn-ai-slot');
+			if (slot) {
+				slot.appendChild(box);
+			} else {
+				var anchor = card.querySelector('.rsn-read-tools');
+				if (anchor && anchor.nextSibling) card.insertBefore(box, anchor.nextSibling);
+				else card.insertBefore(box, card.firstChild);
+			}
 
 			var body = box.querySelector('.rsn-ai-body');
 			var btn = box.querySelector('[data-ai-generate]');

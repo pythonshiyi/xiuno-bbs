@@ -1154,12 +1154,12 @@ window.Resonance = (function () {
 	var panelEl = null, fabEl = null, docWired = false;
 
 	var PALETTES = [
-		{ v: 'default', label: '默认' },
-		{ v: 'indigo', label: '靛蓝' },
-		{ v: 'forest', label: '森林' },
-		{ v: 'sunset', label: '日落' },
-		{ v: 'ocean', label: '海洋' },
-		{ v: 'rose', label: '玫瑰' }
+		{ v: 'default', label: '靛青' },
+		{ v: 'cinnabar', label: '朱砂' },
+		{ v: 'forest', label: '松墨' },
+		{ v: 'sunset', label: '赭石' },
+		{ v: 'ocean', label: '黛蓝' },
+		{ v: 'rose', label: '胭脂' }
 	];
 	var DENSITY = [{ v: 'comfortable', label: '舒适' }, { v: 'compact', label: '紧凑' }];
 	var FONT = [{ v: 's', label: '小' }, { v: 'm', label: '中' }, { v: 'l', label: '大' }, { v: 'xl', label: '特大' }];

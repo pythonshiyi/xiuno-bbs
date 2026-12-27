@@ -23,8 +23,8 @@ if(!empty($theme_setting['enable_seo'])):
 	$seo_request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
 	$seo_hash = strpos($seo_request_uri, '#');
 	$seo_hash !== FALSE AND $seo_request_uri = substr($seo_request_uri, 0, $seo_hash);
-	// 去掉不影响内容的跟踪/排序参数，规范 canonical
-	$seo_request_uri = preg_replace('/([?&])(sort|cperiod|utm_[^=&]+|fbclid|gclid)=[^&]*/i', '$1', $seo_request_uri);
+	// 去掉不影响内容的跟踪/排序参数与敏感令牌参数，规范 canonical
+	$seo_request_uri = preg_replace('/([?&])(sort|cperiod|bbs_token|api_token|bbs_admin_token|_token|token|utm_[^=&]+|fbclid|gclid)=[^&]*/i', '$1', $seo_request_uri);
 	$seo_request_uri = preg_replace('/[?&]+$/', '', $seo_request_uri);
 	$seo_request_uri = str_replace('?&', '?', $seo_request_uri);
 	$seo_url = $seo_base . '/' . ltrim($seo_request_uri, '/');

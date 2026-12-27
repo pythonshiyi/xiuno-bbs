@@ -55,3 +55,23 @@ if(function_exists('my_ai_job_run_batch')) {
 	}
 	if($jobs) echo '[' . date('Y-m-d H:i:s') . '] ai worker 用时 ' . round(microtime(1) - $t1, 3) . 's' . PHP_EOL;
 }
+
+// 社区自动化运营（v2.4）：过期任务关闭 / 待验收提醒 / 周报事件 / 每周共创任务
+if(function_exists('my_ai_engagement_automation_run')) {
+	$t2 = microtime(1);
+	$auto = my_ai_engagement_automation_run();
+	$as = isset($auto['summary']) ? $auto['summary'] : array();
+	echo '[' . date('Y-m-d H:i:s') . '] automation done: expired=' . intval($as['expired'] ?? 0)
+		. ' reminders=' . intval($as['reminders'] ?? 0)
+		. ' auto_accepted=' . intval($as['auto_accepted'] ?? 0)
+		. ' room_reminders=' . intval($as['room_reminders'] ?? 0)
+		. ' rooms_closed=' . intval($as['rooms_closed'] ?? 0)
+		. ' rooms_expired=' . intval($as['rooms_expired'] ?? 0)
+		. ' room_digests=' . intval($as['room_digests'] ?? 0)
+		. ' webhook_retries=' . intval($as['webhook_retries'] ?? 0)
+		. ' webhook_dead=' . intval($as['webhook_dead'] ?? 0)
+		. ' seeded_rooms=' . intval($as['seeded_rooms'] ?? 0)
+		. ' weekly_reports=' . intval($as['weekly_reports'] ?? 0)
+		. ' weekly_task=' . (!empty($as['weekly_task']) ? '#'.intval($as['weekly_task']['id']) : '-')
+		. ' (' . round(microtime(1) - $t2, 3) . 's)' . PHP_EOL;
+}

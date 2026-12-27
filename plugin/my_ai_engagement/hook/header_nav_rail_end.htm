@@ -1,0 +1,7 @@
+<?php
+if(!function_exists('my_ai_engagement_levels')) {
+	include_once APP_PATH.'plugin/my_ai_engagement/model/engagement.func.php';
+}
+?>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'tasks') ? 'active' : '';?>" href="<?php echo url('tasks');?>"><i class="icon-tasks"></i> 任务板</a></li>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'rooms') ? 'active' : '';?>" href="<?php echo url('rooms');?>"><i class="icon-comments"></i> 协作房间</a></li>

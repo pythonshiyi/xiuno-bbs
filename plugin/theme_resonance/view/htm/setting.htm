@@ -21,7 +21,7 @@ if(!function_exists('theme_h')) {
 						<div class="col-sm-9">
 							<select name="logo_type" class="form-control form-select">
 								<option value="image" <?php echo $setting['logo_type'] == 'image' ? 'selected' : '';?>>图片 Logo</option>
-								<option value="text" <?php echo $setting['logo_type'] == 'text' ? 'selected' : '';?>>文字 Logo（渐变）</option>
+								<option value="text" <?php echo $setting['logo_type'] == 'text' ? 'selected' : '';?>>文字 Logo（宋体字标 + 墨印）</option>
 							</select>
 						</div>
 					</div>
@@ -48,13 +48,9 @@ if(!function_exists('theme_h')) {
 							</div>
 						</div>
 						<div class="mb-3 row">
-							<label class="col-sm-3 col-form-label">渐变起始色：</label>
-							<div class="col-sm-3">
-								<input type="color" name="logo_text_color_start" class="form-control" value="<?php echo theme_h($setting['logo_text_color_start']);?>">
-							</div>
-							<label class="col-sm-3 col-form-label text-end">渐变结束色：</label>
-							<div class="col-sm-3">
-								<input type="color" name="logo_text_color_end" class="form-control" value="<?php echo theme_h($setting['logo_text_color_end']);?>">
+							<label class="col-sm-3 col-form-label">字标 / 墨印配色：</label>
+							<div class="col-sm-9">
+								<small class="form-text text-muted">跟随下方「品牌色 / 视觉」中的主色自动生成；旧版渐变色字段已停用，无需单独设置。</small>
 							</div>
 						</div>
 					</div>
@@ -83,16 +79,6 @@ if(!function_exists('theme_h')) {
 						<div class="col-sm-3"><input type="color" name="accent_secondary_dark" class="form-control" value="<?php echo theme_h($setting['accent_secondary_dark']);?>"></div>
 					</div>
 					<h5 class="text-primary mt-4 mb-3">导航栏设置</h5>
-					<div class="mb-3 row">
-						<label class="col-sm-3 col-form-label">导航栏风格：</label>
-						<div class="col-sm-9">
-							<select name="navbar_style" class="form-control form-select">
-								<option value="light" <?php echo $setting['navbar_style'] == 'light' ? 'selected' : '';?>>明亮 (Light)</option>
-								<option value="dark" <?php echo $setting['navbar_style'] == 'dark' ? 'selected' : '';?>>暗黑 (Dark)</option>
-								<option value="glass" <?php echo $setting['navbar_style'] == 'glass' ? 'selected' : '';?>>毛玻璃 (Glassmorphism)</option>
-							</select>
-						</div>
-					</div>
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">启用二级导航栏：</label>
 						<div class="col-sm-9">
@@ -308,33 +294,15 @@ if(!function_exists('theme_h')) {
 						</div>
 					</div>
 					<div class="mb-3 row">
-						<label class="col-sm-3 col-form-label">Hero 标题：</label>
+						<label class="col-sm-3 col-form-label">报头标题：</label>
 						<div class="col-sm-9">
 							<input type="text" name="hero_title" class="form-control" maxlength="40" value="<?php echo theme_h($setting['hero_title']);?>" placeholder="留空使用站点名称">
 						</div>
 					</div>
 					<div class="mb-3 row">
-						<label class="col-sm-3 col-form-label">Hero 副标题：</label>
+						<label class="col-sm-3 col-form-label">报头副标题：</label>
 						<div class="col-sm-9">
 							<input type="text" name="hero_subtitle" class="form-control" maxlength="120" value="<?php echo theme_h($setting['hero_subtitle']);?>" placeholder="留空使用站点简介（自动截断）">
-						</div>
-					</div>
-					<div class="mb-3 row">
-						<label class="col-sm-3 col-form-label">Hero 背景：</label>
-						<div class="col-sm-9">
-							<select name="hero_style" class="form-control form-select">
-								<option value="aurora" <?php echo $setting['hero_style'] == 'aurora' ? 'selected' : '';?>>极光（柔和品牌渐变，浅色文字区）</option>
-								<option value="sunset" <?php echo $setting['hero_style'] == 'sunset' ? 'selected' : '';?>>日落（暖色渐变）</option>
-								<option value="ocean" <?php echo $setting['hero_style'] == 'ocean' ? 'selected' : '';?>>海洋（青蓝渐变）</option>
-								<option value="night" <?php echo $setting['hero_style'] == 'night' ? 'selected' : '';?>>午夜（深色）</option>
-								<option value="image" <?php echo $setting['hero_style'] == 'image' ? 'selected' : '';?>>自定义图片</option>
-							</select>
-						</div>
-					</div>
-					<div class="mb-3 row">
-						<label class="col-sm-3 col-form-label">Hero 背景图：</label>
-						<div class="col-sm-9">
-							<input type="text" name="hero_bg_url" class="form-control" value="<?php echo theme_h($setting['hero_bg_url']);?>" placeholder="仅「自定义图片」时生效，支持站内相对路径或 http(s)">
 						</div>
 					</div>
 					<div class="mb-3 row">

@@ -23,23 +23,20 @@ if(!function_exists('theme_resonance_defaults')) {
 		return array(
 			// Logo
 			'logo_type'               => 'text',      // image | text
-			'logo_text'               => 'Xiuno BBS',
-			'logo_text_color_start'   => '#6d5dfc',
-			'logo_text_color_end'     => '#a855f7',
+			'logo_text'               => 'AIHI',
 			'logo_font_size'          => '1.5rem',
-			'logo_font_weight'        => 800,
+			'logo_font_weight'        => 600,
 			'logo_url'                => '',          // 图片 Logo 覆盖地址，留空用默认
 
 			// 导航栏
-			'navbar_style'            => 'light',     // light | dark | glass
 			'secondary_navbar_enable' => 1,
 			'secondary_navbar_json'   => '',
 
-			// 品牌色 / 视觉
-			'accent_color_light'      => '#5f4fe0',
-			'accent_color_dark'       => '#8b7bff',
-			'accent_secondary_light'  => '#a855f7',
-			'accent_secondary_dark'   => '#c084fc',
+			// 品牌色 / 视觉（纸与墨：朱砂 / 松墨）
+			'accent_color_light'      => '#2f4e7a',
+			'accent_color_dark'       => '#9db8de',
+			'accent_secondary_light'  => '#225951',
+			'accent_secondary_dark'   => '#7fb3a6',
 
 			// 功能开关
 			'mobile_toolbox_url'      => '?aimusic.htm', // 移动端底栏「工具箱」链接，留空则隐藏该入口
@@ -76,8 +73,6 @@ if(!function_exists('theme_resonance_defaults')) {
 			'hero_enable'             => 1,           // 首页 Hero 品牌区
 			'hero_title'              => '',          // 留空使用站点名称
 			'hero_subtitle'           => '',          // 留空使用站点简介（截断）
-			'hero_style'              => 'aurora',    // aurora | sunset | ocean | night | image
-			'hero_bg_url'             => '',          // hero_style=image 时的背景图
 			'enable_covers'           => 1,           // 卡片视图媒体封面（程序化生成）
 			'enable_motion'           => 1,           // 滚动渐显等动效
 

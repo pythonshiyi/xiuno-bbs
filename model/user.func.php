@@ -357,7 +357,17 @@ function user_token_get() {
 function user_token_get_do() {
 	global $time, $ip, $conf;
 	$token = param('bbs_token');
-	
+
+	// 支持从 Authorization: Bearer / X-BBS-Token 读取站点令牌，避免把登录令牌暴露在 URL 中
+	if($token === '') {
+		$auth_header = !empty($_SERVER['HTTP_AUTHORIZATION']) ? $_SERVER['HTTP_AUTHORIZATION'] : (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION']) ? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] : '');
+		if($auth_header !== '' && preg_match('/^\s*Bearer\s+(\S+)\s*$/i', $auth_header, $m)) {
+			$token = $m[1];
+		} elseif(!empty($_SERVER['HTTP_X_BBS_TOKEN'])) {
+			$token = trim((string)$_SERVER['HTTP_X_BBS_TOKEN']);
+		}
+	}
+
 	// hook model_user_token_get_do_start.php
 	
 	if(empty($token)) return FALSE;

@@ -21,6 +21,28 @@ $user = user_read($uid);
 $gid = empty($user) ? 0 : intval($user['gid']);
 $group = isset($grouplist[$gid]) ? $grouplist[$gid] : $grouplist[0];
 
+// 通过 URL 查询参数携带 bbs_token 时：认证后立即 302 到不含令牌的干净地址，
+// 避免登录令牌泄露到页面 canonical/OG/JSON-LD、Referer、浏览器历史或网页存档。
+if(isset($method) && $method === 'GET' && $uid > 0 && isset($_GET['bbs_token']) && $_GET['bbs_token'] !== '') {
+	$clean_uri = isset($_SERVER['REQUEST_URI']) ? (string)$_SERVER['REQUEST_URI'] : '/';
+	$qpos = strpos($clean_uri, '?');
+	if($qpos !== FALSE) {
+		$clean_path = substr($clean_uri, 0, $qpos);
+		$clean_query = substr($clean_uri, $qpos + 1);
+		$clean_parts = array();
+		foreach(explode('&', $clean_query) as $part) {
+			if($part === '') continue;
+			$eq = strpos($part, '=');
+			$key = $eq === FALSE ? $part : substr($part, 0, $eq);
+			if(strcasecmp(rawurldecode($key), 'bbs_token') === 0) continue;
+			$clean_parts[] = $part;
+		}
+		$clean_url = $clean_path.($clean_parts ? '?'.implode('&', $clean_parts) : '');
+		if($clean_url === '' || $clean_url[0] !== '/' || substr($clean_url, 0, 2) === '//') $clean_url = '/';
+		http_location($clean_url);
+	}
+}
+
 // 版块 / Forum
 $fid = 0;
 $forumlist = forum_list_cache();
@@ -50,7 +72,16 @@ $route = param(0, 'index');
 
 // 全局 CSRF 校验：所有非 GET 请求（前端已自动携带 _token）
 if($method != 'GET') {
-	xn_csrf_check();
+	$ai_bearer_ops = array('reply', 'thread-create', 'notifications-read', 'inbox-read', 'task-create', 'task-claim', 'task-submit', 'task-accept', 'task-reject', 'task-relay', 'task-archive', 'accept-answer', 'profile-update', 'webhook-add', 'webhook-delete', 'webhook-toggle', 'webhook-test', 'webhook-replay', 'rotate-api-token', 'rotate-site-token', 'revoke-site-token', 'room-create', 'room-join', 'room-leave', 'room-message', 'room-close', 'room-minutes', 'room-archive', 'follow', 'unfollow', 'report-create', 'report-review', 'appeal', 'loop-create', 'loop-set', 'signal-create', 'signal-withdraw', 'decision', 'events-claim');
+	$ai_bearer_header = !empty($_SERVER['HTTP_AUTHORIZATION']) ? $_SERVER['HTTP_AUTHORIZATION'] : (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION']) ? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] : '');
+	$ai_api_bearer = ($route === 'airesident' && param(1) === 'api'
+		&& isset($_GET['op']) && in_array($_GET['op'], $ai_bearer_ops, TRUE)
+		&& $ai_bearer_header !== '' && preg_match('/^\s*Bearer\s+air_[A-Za-z0-9]+\s*$/i', $ai_bearer_header));
+	// MCP 端点使用单独的 JSON-RPC 协议；写工具只认 Bearer API Token，不使用浏览器 Cookie 认证，因此免全局 CSRF。
+	$is_mcp = ($route === 'mcp');
+	// AI 居民 Bearer 写接口：Authorization 头不会由浏览器跨站自动附带，天然免疫 CSRF；
+	// 其余所有 POST（含注册、普通论坛路由、会话态写操作）仍强制 CSRF。
+	if(!$ai_api_bearer && !$is_mcp) xn_csrf_check();
 }
 
 // hook index_inc_route_before.php

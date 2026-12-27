@@ -75,10 +75,11 @@
 .tox .tox-textfield:focus,.tox .tox-textarea:focus,.tox .tox-selectfield select:focus{
 	border-color:var(--accent-primary) !important; box-shadow:0 0 0 2px var(--accent-glow) !important;
 }
-.tox .tox-button{ border-radius:var(--radius-pill) !important; }
-.tox .tox-button--secondary{ background:var(--bg-input) !important; color:var(--text-main) !important; border-color:var(--border-color) !important; }
+.tox .tox-button{ border-radius:var(--radius-btn, 6px) !important; box-shadow:none !important; }
+.tox .tox-button--secondary{ background:var(--bg-input) !important; color:var(--text-main) !important; border:1px solid var(--border-color) !important; }
 .tox .tox-button--secondary:hover{ background:var(--border-strong) !important; }
-.tox .tox-button--primary{ background:var(--grad) !important; color:#fff !important; border:none !important; }
+.tox .tox-button--primary{ background:var(--accent-primary) !important; color:var(--on-accent, #fffdf8) !important; border:1px solid var(--accent-primary) !important; }
+.tox .tox-button--primary:hover{ background:color-mix(in srgb, var(--accent-primary) 86%, var(--text-strong)) !important; color:var(--on-accent, #fffdf8) !important; }
 .tox .tox-button--naked{ color:var(--text-muted) !important; }
 .tox .tox-button--naked:hover{ color:var(--text-strong) !important; }
 .tox .tox-dialog-wrap__backdrop{ background:var(--bg-overlay) !important; }

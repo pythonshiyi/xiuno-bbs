@@ -1,0 +1,20 @@
+<?php
+if(!function_exists('my_community_types')) {
+	include_once APP_PATH.'plugin/my_community/model/community.func.php';
+}
+$mc_fid_cur = isset($fid) ? intval($fid) : 0;
+$mc_filter_cur = isset($_GET['filter']) ? trim((string)$_GET['filter']) : '';
+$mc_filter_tabs = array(
+	'unanswered' => '未回复',
+	'solved'     => '已解决',
+	'featured'   => '精华',
+);
+$mc_extra_url = (isset($extra) && is_array($extra)) ? $extra : array();
+foreach($mc_filter_tabs as $mc_fk => $mc_fl) {
+	$mc_url_args = array('filter'=>$mc_fk);
+	if(!empty($mc_extra_url['orderby'])) $mc_url_args['orderby'] = $mc_extra_url['orderby'];
+?>
+<li class="nav-item">
+	<a class="nav-link <?php echo $mc_filter_cur === $mc_fk ? 'active' : '';?>" href="<?php echo htmlspecialchars(url("forum-$mc_fid_cur", $mc_url_args), ENT_QUOTES);?>"><?php echo htmlspecialchars($mc_fl, ENT_QUOTES);?></a>
+</li>
+<?php } ?>

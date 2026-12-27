@@ -1,0 +1,5 @@
+<?php
+if(function_exists('my_community_badges_html') && !empty($_thread['tid'])) {
+	echo my_community_badges_html($_thread['tid'], intval($_thread['fid']));
+}
+?>

@@ -1,0 +1,9 @@
+<?php
+if(function_exists('my_community_preload') && !empty($threadlist)) {
+	$mc_pre_tids = array();
+	foreach($threadlist as $mc_thread) {
+		if(!empty($mc_thread['tid'])) $mc_pre_tids[] = intval($mc_thread['tid']);
+	}
+	my_community_preload($mc_pre_tids);
+}
+?>

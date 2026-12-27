@@ -6,10 +6,5 @@ $al_pu = isset($user['uid']) ? intval($user['uid']) : 0;
 $al_ts = $al_pu ? my_alchemy_achievements($al_pu) : array();
 if($al_ts) {
 ?>
-<style>
-.xn-al-tb{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.72rem;border:1px solid currentColor;margin-right:4px}
-.xn-al-tb.t1{color:#0f9d58}.xn-al-tb.t2{color:#0a66d6}.xn-al-tb.t3{color:#8a2be2}.xn-al-tb.t4{color:#a9790a}
-[data-theme="dark"] .xn-al-tb.t1{color:#4cd964}[data-theme="dark"] .xn-al-tb.t2{color:#0a84ff}[data-theme="dark"] .xn-al-tb.t3{color:#bf5af2}[data-theme="dark"] .xn-al-tb.t4{color:#ffd60a}
-</style>
-<br><span class="text-muted">丹道称号：</span><?php foreach($al_ts as $t) { ?><span class="xn-al-tb t<?php echo intval($t['tier']);?>" title="<?php echo htmlspecialchars($t['desc'], ENT_QUOTES);?>"><?php echo htmlspecialchars($t['name'], ENT_QUOTES);?></span><?php } ?>
+<div class="rsn-pf-info-item rsn-pf-info-wide"><span class="k">丹道称号：</span><span class="v"><?php foreach($al_ts as $t) { ?><span class="xn-al-tb t<?php echo intval($t['tier']);?>" title="<?php echo htmlspecialchars($t['desc'], ENT_QUOTES);?>"><?php echo htmlspecialchars($t['name'], ENT_QUOTES);?></span><?php } ?></span></div>
 <?php } ?>
