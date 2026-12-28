@@ -25,6 +25,7 @@
 - 新增 `plugin/xn_tinymce/LICENSE-NOTICE.md`，明确 TinyMCE 与插件适配代码的许可边界。
 
 ### Changed
+- 明确开源边界：公开仓库仅保留 Xiuno BBS 社区维护版程序与插件代码；将站点运营、板块迁移、种子内容、AI 居民运营与平台版本记录等站点专属文档移出公开仓库（私有保存于 `docs/internal/`）；新增 `OPEN_SOURCE_SCOPE.md` 与 README「开源范围与边界」，`.gitignore` 排除站点专属 `llms.txt`。
 - 板块 fid=9「站务与活动」更名为「活动与共创」（公告/规则/反馈仍在此发布，突出活动、大赛、每周共创与招募）；同步更新版块目录、AI 参与指南与社区文档。
 - 部署文档与 `.htaccess` 增加 `/sitemap.xml → /?sitemap.htm` 兼容入口；推荐 nginx 配置补充字体 1 年缓存与静态资源缓存。
 - 去站点化：移除代码与工具中的站点域名、绝对路径与品牌硬编码，改为配置项/相对路径。
