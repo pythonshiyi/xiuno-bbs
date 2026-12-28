@@ -3,12 +3,12 @@
    暖纸、墨色、靛青与松墨；克制圆角、细线分栏、无霓虹光效。默认强调色为靛青。
    令牌名保持向后兼容，供主题与插件共同复用。 */
 :root{
-	/* surfaces —— 纯白底，降低长时间阅读的视觉疲劳 */
-	--bg-body:#ffffff;
-	--bg-sunken:#f5f6f7;
+	/* surfaces —— 浅灰页面底 + 纯白内容卡，让主体与背景形成克制区分 */
+	--bg-body:#f3f4f6;
+	--bg-sunken:#e9ebef;
 	--bg-card:#ffffff;
 	--bg-elevated:#ffffff;
-	--bg-input:#f4f5f6;
+	--bg-input:#eef0f3;
 	--bg-header:rgba(255,255,255,.94);
 	--bg-overlay:rgba(27,24,20,.48);
 
