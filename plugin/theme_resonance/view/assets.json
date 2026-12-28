@@ -1,8 +1,8 @@
 {
     "name": "Resonance",
     "version": "1.0.0",
-    "built_at": "2026-12-28 11:27:52",
-    "hash": "3f62e68271",
+    "built_at": "2026-12-28 22:09:57",
+    "hash": "c022647550",
     "css": "plugin/theme_resonance/view/css/resonance.css",
     "js": "plugin/theme_resonance/view/js/resonance.js"
 }

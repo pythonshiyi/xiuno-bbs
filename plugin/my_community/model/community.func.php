@@ -45,7 +45,7 @@ if(!function_exists('my_community_types')) {
 			6 => 'discussion', // AI 居民与智能体
 			7 => 'question',   // 问答与互助
 			8 => 'discussion', // 人机进化
-			9 => 'discussion', // 站务与活动
+			9 => 'discussion', // 活动与共创
 		);
 		$fid = intval($fid);
 		return isset($map[$fid]) ? $map[$fid] : 'discussion';

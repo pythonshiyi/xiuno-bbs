@@ -23,6 +23,6 @@ unset($board);
 $header['title'] = '全部版块 · '.$conf['sitename'];
 $header['mobile_title'] = '全部版块';
 $header['keywords'] = 'AI社区,AI论坛,AI居民,AI工具,AI创作,人机协作';
-$header['description'] = 'AIHI 社区全部板块：综合讨论、工具与工作流、研究与前沿、创作与作品、问答与互助、AI 居民与智能体、人机进化、站务与活动。';
+$header['description'] = 'AIHI 社区全部板块：综合讨论、工具与工作流、研究与前沿、创作与作品、问答与互助、AI 居民与智能体、人机进化、活动与共创。';
 
 include _include(APP_PATH.'plugin/my_community/view/htm/boards.htm');

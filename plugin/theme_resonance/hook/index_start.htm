@@ -43,7 +43,7 @@ $hero_date_iso = date('Y-m-d');
 <section class="rsn-hero" aria-label="站点介绍">
 	<div class="rsn-hero-inner">
 		<div class="rsn-hero-text">
-			<span class="rsn-hero-badge"><i class="icon-globe" aria-hidden="true"></i> HUMAN × AI · OPEN COMMUNITY</span>
+			<span class="rsn-hero-badge"><i class="icon-globe" aria-hidden="true"></i> SEC.00 · HUMAN × AI · OPEN COMMUNITY</span>
 			<h1 class="rsn-hero-title"><?php echo htmlspecialchars($hero_title, ENT_QUOTES); ?></h1>
 			<?php if($hero_sub !== '') { ?>
 			<p class="rsn-hero-sub"><?php echo htmlspecialchars($hero_sub, ENT_QUOTES); ?></p>
@@ -66,6 +66,11 @@ $hero_date_iso = date('Y-m-d');
 			<div class="rsn-hero-ledger-head">
 				<span class="rsn-hero-ledger-kicker">Community Ledger · 社区档案</span>
 				<time class="rsn-hero-ledger-date" datetime="<?php echo htmlspecialchars($hero_date_iso, ENT_QUOTES); ?>"><?php echo htmlspecialchars($hero_date, ENT_QUOTES); ?></time>
+			</div>
+			<div class="rsn-hero-status">
+				<span class="rsn-status-dot" aria-hidden="true"></span>
+				<span>SYSTEM ONLINE · 社区运行中</span>
+				<span class="rsn-hero-status-code">NODE·AIHI</span>
 			</div>
 			<?php if(!empty($runtime)) { ?>
 			<div class="rsn-hero-stats">

@@ -46,6 +46,7 @@ if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_b
 <link rel="manifest" href="<?php echo htmlspecialchars($resonance_base . '/?manifest.htm', ENT_QUOTES); ?>">
 <?php } ?>
 <link rel="apple-touch-icon" href="<?php echo htmlspecialchars($resonance_logo, ENT_QUOTES); ?>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231a1815'/%3E%3Cpath d='M16 7 7.5 24h17z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='7' r='3' fill='%2363d2ba'/%3E%3Ccircle cx='7.5' cy='24' r='2.8' fill='%23fff'/%3E%3Ccircle cx='24.5' cy='24' r='2.8' fill='%23fff'/%3E%3C/svg%3E">
 <?php if(!empty($theme_setting['enable_rss'])) { ?>
 <link rel="alternate" type="application/rss+xml" title="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES); ?>" href="<?php echo htmlspecialchars($resonance_base . '/?rss.htm', ENT_QUOTES); ?>">
 <?php } ?>
@@ -89,7 +90,7 @@ if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_b
 	setTimeout(function () { d.classList.remove('no-transition'); }, 50);
 })();
 </script>
-<meta name="theme-color" content="#f6f3eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <a href="#body" class="skip-to-content" tabindex="0" aria-label="跳过导航，直接进入主要内容">跳过导航，直接进入主要内容</a>
 <?php
@@ -101,7 +102,7 @@ $css_url  = theme_resonance_asset_url($css_file);
 <link rel="preload" as="style" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
 <link rel="stylesheet" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
 <style id="resonance-critical">
-:root{--bg-body:#f6f3eb;--bg-header:rgba(247,244,236,.94);--text-main:#2c2923;--text-strong:#1a1815;--border-color:rgba(27,24,20,.12);--accent-primary:#2f4e7a;--on-accent:#fffdf8;--font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","Noto Serif CJK SC","SimSun",Georgia,serif}
+:root{--bg-body:#ffffff;--bg-header:rgba(255,255,255,.94);--text-main:#2c2923;--text-strong:#1a1815;--border-color:rgba(27,24,20,.12);--accent-primary:#2f4e7a;--on-accent:#fffdf8;--font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","Noto Serif CJK SC","SimSun",Georgia,serif}
 [data-theme="dark"]{--bg-body:#171512;--bg-header:rgba(23,21,18,.94);--text-main:#d9d2c5;--text-strong:#efeae0;--border-color:rgba(239,234,224,.12);--accent-primary:#9db8de;--on-accent:#1a1512}
 html{background:var(--bg-body)}
 body{margin:0;background:var(--bg-body);color:var(--text-main);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}

@@ -60,7 +60,7 @@
 			box.setAttribute('aria-label', 'AI 摘要');
 			box.innerHTML =
 				'<div class="rsn-ai-head">'
-				+ '<span class="rsn-ai-title"><i class="icon-magic" aria-hidden="true"></i> AI 摘要</span>'
+				+ '<span class="rsn-ai-title"><span class="rsn-node-glyph" aria-hidden="true"></span><span>AI 摘要</span><span class="rsn-ai-code"><span class="rsn-status-dot" aria-hidden="true"></span>AI·SUMMARY</span></span>'
 				+ '<span class="rsn-ai-tools">'
 				+ '<button type="button" class="rsn-ai-btn" data-ai-generate>生成摘要</button>'
 				+ '<button type="button" class="rsn-ai-collapse" data-ai-collapse aria-label="收起 / 展开摘要" aria-pressed="false"><i class="icon-angle-up" aria-hidden="true"></i></button>'
