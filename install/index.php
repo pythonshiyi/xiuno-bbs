@@ -104,10 +104,20 @@ if(empty($action)) {
 		empty($host) AND message('host', lang('dbhost_is_empty'));
 		empty($name) AND message('name', lang('dbname_is_empty'));
 		empty($user) AND message('user', lang('dbuser_is_empty'));
-		empty($adminpass) AND message('adminpass', lang('adminuser_is_empty'));
-		empty($adminemail) AND message('adminemail', lang('adminpass_is_empty'));
+		empty($adminuser) AND message('adminuser', lang('adminuser_is_empty'));
+		empty($adminpass) AND message('adminpass', lang('adminpass_is_empty'));
+		empty($adminemail) AND message('adminemail', '管理员邮箱不能为空');
 		
-		
+		// 严格校验数据库连接参数，避免 SQL / DSN 注入
+		!preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $name) AND message('name', '数据库名仅允许字母、数字、下划线和短横线');
+		!preg_match('/^[A-Za-z0-9\.\-]+(:\d{1,5})?$/', $host) AND message('host', '数据库主机格式不正确');
+		$engine = strtolower(trim((string)$engine));
+		!in_array($engine, array('innodb', 'myisam'), TRUE) AND $engine = 'innodb';
+		if(strpos($host, ':') !== FALSE) {
+			list($host_check, $port_check) = explode(':', $host, 2);
+			$port_check = intval($port_check);
+			($port_check < 1 || $port_check > 65535) AND message('host', '数据库端口不正确');
+		}
 		
 		// 设置超时尽量短一些
 		//set_time_limit(60);
@@ -143,7 +153,8 @@ if(empty($action)) {
 						PDO::ATTR_TIMEOUT => 5,
 					);
 					$link = new PDO("mysql:host=$host;port=$port", $user, $password, $attr);
-					$r = $link->exec("CREATE DATABASE `$name`");
+					$name_sql = str_replace('`', '``', $name);
+					$r = $link->exec("CREATE DATABASE `$name_sql`");
 					if($r === FALSE) {
 						$error = $link->errorInfo();
 						$errno = $error[1];

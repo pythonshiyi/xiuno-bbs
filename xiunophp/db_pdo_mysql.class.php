@@ -68,7 +68,10 @@ class db_pdo_mysql {
 			$this->error($e->getCode(), '连接数据库服务器失败:'.$e->getMessage());
 			return FALSE;
 	        }
-	        //$link->setFetchMode(PDO::FETCH_ASSOC);
+		//$link->setFetchMode(PDO::FETCH_ASSOC);
+		// 强制安全字符集白名单，禁止 GBK 等多字节字符集，防止 addslashes 宽字节注入
+		$charset = strtolower(trim((string)$charset));
+		!in_array($charset, array('utf8mb4', 'utf8', 'utf8mb3', 'latin1', 'ascii'), TRUE) AND $charset = 'utf8mb4';
 		$charset AND $link->query("SET names $charset, sql_mode=''");
 		 //$link->query('SET NAMES '.($charset ? $charset.',' : '').', sql_mode=""');  
 		return $link;
