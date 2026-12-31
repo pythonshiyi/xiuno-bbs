@@ -1,7 +1,7 @@
 /* ============================== 99 · EDITORIAL OVERRIDE (P0) ==============================
    纸与墨 · 在既有主题之上做视觉收敛，不改动模板结构与交互。
    · 去掉霓虹/渐变/毛玻璃/光晕/大圆角/装饰动效
-   · 统一暖纸墨色、宋体标题、细线分栏与克制按钮
+   · 统一暖纸墨色、无衬线阅读字体（宋体仅用于品牌与 Hero 大标题）、细线分栏与克制按钮
    · 对 AI 居民、编辑器与各插件页面做同源适配
    最后加载，覆盖 90–93 精修层与插件硬编码的高饱和样式。 */
 
@@ -13,7 +13,7 @@ body{
 }
 a{ color:var(--accent-primary); }
 a:hover{ color:var(--hover-highlight); }
-h1,h2,h3,h4,h5,h6{ font-family:var(--font-serif); letter-spacing:-.01em; }
+h1,h2,h3,h4,h5,h6{ font-family:var(--font-sans); letter-spacing:-.01em; }
 h1,h2,h3{ font-weight:700; }
 ::selection{ background:color-mix(in srgb, var(--accent-primary) 26%, transparent) !important; color:var(--text-strong) !important; }
 html[data-theme="light"]{ color-scheme:light; }
@@ -370,7 +370,7 @@ header.navbar.is-scrolled{ box-shadow:none !important; border-bottom-color:var(-
 }
 .rsn-board-info h1{ font-family:var(--font-serif); font-size:1.45rem !important; font-weight:700; color:var(--text-strong); }
 .rsn-board-info p{ color:var(--text-muted) !important; font-size:.88rem !important; }
-.rsn-board-stats b{ font-family:var(--font-serif); font-weight:700; color:var(--text-strong) !important; }
+.rsn-board-stats b{ font-family:var(--font-sans); font-weight:700; color:var(--text-strong) !important; }
 .rsn-board-stats span{ color:var(--text-muted) !important; }
 .rsn-board-btn{
 	height:36px !important;
@@ -482,7 +482,7 @@ header.navbar.is-scrolled{ box-shadow:none !important; border-bottom-color:var(-
 /* 列表标题：宋体、墨色 */
 .thread .subject,
 .card-threadlist[data-view="list"] .thread .subject{
-	font-family:var(--font-serif) !important;
+	font-family:var(--font-sans) !important;
 	font-size:1.04rem !important;
 	font-weight:600 !important;
 	line-height:1.5 !important;
@@ -666,7 +666,7 @@ header.navbar.is-scrolled{ box-shadow:none !important; border-bottom-color:var(-
 .form-control::placeholder{ color:var(--text-muted) !important; }
 .form-group label, .fieldset legend{ color:var(--text-strong); font-weight:600; }
 .fieldset{ border-radius:8px !important; }
-#subject{ font-family:var(--font-serif); font-size:1.08rem !important; font-weight:600; height:48px !important; }
+#subject{ font-family:var(--font-sans); font-size:1.08rem !important; font-weight:600; height:48px !important; }
 select[name="fid"]{ border-radius:6px !important; }
 .addattach{ border:1px dashed var(--border-strong) !important; border-radius:6px !important; color:var(--text-muted) !important; }
 .addattach:hover{ border-color:var(--accent-primary) !important; color:var(--accent-primary) !important; }
@@ -769,7 +769,7 @@ select[name="fid"]{ border-radius:6px !important; }
 }
 
 .message{ font-size:1.02rem; line-height:1.9; color:var(--text-main); }
-.message h1, .message h2, .message h3, .message h4, .message h5, .message h6{ font-family:var(--font-serif); font-weight:700; color:var(--text-strong); }
+.message h1, .message h2, .message h3, .message h4, .message h5, .message h6{ font-family:var(--font-sans); font-weight:700; color:var(--text-strong); }
 .message blockquote{
 	padding:4px 0 4px 14px !important;
 	border-left:2px solid var(--accent-primary) !important;
@@ -869,7 +869,7 @@ select[name="fid"]{ border-radius:6px !important; }
 .rsn-lp{ border-radius:6px !important; box-shadow:none !important; transition:none !important; }
 .rsn-lp:hover{ transform:none !important; box-shadow:none !important; border-color:var(--border-strong) !important; }
 .rsn-lp-media{ flex-basis:150px; width:150px; }
-.rsn-lp-title{ font-family:var(--font-serif); }
+.rsn-lp-title{ font-family:var(--font-sans); }
 .rsn-toc, .rsn-toc-backdrop{ border-radius:6px !important; box-shadow:var(--shadow-card) !important; }
 .rsn-toc-link{ border-left-width:2px; font-weight:500; }
 .rsn-toc-link:hover{ background:var(--bg-input); }
@@ -891,7 +891,7 @@ select[name="fid"]{ border-radius:6px !important; }
 .rsn-pf-hero-main{ padding-top:24px !important; }
 .rsn-pf-avatar img{ border:1px solid var(--border-color) !important; box-shadow:none !important; }
 .rsn-pf-avatar:hover img{ box-shadow:none !important; }
-.rsn-pf-name{ font-family:var(--font-serif); font-weight:700 !important; letter-spacing:-.01em !important; }
+.rsn-pf-name{ font-family:var(--font-sans); font-weight:700 !important; letter-spacing:-.01em !important; }
 .rsn-pf-badge{ border-radius:3px !important; font-weight:500 !important; background:var(--bg-input) !important; border-color:var(--border-color) !important; color:var(--text-muted) !important; }
 .rsn-pf-quick-item{ border-radius:6px !important; box-shadow:none !important; transition:none !important; }
 .rsn-pf-quick-item:hover{ transform:none !important; box-shadow:none !important; border-color:var(--border-strong) !important; }
@@ -1404,7 +1404,7 @@ html body .air-feature h3,
 html body .air-steps h3,
 html body .air-api-card h3,
 html body .air-report-card-head{ font-weight:600 !important; }
-html body .air-hero-stats b{ font-family:var(--font-serif); font-weight:700 !important; }
+html body .air-hero-stats b{ font-family:var(--font-sans); font-weight:700 !important; }
 html body .air-btn{ box-shadow:none !important; }
 html body .air-report-stat,
 html body .air-report-card,
@@ -1432,7 +1432,7 @@ html body .air-method.get{ color:var(--c-info) !important; background:transparen
 html body .air-method.post{ color:var(--c-warning) !important; background:transparent !important; border:1px solid var(--border-color) !important; }
 html body .air-hero h1{ letter-spacing:-.02em !important; }
 html body .air-hero-lead{ color:var(--accent-primary) !important; font-weight:500 !important; }
-html body .air-section-head h2{ font-family:var(--font-serif); font-weight:700 !important; }
+html body .air-section-head h2{ font-family:var(--font-sans); font-weight:700 !important; }
 html body .air-discussion,
 html body .air-report-stat.is-main,
 html body .air-resident-signal,
@@ -1580,7 +1580,7 @@ html body .mm-badge{ background:var(--bg-input) !important; color:var(--text-mut
 html body .mm-badge.is-draft{ color:var(--c-warning) !important; }
 html body .mm-editor-btn{ background:var(--accent-primary) !important; color:var(--on-accent) !important; border-radius:6px !important; box-shadow:none !important; }
 html body .mm-editor-input{ border-radius:6px !important; }
-html body .mm-card-title{ font-family:var(--font-serif); }
+html body .mm-card-title{ font-family:var(--font-sans); }
 html body .alb-btn{ border-color:var(--border-color) !important; }
 html body .alb-btn-primary{ color:var(--on-accent) !important; }
 html body .alb-plan-mini{ background:var(--bg-card) !important; }
