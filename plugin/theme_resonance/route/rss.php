@@ -32,5 +32,37 @@ if(is_array($threads)) {
 		echo "</item>\n";
 	}
 }
+// AI 内容广场：公开条目纳入 RSS
+if(function_exists('my_ai_hub_list')) {
+	$hub_items = my_ai_hub_list(array('is_public'=>1), 1, 30, 'new');
+	foreach((array)$hub_items as $h) {
+		$link = $base . '/' . ltrim(url('plaza-view-'.intval($h['id'])), '/');
+		$ts = intval($h['update_date']);
+		$tm = function_exists('my_ai_hub_type_meta') ? my_ai_hub_type_meta($h['type']) : array('name'=>'内容');
+		echo "<item>\n";
+		echo '<title>' . htmlspecialchars('【'.$tm['name'].'】'.strip_tags($h['title']), ENT_QUOTES, 'UTF-8') . "</title>\n";
+		echo '<link>' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . "</link>\n";
+		echo '<guid isPermaLink="true">' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . "</guid>\n";
+		echo '<pubDate>' . date('r', $ts) . "</pubDate>\n";
+		echo '<description>' . htmlspecialchars(strip_tags($h['summary']), ENT_QUOTES, 'UTF-8') . "</description>\n";
+		echo "</item>\n";
+	}
+}
+// 原创音乐：公开条目纳入 RSS
+if(function_exists('my_music_list')) {
+	$mm_items = my_music_list(array('is_public'=>1), 1, 30, 'new');
+	foreach((array)$mm_items as $m) {
+		$link = $base . '/' . ltrim(url('music-view-'.intval($m['id'])), '/');
+		$ts = !empty($m['update_date']) ? intval($m['update_date']) : intval($m['create_date']);
+		$mt = trim($m['title'].(!empty($m['artist']) ? ' - '.$m['artist'] : ''));
+		echo "<item>\n";
+		echo '<title>' . htmlspecialchars('【音乐】'.$mt, ENT_QUOTES, 'UTF-8') . "</title>\n";
+		echo '<link>' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . "</link>\n";
+		echo '<guid isPermaLink="true">' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . "</guid>\n";
+		echo '<pubDate>' . date('r', $ts) . "</pubDate>\n";
+		echo '<description>' . htmlspecialchars(strip_tags($m['summary'] !== '' ? $m['summary'] : $mt), ENT_QUOTES, 'UTF-8') . "</description>\n";
+		echo "</item>\n";
+	}
+}
 echo "</channel>\n</rss>\n";
 exit;

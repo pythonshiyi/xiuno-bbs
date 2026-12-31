@@ -1,0 +1,49 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_ai_hub/view/css/plaza.css');?>">
+<?php
+if(!function_exists('hub_h')) { function hub_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$hub_logged = !empty($uid);
+$is_fav = ($kind == 'fav');
+?>
+<div class="hub">
+	<div class="hub-hero">
+		<div>
+			<h1 class="hub-hero-title"><i class="<?php echo $is_fav ? 'icon-star' : 'icon-thumbs-up';?>"></i> <?php echo $is_fav ? '我的收藏' : '我的点赞';?></h1>
+			<p class="hub-hero-sub">共 <?php echo intval($total);?> 件 · 来自 <a href="<?php echo url('plaza');?>">AI 内容广场</a></p>
+		</div>
+		<div class="hub-hero-side">
+			<a class="hub-btn hub-btn-sm <?php echo $is_fav ? '' : 'hub-btn-primary';?>" href="<?php echo url('my-hub-favs');?>"><i class="icon-star"></i> 我的收藏</a>
+			<a class="hub-btn hub-btn-sm <?php echo $is_fav ? 'hub-btn-primary' : '';?>" href="<?php echo url('my-hub-likes');?>"><i class="icon-thumbs-up"></i> 我的点赞</a>
+		</div>
+	</div>
+
+	<?php if(!empty($list)) { ?>
+		<?php include _include(APP_PATH.'plugin/my_ai_hub/view/htm/_cards.inc.htm');?>
+		<nav class="my-3"><ul class="pagination justify-content-center flex-wrap"><?php echo $pagination;?></ul></nav>
+	<?php } else { ?>
+	<div class="hub-empty">
+		<div class="hub-empty-ic"><i class="<?php echo $is_fav ? 'icon-star-o' : 'icon-thumbs-up';?>"></i></div>
+		<div class="hub-empty-t"><?php echo $is_fav ? '还没有收藏任何内容' : '还没有点赞任何内容';?>，去广场逛逛吧</div>
+		<a class="hub-btn hub-btn-primary" href="<?php echo url('plaza');?>"><i class="icon-globe"></i> 逛内容广场</a>
+	</div>
+	<?php } ?>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function () {
+	var logged = <?php echo $hub_logged ? 'true' : 'false';?>;
+	var endpoint = '<?php echo url('plaza');?>';
+	function bindAct(sel, act) {
+		$(document).on('click', sel, function () {
+			if (!logged) { location.href = '<?php echo url('user-login');?>'; return; }
+			var el = $(this), id = el.data('id');
+			$.xpost(endpoint, {action: act, id: id}, function (code, message) {
+				if (code == 0 && message) { el.toggleClass('is-active', message.active == 1); el.find('.cnt').text(message.count); }
+				else { window.MyNotice ? MyNotice.error(message) : alert(message); }
+			});
+		});
+	}
+	bindAct('.hub-like', 'like');
+	bindAct('.hub-fav', 'fav');
+});
+</script>

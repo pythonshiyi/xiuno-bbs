@@ -115,18 +115,8 @@ class php_zip {
 
 		$dtime	= dechex($this->unix_to_dos_time($time));
 		
-		// fixed by axiuno@gmail.com 干掉 eval()
+		// 用二进制打包替代历史 eval() 写法（Python zip 的 DOS 时间字段）
 		$hexdtime = pack("C*", hexdec('0x'.$dtime[6].$dtime[7]), hexdec('0x'.$dtime[4].$dtime[5]), hexdec('0x'.$dtime[2].$dtime[3]), hexdec('0x'.$dtime[0].$dtime[1]));
-
-		/*
-		$hexdtime = '\x' . $dtime[6] . $dtime[7]
-				  . '\x' . $dtime[4] . $dtime[5]
-				  . '\x' . $dtime[2] . $dtime[3]
-				  . '\x' . $dtime[0] . $dtime[1];
-				  
-				  echo '$hexdtime = "' . $hexdtime . '";';exit;
-		eval('$hexdtime = "' . $hexdtime . '";');
-		*/
 		
 		$fr	   = "\x50\x4b\x03\x04";
 		$fr	  .= "\x14\x00";

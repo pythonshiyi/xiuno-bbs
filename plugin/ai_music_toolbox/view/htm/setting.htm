@@ -28,7 +28,7 @@
                     <!-- 基本设置 -->
                     <div class="tab-pane fade show active" id="basic">
                         <div class="alert alert-warning">
-                            AI 接口（地址 / Key / 模型）已统一由「<a href="<?php echo url('plugin-setting-my_ai_core');?>" target="_blank">AI 核心网关</a>」管理，本页 API 字段已不再生效，可忽略。
+                            AI 接口（地址 / Key / 模型 / 思考模式 / JSON 输出）已统一由「<a href="<?php echo url('plugin-setting-my_ai_core');?>" target="_blank">AI 核心网关</a>」管理（适配 DeepSeek 最新版与 OpenCode 等第三方模型）；本页只配置计费、限流与工具选项。
                         </div>
                         <?php if(isset($usage)) { ?>
                         <div class="alert alert-info">
@@ -43,7 +43,7 @@
                         <?php } ?>
                         <form action="<?php echo url('plugin-setting-ai_music_toolbox');?>" method="post" id="form_basic">
                             <h5 class="mb-3 text-primary"><i class="icon-cogs"></i> 计费（按类型，写 0 即免费）</h5>
-                            <div class="form-row">
+                            <div class="row g-2">
                                 <div class="mb-3 col-md-3">
                                     <label class="small">AI生成歌词</label>
                                     <input type="number" name="cost_lyrics" class="form-control" min="0" value="<?php echo intval($setting['cost_lyrics']);?>">
@@ -324,9 +324,9 @@
                                     <td><?php echo htmlspecialchars($item['name'], ENT_QUOTES);?></td>
                                     <td>
                                         <?php if($item['type'] == 'tab') { ?>
-                                            <span class="badge badge-info">Tab</span>
+                                            <span class="badge text-bg-info">Tab</span>
                                         <?php } else { ?>
-                                            <span class="badge badge-secondary">链接</span>
+                                            <span class="badge text-bg-secondary">链接</span>
                                         <?php } ?>
                                     </td>
                                     <td><?php echo htmlspecialchars(isset($item['url']) && $item['type'] == 'link' ? $item['url'] : $item['target'], ENT_QUOTES);?></td>

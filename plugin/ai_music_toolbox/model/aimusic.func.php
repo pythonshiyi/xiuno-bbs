@@ -64,13 +64,13 @@ if(!function_exists('my_aimusic_defaults')) {
 
 	function my_aimusic_default_nav() {
 		return array(
-			array('name'=>'谱乐AI', 'icon'=>'icon-headphones', 'desc'=>'国内优秀的 AI 音乐创作平台，专注中文歌曲生成。', 'url'=>'https://app.yourmusic.fun/?inviteCode=WQMPGPCSWT'),
-			array('name'=>'苏诺之音', 'icon'=>'icon-bolt', 'desc'=>'基于 Suno 模型的中文镜像站，访问更快。', 'url'=>'https://www.suno.cn/home/#/?from=invite&invite_id=39620942'),
-			array('name'=>'Tunee AI', 'icon'=>'icon-sliders', 'desc'=>'专业的 AI 音乐生成与编辑工具，自定义选项丰富。', 'url'=>'https://www.tunee.ai?via=aihitop'),
-			array('name'=>'Mureka AI', 'icon'=>'icon-star', 'desc'=>'面向创作者的 AI 音乐平台，支持商业化与版权保护。', 'url'=>'https://www.mureka.ai/?utm_source=rewardful&via=aihitop'),
+			array('name'=>'谱乐AI', 'icon'=>'icon-headphones', 'desc'=>'国内优秀的 AI 音乐创作平台，专注中文歌曲生成。', 'url'=>'https://app.yourmusic.fun/'),
+			array('name'=>'苏诺之音', 'icon'=>'icon-bolt', 'desc'=>'基于 Suno 模型的中文镜像站，访问更快。', 'url'=>'https://www.suno.cn/home/'),
+			array('name'=>'Tunee AI', 'icon'=>'icon-sliders', 'desc'=>'专业的 AI 音乐生成与编辑工具，自定义选项丰富。', 'url'=>'https://www.tunee.ai/'),
+			array('name'=>'Mureka AI', 'icon'=>'icon-star', 'desc'=>'面向创作者的 AI 音乐平台，支持商业化与版权保护。', 'url'=>'https://www.mureka.ai/'),
 			array('name'=>'海绵音乐', 'icon'=>'icon-cloud', 'desc'=>'字节跳动旗下 AI 音乐工具，简单易用。', 'url'=>'https://www.haimian.com/'),
 			array('name'=>'音潮（网易）', 'icon'=>'icon-waves', 'desc'=>'网易云音乐推出的 AI 创作工具。', 'url'=>'https://web.yinchaoyongxian.com/studio/wicexpo-create'),
-			array('name'=>'Suno AI', 'icon'=>'icon-music', 'desc'=>'目前最强大的 AI 音乐生成器之一，支持完整歌曲与歌词。', 'url'=>'https://suno.com/invite/@purposefulmerchandiser5156'),
+			array('name'=>'Suno AI', 'icon'=>'icon-music', 'desc'=>'目前最强大的 AI 音乐生成器之一，支持完整歌曲与歌词。', 'url'=>'https://suno.com/'),
 		);
 	}
 
@@ -280,10 +280,11 @@ if(!function_exists('my_aimusic_defaults')) {
 		$e = (string)$err;
 		if($e === '') return '生成失败，请重试';
 		if(stripos($e,'truncat') !== FALSE || stripos($e,'token') !== FALSE || strpos($e,'截断') !== FALSE) return '内容过长或输出被截断，请精简后重试';
+		if(function_exists('my_ai_core_friendly_error')) return my_ai_core_friendly_error($e, '生成失败，请稍后重试');
 		if(strpos($e,'429') !== FALSE || stripos($e,'rate') !== FALSE || strpos($e,'繁忙') !== FALSE) return 'AI 服务繁忙，请稍后再试';
 		if(stripos($e,'timeout') !== FALSE || stripos($e,'timed out') !== FALSE) return 'AI 响应超时，请重试';
 		if(stripos($e,'网络') !== FALSE || stripos($e,'curl') !== FALSE) return '网络异常，请稍后重试';
-		return '生成失败：'.$e;
+		return '生成失败，请稍后重试';
 	}
 
 	function my_aimusic_usage_add($uid, $type, $cost, $in_len, $out_len, $status = 0) {
@@ -429,5 +430,52 @@ if(!function_exists('my_aimusic_defaults')) {
 			foreach((array)$rows2 as $r) { $out['mine'][intval($r['wid'])][$r['action']] = 1; }
 		}
 		return $out;
+	}
+
+	/* ===================== 广场中枢同步（my_ai_hub） ===================== */
+
+	function my_aimusic_hub_type($type) {
+		return in_array($type, array('song','lyrics','prompts','polish'), TRUE) ? $type : 'text';
+	}
+
+	function my_aimusic_hub_sync($work) {
+		if(!function_exists('my_ai_hub_publish')) return;
+		$wid = intval(isset($work['id']) ? $work['id'] : 0);
+		if($wid <= 0) return;
+		$type = my_aimusic_hub_type(isset($work['type']) ? $work['type'] : '');
+		$title = isset($work['title']) ? (string)$work['title'] : '';
+		if($type == 'prompts') {
+			$body = '# '.($title !== '' ? $title : '风格提示词')."\n\n";
+			!empty($work['tags'])     AND $body .= '**Tags**：'.$work['tags']."\n\n";
+			!empty($work['exclude'])  AND $body .= '**Exclude**：'.$work['exclude']."\n\n";
+			!empty($work['bpm'])      AND $body .= '**BPM**：'.$work['bpm']."\n\n";
+			!empty($work['song_key']) AND $body .= '**Key**：'.$work['song_key']."\n\n";
+			!empty($work['vibe'])     AND $body .= '**听感**：'.$work['vibe']."\n";
+		} else {
+			$body = '# '.($title !== '' ? $title : '音乐作品')."\n\n".(isset($work['lyric']) ? $work['lyric'] : '');
+		}
+		$tags = array();
+		if(!empty($work['tags'])) $tags = array_merge($tags, preg_split('/[,，]+/', (string)$work['tags']));
+		if(!empty($work['style'])) $tags[] = $work['style'];
+		$summary = !empty($work['lyric']) ? $work['lyric'] : (isset($work['input']) ? $work['input'] : '');
+		my_ai_hub_publish(array(
+			'type'       => $type,
+			'ref_id'     => $wid,
+			'uid'        => intval(isset($work['uid']) ? $work['uid'] : 0),
+			'title'      => $title,
+			'summary'    => $summary,
+			'tags'       => $tags,
+			'body_md'    => $body,
+			'source_url' => url('aimusic-work-'.$wid),
+			'is_public'  => !empty($work['is_public']) ? 1 : 0,
+		));
+	}
+
+	function my_aimusic_hub_remove($wid, $type = '') {
+		if(!function_exists('my_ai_hub_unpublish')) return;
+		$type = $type !== '' ? my_aimusic_hub_type($type) : '';
+		if($type !== '') { my_ai_hub_unpublish($type, intval($wid)); return; }
+		// 未知类型：逐一尝试
+		foreach(array('song','lyrics','prompts','polish','text') as $t) { my_ai_hub_unpublish($t, intval($wid)); }
 	}
 }

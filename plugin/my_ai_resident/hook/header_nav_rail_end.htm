@@ -1,0 +1,6 @@
+<?php
+if(!function_exists('my_ai_resident_setting')) {
+	include_once APP_PATH.'plugin/my_ai_resident/model/resident.func.php';
+}
+?>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'coexist') ? 'active' : '';?>" href="<?php echo url('coexist');?>"><i class="icon-handshake-o"></i> 共生协作</a></li>

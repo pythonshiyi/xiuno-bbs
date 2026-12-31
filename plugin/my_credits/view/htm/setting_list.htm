@@ -3,8 +3,15 @@
 if(!function_exists('my_credits_h')) {
     function my_credits_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }
 }
-$credit_name = $setting['credits_name'];
-$credit_unit = $setting['credits_unit'];
+$stats = isset($stats) ? $stats : my_credits_global_stats();
+$credit_name = isset($setting['credits_name']) ? $setting['credits_name'] : '积分';
+$credit_unit = isset($setting['credits_unit']) ? $setting['credits_unit'] : '分';
+$top_balances = isset($top_balances) ? $top_balances : array();
+$filter_uid = isset($filter_uid) ? intval($filter_uid) : 0;
+$filter_username = isset($filter_username) ? $filter_username : '';
+$filter_type = isset($filter_type) ? $filter_type : '';
+$filter_keyword = isset($filter_keyword) ? $filter_keyword : '';
+$types = isset($types) ? $types : my_credits_type_labels();
 ?>
 <div class="row">
     <div class="col-lg-12">
@@ -17,51 +24,134 @@ $credit_unit = $setting['credits_unit'];
                     <li class="nav-item">
                         <a class="nav-link active" href="<?php echo url('plugin-setting-my_credits-list');?>">积分日志</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?php echo url('plugin-setting-my_credits-redeem');?>">兑换码</a>
+                    </li>
                 </ul>
             </div>
             <div class="card-body">
 
                 <div class="row mb-3">
-                    <div class="col-md-8">
-                        <div class="alert alert-info mb-0">
-                            共 <strong><?php echo intval($stat['cnt']);?></strong> 条流水 ·
-                            累计发放 <strong class="text-success"><?php echo intval($stat['income']);?></strong> <?php echo my_credits_h($credit_unit);?> ·
-                            累计消耗 <strong class="text-danger"><?php echo intval($stat['outcome']);?></strong> <?php echo my_credits_h($credit_unit);?>
-                            <?php if($filter_uid) { ?>· 当前筛选用户 UID：<strong><?php echo intval($filter_uid);?></strong><?php } ?>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">全站<?php echo my_credits_h($credit_name);?>总量（<?php echo intval($stats['users']);?> 用户）</div>
+                            <div class="h4 mb-0"><?php echo number_format(intval($stats['total_balance']));?></div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">累计发放 / 累计消耗</div>
+                            <div class="h5 mb-0"><span class="text-success">+<?php echo number_format(intval($stats['total_income']));?></span> / <span class="text-danger">-<?php echo number_format(intval($stats['total_outcome']));?></span></div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">今日发放 / 今日消耗</div>
+                            <div class="h5 mb-0"><span class="text-success">+<?php echo number_format(intval($stats['today_income']));?></span> / <span class="text-danger">-<?php echo number_format(intval($stats['today_outcome']));?></span></div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">流水总数 / 今日</div>
+                            <div class="h5 mb-0"><?php echo number_format(intval($stats['total_logs']));?> / <?php echo number_format(intval($stats['today_logs']));?></div>
+                        </div></div>
+                    </div>
+                </div>
+                <?php
+                $infl = isset($inflation) ? $inflation : array('days'=>7,'income'=>0,'outcome'=>0,'net'=>0,'ratio'=>0,'today_income'=>0,'today_outcome'=>0,'top_sources'=>array(),'warn'=>FALSE);
+                ?>
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="alert <?php echo !empty($infl['warn']) ? 'alert-warning' : 'alert-secondary';?> mb-0 py-2 small">
+                            <b><i class="icon-line-chart"></i> 近 <?php echo intval($infl['days']);?> 天<?php echo my_credits_h($credit_name);?>通胀监控：</b>
+                            发放 <span class="text-success">+<?php echo number_format(intval($infl['income']));?></span> ·
+                            消耗 <span class="text-danger">-<?php echo number_format(intval($infl['outcome']));?></span> ·
+                            净增 <b><?php echo ($infl['net'] >= 0 ? '+' : '').number_format(intval($infl['net']));?></b> ·
+                            发放占比 <b><?php echo my_credits_h($infl['ratio']);?>%</b>
+                            <?php if(!empty($infl['warn'])) { ?><span class="badge bg-warning text-dark ms-1">发放偏高，注意通胀</span><?php } ?>
+                            <?php if(!empty($infl['top_sources'])) { ?> · 主要来源：<?php foreach($infl['top_sources'] as $src) { echo my_credits_h($src['label']).' +'.intval($src['credits']).' '; } ?><?php } ?>
+                            <span class="text-muted ms-1">（今日 +<?php echo number_format(intval($infl['today_income']));?> / -<?php echo number_format(intval($infl['today_outcome']));?>）</span>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <form class="form-inline justify-content-end" method="get" action="<?php echo url('plugin-setting-my_credits-list');?>">
-                            <input type="number" name="uid" class="form-control form-control-sm me-2" placeholder="按 UID 筛选" value="<?php echo $filter_uid ? intval($filter_uid) : '';?>">
-                            <button type="submit" class="btn btn-sm btn-secondary">筛选</button>
-                            <?php if($filter_uid) { ?>
-                            <a class="btn btn-sm btn-link" href="<?php echo url('plugin-setting-my_credits-list');?>">重置</a>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="alert alert-info mb-3">
+                            <?php if($filter_uid === -1) { ?>
+                                未找到用户：<strong><?php echo my_credits_h($filter_username);?></strong>
+                            <?php } else { ?>
+                                当前筛选共 <strong><?php echo intval($stat['cnt']);?></strong> 条流水 ·
+                                收入 <strong class="text-success">+<?php echo number_format(intval($stat['income']));?></strong> <?php echo my_credits_h($credit_unit);?> ·
+                                支出 <strong class="text-danger">-<?php echo number_format(intval($stat['outcome']));?></strong> <?php echo my_credits_h($credit_unit);?>
+                                <?php if($filter_uid > 0) { ?> · 用户 UID：<strong><?php echo intval($filter_uid);?></strong><?php } ?>
                             <?php } ?>
-                        </form>
+                        </div>
+
+                        <div class="card bg-light mb-3">
+                            <div class="card-body py-3">
+                                <form id="filter_form" class="form-inline">
+                                    <input type="number" name="uid" class="form-control form-control-sm me-2 mb-1" placeholder="用户 UID" style="width:105px" value="<?php echo $filter_uid > 0 ? intval($filter_uid) : '';?>">
+                                    <input type="text" name="username" class="form-control form-control-sm me-2 mb-1" placeholder="或用户名" style="width:120px" value="<?php echo my_credits_h($filter_username);?>">
+                                    <select name="type" class="form-control form-control-sm form-select me-2 mb-1" style="width:120px">
+                                        <option value="">全部类型</option>
+                                        <?php foreach($types as $tk => $tv) { ?>
+                                        <option value="<?php echo my_credits_h($tk);?>" <?php echo $filter_type === $tk ? 'selected' : '';?>><?php echo my_credits_h($tv);?></option>
+                                        <?php } ?>
+                                    </select>
+                                    <input type="text" name="keyword" class="form-control form-control-sm me-2 mb-1" placeholder="说明关键词" style="width:150px" value="<?php echo my_credits_h($filter_keyword);?>">
+                                    <button type="submit" class="btn btn-sm btn-secondary mb-1">筛选</button>
+                                    <a class="btn btn-sm btn-link mb-1" href="<?php echo url('plugin-setting-my_credits-list');?>">重置</a>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light mb-3">
+                            <div class="card-body py-3">
+                                <form id="adjust_form" class="form-inline">
+                                    <label class="me-2">手动调整：</label>
+                                    <input type="number" name="uid" class="form-control form-control-sm me-2 mb-1" placeholder="用户 UID" style="width:105px" required>
+                                    <span class="me-2">或</span>
+                                    <input type="text" name="username" class="form-control form-control-sm me-2 mb-1" placeholder="用户名" style="width:120px">
+                                    <input type="number" name="amount" class="form-control form-control-sm me-2 mb-1" placeholder="正加负减" style="width:105px" required>
+                                    <input type="text" name="reason" class="form-control form-control-sm me-2 mb-1" placeholder="变动原因（可选）" style="width:180px">
+                                    <button type="submit" class="btn btn-sm btn-primary mb-1" id="adjust_submit">执行</button>
+                                    <small class="text-muted d-block mt-1">负向调整不会使余额低于 0；所有管理员调整均记录操作人 UID。</small>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card mb-3">
+                            <div class="card-header py-2"><b><?php echo my_credits_h($credit_name);?>排行 Top 8</b></div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm mb-0">
+                                    <tbody>
+                                    <?php if($top_balances) { $i = 0; foreach($top_balances as $tb) { $i++; ?>
+                                        <tr>
+                                            <td style="width:36px" class="text-muted">#<?php echo $i;?></td>
+                                            <td><a href="../<?php echo url('user-'.intval($tb['uid']));?>" target="_blank" rel="noopener"><?php echo my_credits_h($tb['username']);?></a></td>
+                                            <td class="text-end"><b><?php echo number_format(intval($tb['credits']));?></b></td>
+                                        </tr>
+                                    <?php }} else { ?>
+                                        <tr><td class="text-center text-muted py-3">暂无数据</td></tr>
+                                    <?php } ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card bg-light mb-3">
-                    <div class="card-body py-3">
-                        <form id="adjust_form" class="form-inline">
-                            <label class="me-2">手动调整：</label>
-                            <input type="number" name="uid" class="form-control form-control-sm me-2" placeholder="用户 UID" style="width:120px" required>
-                            <span class="me-2">或</span>
-                            <input type="text" name="username" class="form-control form-control-sm me-2" placeholder="用户名" style="width:140px">
-                            <input type="number" name="amount" class="form-control form-control-sm me-2" placeholder="正加负减" style="width:120px" required>
-                            <input type="text" name="reason" class="form-control form-control-sm me-2" placeholder="变动原因（可选）" style="width:200px">
-                            <button type="submit" class="btn btn-sm btn-primary" id="adjust_submit">执行</button>
-                        </form>
-                    </div>
-                </div>
-
+                <div class="table-responsive">
                 <table class="table table-striped table-hover small">
                     <thead>
                         <tr>
                             <th>ID</th>
                             <th>用户</th>
+                            <th>类型</th>
                             <th>变动</th>
-                            <th>余额</th>
+                            <th>余额（前 → 后）</th>
                             <th>说明</th>
                             <th>时间</th>
                         </tr>
@@ -69,26 +159,33 @@ $credit_unit = $setting['credits_unit'];
                     <tbody>
                         <?php if($loglist) { foreach($loglist as $log) {
                             $u = isset($userlist[$log['uid']]) ? $userlist[$log['uid']] : array('username'=>'未知用户');
+                            $lt = isset($log['type']) && $log['type'] !== '' ? $log['type'] : my_credits_infer_type($log['credits'], $log['message']);
+                            $before = isset($log['balance_before']) ? intval($log['balance_before']) : (intval($log['balance']) - intval($log['credits']));
                         ?>
                         <tr>
                             <td><?php echo intval($log['logid']);?></td>
                             <td>
-                                <a href="../<?php echo url('user-'.$log['uid']);?>" target="_blank" rel="noopener">
+                                <a href="../<?php echo url('user-'.intval($log['uid']));?>" target="_blank" rel="noopener">
                                     <?php echo my_credits_h($u['username']);?> <span class="text-muted">#<?php echo intval($log['uid']);?></span>
                                 </a>
                             </td>
+                            <td><span class="badge <?php echo my_credits_type_badge_class($lt);?>"><?php echo my_credits_h(my_credits_type_label($lt));?></span></td>
                             <td class="<?php echo $log['credits'] > 0 ? 'text-success' : 'text-danger';?>">
                                 <?php echo $log['credits'] > 0 ? '+'.intval($log['credits']) : intval($log['credits']);?>
                             </td>
-                            <td><?php echo intval($log['balance']);?></td>
-                            <td><?php echo my_credits_h($log['message']);?></td>
-                            <td><?php echo date('Y-m-d H:i:s', intval($log['create_date']));?></td>
+                            <td><?php echo intval($before);?> → <b><?php echo intval($log['balance']);?></b></td>
+                            <td>
+                                <?php echo my_credits_h($log['message']);?>
+                                <?php if(!empty($log['operator_uid'])) { ?><span class="text-muted">（操作人 #<?php echo intval($log['operator_uid']);?>）</span><?php } ?>
+                            </td>
+                            <td class="text-nowrap"><?php echo date('Y-m-d H:i:s', intval($log['create_date']));?></td>
                         </tr>
                         <?php }} else { ?>
-                        <tr><td colspan="6" class="text-center"><?php echo lang('none');?></td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-3"><?php echo lang('none');?></td></tr>
                         <?php } ?>
                     </tbody>
                 </table>
+                </div>
                 <nav><ul class="pagination justify-content-center"><?php echo $pagination; ?></ul></nav>
             </div>
         </div>
@@ -98,14 +195,26 @@ $credit_unit = $setting['credits_unit'];
 <?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
 
 <script>
-$('#adjust_form').on('submit', function() {
-    if(!confirm('确定要调整该用户的积分吗？')) return false;
-    var jsubmit = $('#adjust_submit');
-    jsubmit.button('loading');
-    $.xpost('<?php echo url('plugin-setting-my_credits-adjust');?>', $(this).serialize(), function(code, message) {
-        $.alert(message);
-        jsubmit.button('reset');
+$(function() {
+    var listBase = '<?php echo url('plugin-setting-my_credits-list');?>';
+    $('#filter_form').on('submit', function() {
+        var pairs = [];
+        $(this).find('input,select').each(function() {
+            var k = $(this).attr('name'), v = $.trim($(this).val());
+            if(k && v !== '') pairs.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+        });
+        location.href = listBase + (pairs.length ? (listBase.indexOf('?') === -1 ? '?' : '&') + pairs.join('&') : '');
+        return false;
     });
-    return false;
+    $('#adjust_form').on('submit', function() {
+        if(!confirm('确定要调整该用户的积分吗？')) return false;
+        var jsubmit = $('#adjust_submit');
+        jsubmit.button('loading');
+        $.xpost('<?php echo url('plugin-setting-my_credits-adjust');?>', $(this).serialize(), function(code, message) {
+            $.alert(message);
+            jsubmit.button('reset');
+        });
+        return false;
+    });
 });
 </script>

@@ -38,9 +38,7 @@ $setting['logo_type'] = in_array($logo_type, array('image', 'text'), TRUE) ? $lo
 $setting['logo_text'] = mb_substr(trim(param('logo_text', $defaults['logo_text'], FALSE)), 0, 32);
 empty($setting['logo_text']) AND $setting['logo_text'] = $defaults['logo_text'];
 
-// 颜色 / 尺寸
-$setting['logo_text_color_start'] = theme_resonance_color(param('logo_text_color_start'), $defaults['logo_text_color_start']);
-$setting['logo_text_color_end']   = theme_resonance_color(param('logo_text_color_end'), $defaults['logo_text_color_end']);
+// 尺寸
 $setting['logo_font_size']        = theme_resonance_size(param('logo_font_size'), $defaults['logo_font_size']);
 
 $font_weight = intval(param('logo_font_weight', $defaults['logo_font_weight']));
@@ -48,10 +46,6 @@ $setting['logo_font_weight'] = max(400, min(900, $font_weight ? $font_weight : $
 
 // 图片 Logo 地址，仅允许站内相对路径或 http(s) 链接（拒绝 //host 协议相对地址）
 $setting['logo_url'] = theme_resonance_url_filter(param('logo_url', '', FALSE), '');
-
-// 导航栏风格
-$navbar_style = param('navbar_style');
-$setting['navbar_style'] = in_array($navbar_style, array('light', 'dark', 'glass'), TRUE) ? $navbar_style : $defaults['navbar_style'];
 
 // 二级导航
 $setting['secondary_navbar_enable'] = param('secondary_navbar_enable') ? 1 : 0;
@@ -103,9 +97,6 @@ $setting['enable_v6_skin'] = param('enable_v6_skin') ? 1 : 0;
 $setting['hero_enable']    = param('hero_enable') ? 1 : 0;
 $setting['hero_title']     = mb_substr(trim(param('hero_title', '', FALSE)), 0, 40);
 $setting['hero_subtitle']  = mb_substr(trim(param('hero_subtitle', '', FALSE)), 0, 120);
-$hero_style = param('hero_style');
-$setting['hero_style'] = in_array($hero_style, array('aurora', 'sunset', 'ocean', 'night', 'image'), TRUE) ? $hero_style : 'aurora';
-$setting['hero_bg_url'] = theme_resonance_url_filter(param('hero_bg_url', '', FALSE), '');
 $setting['enable_covers']  = param('enable_covers') ? 1 : 0;
 $setting['enable_motion']  = param('enable_motion') ? 1 : 0;
 
@@ -128,21 +119,25 @@ mb_strlen($setting['custom_css']) > 20000 AND $setting['custom_css'] = mb_substr
 // 容错：旧表单/局部提交未包含的字段，保持原值（避免新增开关被静默重置为 0）
 $prism_keys = array(
 	'logo_type', 'logo_text', 'logo_font_size', 'logo_font_weight', 'logo_url',
-	'logo_text_color_start', 'logo_text_color_end',
-	'navbar_style', 'secondary_navbar_enable', 'secondary_navbar_json',
+	'secondary_navbar_enable', 'secondary_navbar_json',
 	'accent_color_light', 'accent_color_dark', 'accent_secondary_light', 'accent_secondary_dark',
 	'mobile_toolbox_url', 'enable_mobile_nav', 'enable_back_to_top', 'enable_seo', 'default_theme', 'twitter_site', 'custom_css',
 	'default_thread_view', 'enable_view_modes', 'enable_lightbox', 'enable_reading_progress', 'enable_code_copy',
 	'enable_personalize', 'enable_command', 'enable_video_facade',
 	'enable_instant_nav', 'enable_reading_mode',
 	'enable_highlight', 'enable_link_preview',
-	'enable_v6_skin', 'hero_enable', 'hero_title', 'hero_subtitle', 'hero_style', 'hero_bg_url', 'enable_covers', 'enable_motion',
+	'enable_v6_skin', 'hero_enable', 'hero_title', 'hero_subtitle', 'enable_covers', 'enable_motion',
 	'enable_ai_summary', 'ai_summary_cost', 'ai_summary_auto', 'enable_rss', 'enable_pwa',
 );
 foreach($prism_keys as $pk) {
 	if(!array_key_exists($pk, $_POST) && !array_key_exists($pk, $_GET) && array_key_exists($pk, $existing)) {
 		$setting[$pk] = $existing[$pk];
 	}
+}
+
+// 清理旧版已移除字段（Logo 渐变色 / 毛玻璃导航 / Hero 背景预设）
+foreach(array('logo_text_color_start', 'logo_text_color_end', 'navbar_style', 'hero_style', 'hero_bg_url') as $deprecated_key) {
+	unset($setting[$deprecated_key]);
 }
 
 kv_set('theme_resonance_setting', $setting);

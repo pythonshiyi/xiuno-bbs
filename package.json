@@ -1,8 +1,8 @@
 {
-    "name": "aihi-top",
+    "name": "xiuno-bbs",
     "version": "4.0.7",
     "private": true,
-    "description": "AIHI 音乐论坛（Xiuno BBS）— 前端资源构建",
+    "description": "Xiuno BBS 4.0.7 社区维护版（现代化改造）— 前端资源构建",
     "scripts": {
         "install:esbuild": "bash tools/install-esbuild.sh",
         "build": "bash tools/build-assets.sh",

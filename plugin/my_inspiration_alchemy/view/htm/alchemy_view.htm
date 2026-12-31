@@ -61,6 +61,7 @@ $full_text .= "\n【歌词】\n{$dan['lyric']}";
 					<button class="btn btn-outline-secondary" id="alCopyAll"><i class="icon-copy"></i> 复制全部</button>
 					<button class="btn btn-outline-secondary" id="alCopyPrompt"><i class="icon-copy"></i> 复制提示词</button>
 					<button class="btn btn-outline-secondary" id="alCopyLyric"><i class="icon-copy"></i> 复制歌词</button>
+					<a class="btn btn-outline-primary" href="<?php echo url('alchemy', array('reuse'=>intval($dan['id'])));?>"><i class="icon-refresh"></i> 复用此丹方</a>
 					<a class="btn btn-primary" href="<?php echo url('alchemy');?>"><i class="icon-fire"></i> 再炼一炉</a>
 				</div>
 			</div>

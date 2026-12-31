@@ -1,0 +1,38 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_album_planner/view/css/album.css');?>">
+<?php
+if(!function_exists('alb_h')) { function alb_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+?>
+<div class="alb">
+	<div class="alb-hero">
+		<div>
+			<h1 class="alb-hero-title"><i class="icon-folder-open"></i> 我的专辑企划</h1>
+			<p class="alb-hero-sub">共 <?php echo intval($total);?> 张企划</p>
+		</div>
+		<div class="alb-chips">
+			<a class="alb-btn alb-btn-sm alb-btn-primary" href="<?php echo url('album');?>"><i class="icon-magic"></i> 策划新专辑</a>
+		</div>
+	</div>
+
+	<div class="alb-card">
+		<?php if(empty($list)) { ?>
+		<p class="text-muted mb-0">还没有企划，<a href="<?php echo url('album');?>">现在策划一张</a>吧。</p>
+		<?php } else { ?>
+		<div class="alb-plaza">
+			<?php foreach($list as $p) { ?>
+			<a class="alb-plan-mini" href="<?php echo url('album-view-'.$p['id']);?>">
+				<h6><?php echo alb_h($p['title']);?></h6>
+				<p><?php echo alb_h($p['concept']);?></p>
+				<div class="meta">
+					<?php echo intval($p['tracks_count']);?> 首
+					· <?php echo intval($p['is_public']) ? '<span class="text-success">公开</span>' : '私密';?>
+					· <?php echo date('Y-m-d', intval($p['create_date']));?>
+				</div>
+			</a>
+			<?php } ?>
+		</div>
+		<div style="margin-top:14px;"><?php echo $pagination;?></div>
+		<?php } ?>
+	</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

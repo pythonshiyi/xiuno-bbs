@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# AIHI.TOP CI —— 依赖校验 + 安全审计 + PHP 语法检查
+# Xiuno BBS CI —— 依赖校验 + 安全审计 + PHP 语法检查
 # 本地运行：  bash tools/ci.sh
 # CI 环境：   见 .github/workflows/ci.yml
 #
@@ -27,6 +27,8 @@ done < <(find . -type f -name '*.php' \
 	-not -path './log/*' \
 	-not -path './upload/*' \
 	-not -path './plugin/xn_tinymce/tinymce/*' \
+	-not -path './conf/conf.php' \
+	-not -path './conf/smtp.conf.php' \
 	-print0)
 
 if [ "$fail" -ne 0 ]; then
@@ -38,7 +40,7 @@ if [ -x vendor/bin/phpstan ]; then
 	echo "== phpstan（静态分析，level 0）=="
 	# 用独立临时目录，避免多用户共享 /tmp/phpstan 的属主冲突
 	PHPSTAN_TMP="$(mktemp -d)"
-	TMPDIR="$PHPSTAN_TMP" php vendor/bin/phpstan analyse --no-progress --configuration=phpstan.neon
+	TMPDIR="$PHPSTAN_TMP" php vendor/bin/phpstan analyse --no-progress --configuration=phpstan.neon --memory-limit=512M
 	rm -rf "$PHPSTAN_TMP"
 else
 	echo "== phpstan 跳过（未安装，composer install 后可用）=="

@@ -144,11 +144,11 @@
                             <tr id="bc_<?php echo intval($b['bid']);?>">
                                 <td class="text-truncate" style="max-width:300px;" title="<?php echo htmlspecialchars(strip_tags($b['message']), ENT_QUOTES);?>"><?php echo htmlspecialchars(mb_substr(strip_tags($b['message']), 0, 40), ENT_QUOTES);?></td>
                                 <td><span class="badge" style="background:<?php echo $srcm['color'];?>;color:#fff;"><?php echo htmlspecialchars($srcm['name'], ENT_QUOTES);?></span></td>
-                                <td><span class="badge badge-secondary"><?php echo htmlspecialchars($b['type'], ENT_QUOTES);?></span></td>
+                                <td><span class="badge text-bg-secondary"><?php echo htmlspecialchars($b['type'], ENT_QUOTES);?></span></td>
                                 <td>
-                                    <?php if($st['key'] === 'active') { ?><span class="badge badge-success">生效中</span>
-                                    <?php } elseif($st['key'] === 'pending') { ?><span class="badge badge-warning">未开始</span>
-                                    <?php } else { ?><span class="badge badge-light">已过期</span><?php } ?>
+                                    <?php if($st['key'] === 'active') { ?><span class="badge text-bg-success">生效中</span>
+                                    <?php } elseif($st['key'] === 'pending') { ?><span class="badge text-bg-warning">未开始</span>
+                                    <?php } else { ?><span class="badge text-bg-light">已过期</span><?php } ?>
                                 </td>
                                 <td class="small text-muted"><?php echo $b['end_time'] ? date('Y-m-d H:i', intval($b['end_time'])) : '永久';?></td>
                                 <td><button class="btn btn-sm btn-outline-danger bc-del" data-bid="<?php echo intval($b['bid']);?>">删除</button></td>

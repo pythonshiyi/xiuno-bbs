@@ -1,0 +1,12 @@
+{
+    "name": "提示词工坊 · Prompt Library",
+    "brief": "AI 原生提示词库（含 AI 完整提交/派生/下架/认证评审/评分/案例/试跑、稳定 MD/JSON/JSONL 地址与 MCP prompts）：分类/引擎/形态/变量/示例/派生树/导入计数/已认证；独立窗口 ?prompts.htm，底层复用内容广场的资产身份与 fork 能力。",
+    "version": "2.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": {},
+    "dependencies": ["my_ai_hub"],
+    "author": "AIHI Community",
+    "author_homepage": "https://aihi.top"
+}

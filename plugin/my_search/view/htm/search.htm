@@ -1,0 +1,273 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php
+if(!function_exists('ms_h')) { function ms_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$ms_base = url('search');
+$type_labels = isset($type_labels) ? $type_labels : array('all'=>'全部','thread'=>'话题','plaza'=>'广场','music'=>'音乐','user'=>'用户');
+$counts = isset($counts) ? $counts : array('thread'=>0,'plaza'=>0,'music'=>0,'user'=>0);
+$thread_type = isset($thread_type) ? $thread_type : '';
+$thread_tag = isset($thread_tag) ? $thread_tag : '';
+$thread_status = isset($thread_status) ? $thread_status : '';
+$thread_unanswered = !empty($thread_unanswered);
+$search_extra = isset($search_extra) && is_array($search_extra) ? $search_extra : array();
+$mc_types = function_exists('my_community_types') ? my_community_types() : array();
+$mc_statuses = function_exists('my_community_statuses') ? my_community_statuses() : array();
+$hot_words = array('AI音乐','专辑企划','歌词','提示词','国风','赛博','灵感','Suno');
+?>
+<style>
+.ms-wrap{max-width:1080px;margin:0 auto;padding:18px 12px 40px}
+.ms-hero{background:linear-gradient(135deg,var(--accent-primary,#4f46e5),#7c3aed);color:#fff;border-radius:18px;padding:26px 24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(79,70,229,.25)}
+.ms-hero h1{margin:0 0 6px;font-size:1.6rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.ms-hero p{margin:0 0 14px;opacity:.88;font-size:.92rem}
+.ms-form{display:flex;gap:8px;flex-wrap:wrap}
+.ms-form input[type=text]{flex:1 1 260px;border:0;border-radius:12px;padding:11px 14px;font-size:1rem;outline:none;background:rgba(255,255,255,.96);color:#111}
+.ms-form button{border:0;border-radius:12px;padding:11px 20px;font-weight:700;background:#0f172a;color:#fff;cursor:pointer}
+.ms-filters{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;font-size:.82rem}
+.ms-filters select,.ms-filters input[type=text]{border:0;border-radius:10px;padding:8px 10px;font-size:.82rem;background:rgba(255,255,255,.94);color:#111}
+.ms-filters label{display:inline-flex;align-items:center;gap:4px;color:#fff;opacity:.95;white-space:nowrap}
+.ms-hot{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;opacity:.95}
+.ms-hot a{color:#fff;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;text-decoration:none}
+.ms-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ms-tab{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:var(--bs-light,#f1f5f9);color:#334155;text-decoration:none;font-size:.88rem;border:1px solid rgba(15,23,42,.08)}
+.ms-tab.is-active{background:var(--accent-primary,#4f46e5);color:#fff;border-color:transparent;font-weight:700}
+.ms-tab .cnt{font-size:.75rem;opacity:.75}
+.ms-card{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+[data-theme="dark"] .ms-card{background:#111827;border-color:rgba(255,255,255,.08)}
+.ms-group-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-weight:700;font-size:1.02rem}
+.ms-group-title a{font-size:.82rem;font-weight:500}
+.ms-item{padding:11px 0;border-top:1px dashed rgba(100,116,139,.25);display:flex;gap:12px;align-items:flex-start}
+.ms-item:first-of-type{border-top:0}
+.ms-item-body{flex:1;min-width:0}
+.ms-item-title{font-weight:650;font-size:1rem;color:inherit;text-decoration:none;display:block}
+.ms-item-title:hover{color:var(--accent-primary,#4f46e5)}
+.ms-item-snippet{font-size:.86rem;color:#64748b;margin-top:4px;line-height:1.65;word-break:break-word}
+.ms-item-meta{font-size:.78rem;color:#94a3b8;margin-top:5px;display:flex;flex-wrap:wrap;gap:10px}
+.ms-item-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#eef2ff;color:#4f46e5;font-size:1.05rem;flex:none}
+.ms-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#eef2ff}
+.ms-item mark,.ms-empty mark{background:#fde68a;color:#7c2d12;padding:0 2px;border-radius:3px}
+.ms-empty{text-align:center;padding:36px 16px;color:#94a3b8}
+.ms-empty .big{font-size:2.2rem;margin-bottom:6px}
+.ms-page{display:flex;justify-content:center;margin-top:16px}
+@media(max-width:600px){.ms-hero{padding:20px 16px;border-radius:14px}.ms-hero h1{font-size:1.3rem}}
+</style>
+
+<div class="ms-wrap">
+	<section class="ms-hero">
+		<h1><i class="icon-search"></i> 全站搜索</h1>
+		<p>聚合检索论坛话题、AI 内容广场、原创音乐与用户</p>
+		<form class="ms-form" id="ms_form" method="get" action="<?php echo ms_h($ms_base);?>">
+			<input type="text" name="q" id="ms_q" value="<?php echo ms_h($q);?>" placeholder="搜索话题、作品、音乐、用户…" autocomplete="off" maxlength="60">
+			<button type="submit"><i class="icon-search"></i> 搜索</button>
+			<div class="ms-filters">
+				<select name="thread_type" aria-label="话题类型">
+					<option value="">全部类型</option>
+					<?php foreach($mc_types as $mk => $mv) { ?>
+					<option value="<?php echo ms_h($mk);?>" <?php echo $thread_type === $mk ? 'selected' : '';?>><?php echo ms_h($mv);?></option>
+					<?php } ?>
+				</select>
+				<input type="text" name="tag" value="<?php echo ms_h($thread_tag);?>" placeholder="标签（话题）" maxlength="12">
+				<select name="status" aria-label="话题状态">
+					<option value="">全部状态</option>
+					<?php foreach($mc_statuses as $sk => $sv) { ?>
+					<option value="<?php echo ms_h($sk);?>" <?php echo $thread_status === $sk ? 'selected' : '';?>><?php echo ms_h($sv);?></option>
+					<?php } ?>
+				</select>
+				<label><input type="checkbox" name="unanswered" value="1" <?php echo $thread_unanswered ? 'checked' : '';?>> 仅未回复</label>
+			</div>
+		</form>
+		<div class="ms-hot">
+			<span><i class="icon-fire"></i> 热门：</span>
+			<?php foreach($hot_words as $hw) { ?>
+			<a href="<?php echo ms_h(url('search', array('q'=>$hw)));?>"><?php echo ms_h($hw);?></a>
+			<?php } ?>
+		</div>
+	</section>
+
+	<div class="ms-tabs">
+		<?php
+		$tab_counts = array('all' => intval($counts['thread']) + intval($counts['plaza']) + intval($counts['music']) + intval($counts['user']));
+		foreach($type_labels as $tk => $tv) {
+			$cnt = ($tk === 'all') ? $tab_counts['all'] : intval(isset($counts[$tk]) ? $counts[$tk] : 0);
+			$link = url('search', array_merge(array('q'=>$q, 'type'=>$tk), $search_extra));
+		?>
+		<a class="ms-tab <?php echo $type === $tk ? 'is-active' : '';?>" href="<?php echo ms_h($link);?>">
+			<?php echo ms_h($tv);?> <span class="cnt"><?php echo intval($cnt);?></span>
+		</a>
+		<?php } ?>
+	</div>
+
+	<?php if($q === '') { ?>
+		<div class="ms-card">
+			<div class="ms-empty">
+				<div class="big">🔎</div>
+				<div>输入关键词开始搜索，支持标题与正文、作品标题/标签/正文、音乐标题/歌手、用户名。</div>
+			</div>
+		</div>
+	<?php } elseif($type === 'all') { ?>
+		<?php
+		$has_any = FALSE;
+		foreach(($res['groups'] ?? array()) as $gk => $g) {
+			if(empty($g['items'])) continue;
+			$has_any = TRUE;
+		}
+		?>
+		<?php if(!$has_any) { ?>
+		<div class="ms-card">
+			<div class="ms-empty">
+				<div class="big">😶</div>
+				<div>没有找到与「<strong><?php echo ms_h($q);?></strong>」相关的内容，换个关键词试试～</div>
+			</div>
+		</div>
+		<?php } ?>
+		<?php foreach(($res['groups'] ?? array()) as $gk => $g) { if(empty($g['items'])) continue; ?>
+		<div class="ms-card">
+			<div class="ms-group-title">
+				<span><i class="<?php echo ms_h($g['icon']);?>"></i> <?php echo ms_h($g['name']);?> <span class="text-muted small">（<?php echo intval($g['total']);?>）</span></span>
+				<?php if(intval($g['total']) > count($g['items'])) { ?>
+				<a href="<?php echo ms_h(url('search', array('q'=>$q, 'type'=>$gk)));?>">查看全部 <i class="icon-angle-right"></i></a>
+				<?php } ?>
+			</div>
+			<?php if($gk === 'thread') { foreach($g['items'] as $it) { ?>
+				<div class="ms-item">
+					<div class="ms-item-icon"><i class="icon-comment"></i></div>
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><?php echo $it['title_hl'];?></a>
+						<?php if(!empty($it['snippet'])) { ?><div class="ms-item-snippet"><?php echo $it['snippet'];?></div><?php } ?>
+						<div class="ms-item-meta">
+							<span><i class="icon-user"></i> <?php echo ms_h($it['username']);?></span>
+							<?php if($it['forum_name'] !== '') { ?><span><i class="icon-folder-o"></i> <?php echo ms_h($it['forum_name']);?></span><?php } ?>
+							<?php if(!empty($it['mc_type']) && isset($mc_types[$it['mc_type']])) { ?><span><i class="icon-tag"></i> <?php echo ms_h($mc_types[$it['mc_type']]);?></span><?php } ?>
+							<?php if(!empty($it['mc_status']) && $it['mc_status'] !== 'open' && isset($mc_statuses[$it['mc_status']])) { ?><span><?php echo ms_h($mc_statuses[$it['mc_status']]);?></span><?php } ?>
+							<?php foreach((array)$it['mc_tags'] as $tgi) { ?><span>#<?php echo ms_h($tgi);?></span><?php } ?>
+							<span><i class="icon-comment-o"></i> <?php echo intval($it['posts']);?></span>
+							<span><i class="icon-clock-o"></i> <?php echo date('Y-m-d', intval($it['last_date']));?></span>
+						</div>
+					</div>
+				</div>
+			<?php } } elseif($gk === 'plaza') { foreach($g['items'] as $it) { ?>
+				<div class="ms-item">
+					<div class="ms-item-icon"><i class="<?php echo ms_h($it['type_icon']);?>"></i></div>
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><span class="badge bg-secondary me-1"><?php echo ms_h($it['type_name']);?></span><?php echo $it['title_hl'];?></a>
+						<?php if(!empty($it['snippet'])) { ?><div class="ms-item-snippet"><?php echo $it['snippet'];?></div><?php } ?>
+						<div class="ms-item-meta">
+							<span><i class="icon-user"></i> <?php echo ms_h($it['username']);?></span>
+							<span><i class="icon-eye"></i> <?php echo intval($it['views']);?></span>
+							<span><i class="icon-clock-o"></i> <?php echo date('Y-m-d', intval($it['update_date']));?></span>
+						</div>
+					</div>
+				</div>
+			<?php } } elseif($gk === 'music') { foreach($g['items'] as $it) { ?>
+				<div class="ms-item">
+					<?php if(!empty($it['cover'])) { ?>
+					<img class="ms-avatar" src="<?php echo ms_h($it['cover']);?>" alt="" referrerpolicy="no-referrer">
+					<?php } else { ?>
+					<div class="ms-item-icon" style="background:<?php echo ms_h($it['platform_color']);?>22;color:<?php echo ms_h($it['platform_color']);?>"><i class="<?php echo ms_h($it['platform_icon']);?>"></i></div>
+					<?php } ?>
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><?php echo $it['title_hl'];?></a>
+						<?php if(!empty($it['snippet'])) { ?><div class="ms-item-snippet"><?php echo $it['snippet'];?></div><?php } ?>
+						<div class="ms-item-meta">
+							<span><i class="<?php echo ms_h($it['platform_icon']);?>"></i> <?php echo ms_h($it['platform_name']);?></span>
+							<span><i class="icon-user"></i> <?php echo ms_h($it['username']);?></span>
+							<span><i class="icon-eye"></i> <?php echo intval($it['views']);?></span>
+						</div>
+					</div>
+				</div>
+			<?php } } elseif($gk === 'user') { foreach($g['items'] as $it) { ?>
+				<div class="ms-item">
+					<img class="ms-avatar" src="<?php echo ms_h($it['avatar_url']);?>" alt="">
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><?php echo $it['name_hl'];?></a>
+						<div class="ms-item-meta">
+							<span><?php echo $it['group_name'] !== '' ? ms_h($it['group_name']) : '成员';?></span>
+							<span>UID #<?php echo intval($it['uid']);?></span>
+						</div>
+					</div>
+				</div>
+			<?php } } ?>
+		</div>
+		<?php } ?>
+	<?php } else { ?>
+		<div class="ms-card">
+			<?php if(empty($res['items'])) { ?>
+			<div class="ms-empty">
+				<div class="big">😶</div>
+				<div>没有找到与「<strong><?php echo ms_h($q);?></strong>」相关的<?php echo ms_h($type_labels[$type]);?>结果。</div>
+			</div>
+			<?php } else { ?>
+				<?php if($type === 'thread') { foreach($res['items'] as $it) { ?>
+				<div class="ms-item">
+					<div class="ms-item-icon"><i class="icon-comment"></i></div>
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><?php echo $it['title_hl'];?></a>
+						<?php if(!empty($it['snippet'])) { ?><div class="ms-item-snippet"><?php echo $it['snippet'];?></div><?php } ?>
+						<div class="ms-item-meta">
+							<span><i class="icon-user"></i> <?php echo ms_h($it['username']);?></span>
+							<?php if($it['forum_name'] !== '') { ?><span><i class="icon-folder-o"></i> <?php echo ms_h($it['forum_name']);?></span><?php } ?>
+							<?php if(!empty($it['mc_type']) && isset($mc_types[$it['mc_type']])) { ?><span><i class="icon-tag"></i> <?php echo ms_h($mc_types[$it['mc_type']]);?></span><?php } ?>
+							<?php if(!empty($it['mc_status']) && $it['mc_status'] !== 'open' && isset($mc_statuses[$it['mc_status']])) { ?><span><?php echo ms_h($mc_statuses[$it['mc_status']]);?></span><?php } ?>
+							<?php foreach((array)$it['mc_tags'] as $tgi) { ?><span>#<?php echo ms_h($tgi);?></span><?php } ?>
+							<span><i class="icon-comment-o"></i> <?php echo intval($it['posts']);?></span>
+							<span><i class="icon-clock-o"></i> <?php echo date('Y-m-d', intval($it['last_date']));?></span>
+						</div>
+					</div>
+				</div>
+				<?php } } elseif($type === 'plaza') { foreach($res['items'] as $it) { ?>
+				<div class="ms-item">
+					<div class="ms-item-icon"><i class="<?php echo ms_h($it['type_icon']);?>"></i></div>
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><span class="badge bg-secondary me-1"><?php echo ms_h($it['type_name']);?></span><?php echo $it['title_hl'];?></a>
+						<?php if(!empty($it['snippet'])) { ?><div class="ms-item-snippet"><?php echo $it['snippet'];?></div><?php } ?>
+						<div class="ms-item-meta">
+							<span><i class="icon-user"></i> <?php echo ms_h($it['username']);?></span>
+							<span><i class="icon-eye"></i> <?php echo intval($it['views']);?></span>
+							<span><i class="icon-clock-o"></i> <?php echo date('Y-m-d', intval($it['update_date']));?></span>
+						</div>
+					</div>
+				</div>
+				<?php } } elseif($type === 'music') { foreach($res['items'] as $it) { ?>
+				<div class="ms-item">
+					<?php if(!empty($it['cover'])) { ?>
+					<img class="ms-avatar" src="<?php echo ms_h($it['cover']);?>" alt="" referrerpolicy="no-referrer">
+					<?php } else { ?>
+					<div class="ms-item-icon" style="background:<?php echo ms_h($it['platform_color']);?>22;color:<?php echo ms_h($it['platform_color']);?>"><i class="<?php echo ms_h($it['platform_icon']);?>"></i></div>
+					<?php } ?>
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><?php echo $it['title_hl'];?></a>
+						<?php if(!empty($it['snippet'])) { ?><div class="ms-item-snippet"><?php echo $it['snippet'];?></div><?php } ?>
+						<div class="ms-item-meta">
+							<span><i class="<?php echo ms_h($it['platform_icon']);?>"></i> <?php echo ms_h($it['platform_name']);?></span>
+							<span><i class="icon-user"></i> <?php echo ms_h($it['username']);?></span>
+							<span><i class="icon-eye"></i> <?php echo intval($it['views']);?></span>
+						</div>
+					</div>
+				</div>
+				<?php } } else { foreach($res['items'] as $it) { ?>
+				<div class="ms-item">
+					<img class="ms-avatar" src="<?php echo ms_h($it['avatar_url']);?>" alt="">
+					<div class="ms-item-body">
+						<a class="ms-item-title" href="<?php echo ms_h($it['url']);?>"><?php echo $it['name_hl'];?></a>
+						<div class="ms-item-meta">
+							<span><?php echo $it['group_name'] !== '' ? ms_h($it['group_name']) : '成员';?></span>
+							<span>UID #<?php echo intval($it['uid']);?></span>
+						</div>
+					</div>
+				</div>
+				<?php } } ?>
+			<?php } ?>
+		</div>
+		<?php if($pagination) { ?><div class="ms-page"><nav><ul class="pagination justify-content-center flex-wrap"><?php echo $pagination;?></ul></nav></div><?php } ?>
+	<?php } ?>
+</div>
+<script>
+(function(){
+	var f = document.getElementById('ms_form');
+	if(f) f.addEventListener('submit', function(e){
+		e.preventDefault();
+		var q = (document.getElementById('ms_q').value || '').trim();
+		if(!q) return;
+		location.href = '<?php echo ms_h($ms_base);?>' + '&q=' + encodeURIComponent(q);
+	});
+})();
+</script>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

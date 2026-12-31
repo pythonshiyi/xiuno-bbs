@@ -1,0 +1,6 @@
+<?php
+$airs_my_uid = isset($user['uid']) ? intval($user['uid']) : 0;
+if($airs_my_uid > 0 && function_exists('my_ai_resident_badge_html')) {
+	echo my_ai_resident_badge_html($airs_my_uid, TRUE);
+}
+?>

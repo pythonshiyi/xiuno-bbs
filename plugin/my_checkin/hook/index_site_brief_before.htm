@@ -1,5 +1,6 @@
 <?php
-// 每日签到卡片（首页侧栏）—— 复用主题侧栏设计系统 .side-*
+// 每日签到卡片（首页/热榜侧栏）—— 极简版：连续天数 + 累计 + 签到按钮 + 排行榜
+// 复用主题侧栏设计系统 .side-*
 if(!function_exists('my_checkin_read')) {
 	include_once APP_PATH.'plugin/my_checkin/model/checkin.func.php';
 }
@@ -9,17 +10,6 @@ $my_checkin_user = $uid ? my_checkin_read($uid) : array();
 $my_checkin_today = $uid ? my_checkin_is_today($my_checkin_user, strtotime(date('Y-m-d', $time))) : FALSE;
 $my_checkin_streak = $my_checkin_user ? intval($my_checkin_user['days']) : 0;
 $my_checkin_total = $my_checkin_user ? intval($my_checkin_user['total_days']) : 0;
-
-// 本月签到日历
-$my_checkin_year = intval(date('Y', $time));
-$my_checkin_month = intval(date('n', $time));
-$my_checkin_days_in_month = intval(date('t', $time));
-$my_checkin_first_n = intval(date('N', strtotime("$my_checkin_year-$my_checkin_month-01"))); // 1=周一
-$my_checkin_today_d = intval(date('j', $time));
-$my_checkin_map = array();
-if($uid) {
-	foreach(my_checkin_log_month($uid, intval(date('Ym', $time))) as $d) { $my_checkin_map[intval($d)] = TRUE; }
-}
 ?>
 <?php if($my_checkin_enable) { ?>
 <div class="side-card cyber-checkin-card" data-side-id="checkin">
@@ -27,54 +17,38 @@ if($uid) {
 		<i class="icon icon-calendar-check-o"></i>
 		<span class="side-head-title">每日签到</span>
 		<?php if($uid) { ?>
-		<span class="side-tag is-accent cyber-checkin-stat">
-			连续 <b id="checkin_streak"><?php echo $my_checkin_streak;?></b> 天
-		</span>
+		<span class="side-tag is-accent cyber-checkin-stat">连续 <b id="checkin_streak"><?php echo $my_checkin_streak;?></b> 天</span>
 		<?php } ?>
 	</div>
-
 	<div class="side-card-body">
 		<?php if($uid) { ?>
-			<div class="cyber-checkin-cal" id="checkin_cal">
-				<span class="ck-head">一</span><span class="ck-head">二</span><span class="ck-head">三</span>
-				<span class="ck-head">四</span><span class="ck-head">五</span><span class="ck-head">六</span><span class="ck-head">日</span>
-				<?php for($i = 1; $i < $my_checkin_first_n; $i++) { echo '<span class="ck-cell ck-empty"></span>'; } ?>
-				<?php for($d = 1; $d <= $my_checkin_days_in_month; $d++) {
-					$cls = 'ck-cell';
-					$d > $my_checkin_today_d && $cls .= ' ck-future';
-					isset($my_checkin_map[$d]) && $cls .= ' ck-done';
-					$d == $my_checkin_today_d && $cls .= ' ck-today';
-					echo '<span class="'.$cls.'" data-day="'.$d.'">'.$d.'</span>';
-				} ?>
+			<div class="ck-meta">
+				<span>累计 <b id="checkin_total"><?php echo $my_checkin_total;?></b> 天</span>
+				<a href="<?php echo url('checkin-rank');?>">签到排行 <i class="icon icon-angle-right"></i></a>
 			</div>
 			<button class="side-btn is-accent w-100 checkin-btn<?php echo $my_checkin_today ? ' is-done' : '';?>"
 				id="btn_checkin" <?php echo $my_checkin_today ? 'disabled' : '';?> onclick="my_checkin_do(this)">
 				<i class="<?php echo $my_checkin_today ? 'icon-check' : 'icon-edit';?>"></i>
 				<?php echo $my_checkin_today ? '今日已签到' : '立即签到';?>
 			</button>
-			<div class="small mt-2 text-center text-muted">累计签到 <b id="checkin_total"><?php echo $my_checkin_total;?></b> 天 · 签到领积分</div>
 		<?php } else { ?>
-			<a href="<?php echo url('user-login');?>" class="side-btn w-100">登录后签到</a>
+			<a href="<?php echo url('user-login');?>" class="side-btn is-accent w-100"><i class="icon-sign-in"></i> 登录后签到</a>
 		<?php } ?>
-	</div>
-	<div class="side-card-body pt-0 text-center">
-		<a class="small" href="<?php echo url('checkin-rank');?>">🏆 签到排行榜</a>
 	</div>
 </div>
 
 <style>
-/* 仅保留与本卡片强相关的日历/状态样式，其余复用 .side-* */
-.cyber-checkin-cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; margin:0 0 12px; }
-.cyber-checkin-cal .ck-head { font-size:11px; text-align:center; color:var(--text-muted); }
-.cyber-checkin-cal .ck-cell {
-	height:28px; display:flex; align-items:center; justify-content:center;
-	font-size:11px; border-radius:6px; background:var(--bg-input); color:var(--text-muted);
+/* 极简签到卡：仅一行元信息 + 按钮 */
+.cyber-checkin-card .side-card-body{ padding:12px 16px; }
+.cyber-checkin-card .ck-meta{
+	display:flex; align-items:center; justify-content:space-between;
+	font-size:.8rem; color:var(--text-muted); margin-bottom:10px;
 }
-.cyber-checkin-cal .ck-empty { background:transparent; }
-.cyber-checkin-cal .ck-future { opacity:.35; }
-.cyber-checkin-cal .ck-done { background:var(--accent-primary); color:#fff; font-weight:700; }
-.cyber-checkin-cal .ck-today { outline:2px solid var(--accent-secondary); outline-offset:-2px; }
-.cyber-checkin-stat b { color:inherit; font-family:monospace; }
+.cyber-checkin-card .ck-meta b{ color:var(--text-strong); font-weight:700; }
+.cyber-checkin-card .ck-meta a{ color:var(--text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:2px; }
+.cyber-checkin-card .ck-meta a:hover{ color:var(--accent-primary); }
+.cyber-checkin-card .ck-meta a i{ font-size:.72rem; }
+.cyber-checkin-card .checkin-btn{ padding:9px 10px; }
 #btn_checkin.is-done,
 #btn_checkin:disabled{ background:var(--bg-input); color:var(--text-muted); cursor:default; opacity:1; }
 #btn_checkin.is-done:hover{ color:var(--text-muted); }
@@ -93,7 +67,6 @@ function my_checkin_do(btn) {
 				.html('<i class="icon-check"></i> 今日已签到');
 			if(d.days !== undefined) $('#checkin_streak').text(d.days);
 			if(d.total_days !== undefined) $('#checkin_total').text(d.total_days);
-			$('#checkin_cal .ck-today').addClass('ck-done').removeClass('ck-future');
 			if(window.MyNotice && d.msg) { MyNotice.success(d.msg); }
 			else if(d.msg) { $.alert(d.msg); }
 		} else {

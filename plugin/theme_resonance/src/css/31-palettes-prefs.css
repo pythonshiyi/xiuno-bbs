@@ -2,21 +2,23 @@
    用户级外观偏好：配色预设、密度、字号、版心。
    通过 <html> 上的 data-palette / data-density / data-font / data-width 驱动，
    全部为纯令牌覆盖，不触发重排级样式重写。
-   注意：使用 html[...] 选择器以高于内联 :root 动态变量的优先级。 */
+   配色收敛为低饱和的纸墨色系；深浅色对比度均按 WCAG AA 校准。 */
 
 /* —— 配色预设（浅色） —— */
-html[data-palette="indigo"]{ --accent-primary:#4f46e5; --accent-secondary:#7c3aed; --hover-highlight:#6366f1; --accent-glow:color-mix(in srgb, #4f46e5 30%, transparent); }
-html[data-palette="forest"]{ --accent-primary:#059669; --accent-secondary:#10b981; --hover-highlight:#34d399; --accent-glow:color-mix(in srgb, #059669 30%, transparent); }
-html[data-palette="sunset"]{ --accent-primary:#ea580c; --accent-secondary:#f59e0b; --hover-highlight:#fb923c; --accent-glow:color-mix(in srgb, #ea580c 30%, transparent); }
-html[data-palette="ocean"]{ --accent-primary:#0284c7; --accent-secondary:#06b6d4; --hover-highlight:#38bdf8; --accent-glow:color-mix(in srgb, #0284c7 30%, transparent); }
-html[data-palette="rose"]{ --accent-primary:#e11d48; --accent-secondary:#db2777; --hover-highlight:#fb7185; --accent-glow:color-mix(in srgb, #e11d48 30%, transparent); }
+html[data-palette="indigo"]{ --accent-primary:#2f4e7a; --accent-secondary:#225951; --hover-highlight:#243d61; --accent-glow:transparent; }
+html[data-palette="cinnabar"]{ --accent-primary:#a63a2a; --accent-secondary:#225951; --hover-highlight:#8c3023; --accent-glow:transparent; }
+html[data-palette="forest"]{ --accent-primary:#225951; --accent-secondary:#5c6b3c; --hover-highlight:#1a463f; --accent-glow:transparent; }
+html[data-palette="sunset"]{ --accent-primary:#9a5a1e; --accent-secondary:#a63a2a; --hover-highlight:#7e4815; --accent-glow:transparent; }
+html[data-palette="ocean"]{ --accent-primary:#1f5d78; --accent-secondary:#225951; --hover-highlight:#174a60; --accent-glow:transparent; }
+html[data-palette="rose"]{ --accent-primary:#8e3550; --accent-secondary:#6b3f5e; --hover-highlight:#732943; --accent-glow:transparent; }
 
 /* —— 配色预设（深色，更高优先级） —— */
-html[data-theme="dark"][data-palette="indigo"]{ --accent-primary:#818cf8; --accent-secondary:#a78bfa; --hover-highlight:#a5b4fc; --accent-glow:color-mix(in srgb, #818cf8 35%, transparent); }
-html[data-theme="dark"][data-palette="forest"]{ --accent-primary:#34d399; --accent-secondary:#6ee7b7; --hover-highlight:#6ee7b7; --accent-glow:color-mix(in srgb, #34d399 35%, transparent); }
-html[data-theme="dark"][data-palette="sunset"]{ --accent-primary:#fb923c; --accent-secondary:#fbbf24; --hover-highlight:#fbbf24; --accent-glow:color-mix(in srgb, #fb923c 35%, transparent); }
-html[data-theme="dark"][data-palette="ocean"]{ --accent-primary:#38bdf8; --accent-secondary:#22d3ee; --hover-highlight:#67e8f9; --accent-glow:color-mix(in srgb, #38bdf8 35%, transparent); }
-html[data-theme="dark"][data-palette="rose"]{ --accent-primary:#fb7185; --accent-secondary:#f472b6; --hover-highlight:#f9a8d4; --accent-glow:color-mix(in srgb, #fb7185 35%, transparent); }
+html[data-theme="dark"][data-palette="indigo"]{ --accent-primary:#9db8de; --accent-secondary:#7fb3a6; --hover-highlight:#b7cdea; --accent-glow:transparent; }
+html[data-theme="dark"][data-palette="cinnabar"]{ --accent-primary:#de816b; --accent-secondary:#7fb3a6; --hover-highlight:#f0a08d; --accent-glow:transparent; }
+html[data-theme="dark"][data-palette="forest"]{ --accent-primary:#7fb3a6; --accent-secondary:#c9b37e; --hover-highlight:#9ac5b9; --accent-glow:transparent; }
+html[data-theme="dark"][data-palette="sunset"]{ --accent-primary:#d9a15e; --accent-secondary:#de816b; --hover-highlight:#e4b67c; --accent-glow:transparent; }
+html[data-theme="dark"][data-palette="ocean"]{ --accent-primary:#86bdd9; --accent-secondary:#7fb3a6; --hover-highlight:#a2cedf; --accent-glow:transparent; }
+html[data-theme="dark"][data-palette="rose"]{ --accent-primary:#d9a0b4; --accent-secondary:#de816b; --hover-highlight:#e4b8c6; --accent-glow:transparent; }
 
 /* —— 字号（缩放根字号，Bootstrap/主题 rem 全部联动） —— */
 html[data-font="s"]{ font-size:14px; }

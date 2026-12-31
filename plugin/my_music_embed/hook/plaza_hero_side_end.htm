@@ -1,0 +1,11 @@
+<?php
+// 内容广场：原创音乐广场分类入口
+if(function_exists('my_music_setting')) {
+	$mm_plaza = my_music_setting();
+	if(!empty($mm_plaza['enable'])) {
+?>
+<a class="hub-btn hub-btn-sm" href="<?php echo url('music');?>"><i class="icon-headphones"></i> 原创音乐广场</a>
+<?php
+	}
+}
+?>

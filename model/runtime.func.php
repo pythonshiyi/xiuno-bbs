@@ -60,16 +60,27 @@ function runtime_db_seed($k, $v) {
 	return TRUE;
 }
 
+// 精确计数。db_count() 在无条件下会用 information_schema.TABLE_ROWS（InnoDB 估算值，
+// 可能偏差很大），全站统计必须用真实 COUNT(*)，否则会导致 runtime 计数漂移/负数。
+function runtime_table_count($table, $cond = array()) {
+	$db = isset($_SERVER['db']) ? $_SERVER['db'] : NULL;
+	if(empty($db)) return 0;
+	$condadd = function_exists('db_cond_to_sqladd') ? db_cond_to_sqladd($cond) : '';
+	$t = $db->tablepre.$table;
+	$row = db_sql_find_one("SELECT COUNT(*) AS c FROM `$t` $condadd");
+	return $row ? intval($row['c']) : 0;
+}
+
 function runtime_init() {
 	// hook model_runtime_init_start.php
 	global $conf;
 	$runtime = cache_get('runtime'); // 实时运行的数据，初始化！
 	if($runtime === NULL || !isset($runtime['users'])) {
 		$runtime = array();
-		$runtime['users'] = user_count();
-		$runtime['posts'] = post_count();
-		$runtime['threads'] = thread_count();
-		$runtime['posts'] -= $runtime['threads']; // 减去首帖
+		$runtime['users'] = runtime_table_count('user');
+		$runtime['threads'] = runtime_table_count('thread');
+		$runtime['posts'] = runtime_table_count('post') - $runtime['threads']; // 减去首帖
+		if($runtime['posts'] < 0) $runtime['posts'] = 0;
 		$runtime['todayusers'] = 0;
 		$runtime['todayposts'] = 0;
 		$runtime['todaythreads'] = 0;
@@ -94,8 +105,46 @@ function runtime_init() {
 			if(in_array($k, $keys, TRUE)) $runtime[$k] = $v;
 		}
 	}
+	// 防御：历史漂移导致计数为负时，按实际数据重算一次并回写
+	foreach(array('users', 'posts', 'threads') as $k) {
+		if(isset($runtime[$k]) && intval($runtime[$k]) < 0) {
+			$fixed = runtime_recount();
+			if(is_array($fixed)) foreach($fixed as $fk => $fv) $runtime[$fk] = $fv;
+			break;
+		}
+	}
 	// hook model_runtime_init_end.php
 	return $runtime;
+}
+
+// 按数据库真实数据重算全站计数（修复历史漂移 / 定时校准）。
+// 注意：posts / todayposts 为「回帖数」（总帖子数 - 主题数），与 runtime_init 的语义保持一致。
+function runtime_recount() {
+	global $time;
+	$now = isset($time) ? $time : time();
+
+	$threads = runtime_table_count('thread');
+	$posts = runtime_table_count('post') - $threads;
+	if($posts < 0) $posts = 0;
+	$users = runtime_table_count('user');
+
+	$today = mktime(0, 0, 0, intval(date('n', $now)), intval(date('j', $now)), intval(date('Y', $now)));
+	$cond_today = array('create_date' => array('>=' => $today));
+	$todaythreads = runtime_table_count('thread', $cond_today);
+	$todayposts = runtime_table_count('post', $cond_today) - $todaythreads;
+	if($todayposts < 0) $todayposts = 0;
+	$todayusers = runtime_table_count('user', $cond_today);
+
+	$vals = array(
+		'threads'      => $threads,
+		'posts'        => $posts,
+		'users'        => $users,
+		'todaythreads' => $todaythreads,
+		'todayposts'   => $todayposts,
+		'todayusers'   => $todayusers,
+	);
+	foreach($vals as $k => $v) runtime_db_set($k, $v);
+	return $vals;
 }
 
 function runtime_get($k) {

@@ -2,6 +2,8 @@
 
 <!--{hook index_start.htm}-->
 
+<h1 class="visually-hidden"><?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?> - <?php echo htmlspecialchars(strip_tags($conf['sitebrief']), ENT_QUOTES);?></h1>
+
 <div class="row">
 	<div class="col-lg-9 main">
 		<!--{hook index_main_start.htm}-->
@@ -55,16 +57,16 @@ $rsn_dv = (isset($rsn_dv['default_thread_view']) && in_array($rsn_dv['default_th
 			<div class="side-card-body">
 				<div class="side-brief"><?php echo $conf['sitebrief'];?></div>
 			</div>
-			<div class="side-stats <?php echo $runtime['onlines'] > 0 ? 'cols-4' : 'cols-3';?>">
-				<div class="side-stat">
+			<div class="side-stats <?php echo $runtime['onlines'] > 0 ? 'cols-4' : 'cols-3';?>" title="数字口径见「统计口径」页">
+				<div class="side-stat" title="主题数：全部主题（含已归档/推广）">
 					<span class="side-stat-num"><?php echo intval($runtime['threads']);?></span>
 					<span class="side-stat-label"><?php echo lang('threads');?></span>
 				</div>
-				<div class="side-stat">
+				<div class="side-stat" title="回复数：全部回复（不含主题首帖）">
 					<span class="side-stat-num"><?php echo intval($runtime['posts']);?></span>
 					<span class="side-stat-label"><?php echo lang('posts');?></span>
 				</div>
-				<div class="side-stat">
+				<div class="side-stat" title="成员数：全部账号（含 AI 居民）">
 					<span class="side-stat-num"><?php echo intval($runtime['users']);?></span>
 					<span class="side-stat-label"><?php echo lang('users');?></span>
 				</div>
@@ -75,6 +77,7 @@ $rsn_dv = (isset($rsn_dv['default_thread_view']) && in_array($rsn_dv['default_th
 				</div>
 				<?php } ?>
 			</div>
+			<div class="side-card-body" style="padding-top:0"><a class="small" href="<?php echo url('stats');?>"><i class="icon-bar-chart"></i> 统计口径与数据说明</a></div>
 			<!--{hook index_site_brief_end.htm}-->
 		</div>
 

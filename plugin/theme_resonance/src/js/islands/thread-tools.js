@@ -26,11 +26,15 @@
 
 	function applyOrder(desc) {
 		var l = list(); if (!l) return;
+		var wasDesc = l.classList.contains('rsn-order-desc');
 		l.classList.toggle('rsn-order-desc', desc);
-		var items = replies();
-		if (desc) items.reverse();
-		var anchor = A.$('.postlist > li.newpost');
-		A.each(items, function (li) { if (anchor) l.insertBefore(li, anchor); else l.appendChild(li); });
+		// 仅在方向变化时反序；否则反复切换会导致无法回到正序
+		if (desc !== wasDesc) {
+			var items = replies();
+			items.reverse();
+			var anchor = A.$('.postlist > li.newpost');
+			A.each(items, function (li) { if (anchor) l.insertBefore(li, anchor); else l.appendChild(li); });
+		}
 		A.each(A.$$('[data-rsn-order]'), function (b) {
 			b.setAttribute('aria-pressed', desc ? 'true' : 'false');
 			b.classList.toggle('is-active', desc);

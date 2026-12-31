@@ -78,6 +78,12 @@ $al_avatar = isset($user['avatar_url']) ? $user['avatar_url'] : '';
 			<?php } ?>
 
 			<div class="al-sec">药引 · 君臣佐使</div>
+			<div class="al-chips-row mb-2" id="alExampleChips" style="align-items:center">
+				<span class="al-muted" style="font-size:.78rem"><i class="icon-lightbulb-o"></i> 示例模板：</span>
+				<span class="al-pick" role="button" tabindex="0" data-ex-jun="赛博夜雨" data-ex-chen="Synthwave" data-ex-zuo="赛博乡愁" data-ex-shi="霓虹街头 / 雨夜天台" data-ex-fire="58">赛博夜雨</span>
+				<span class="al-pick" role="button" tabindex="0" data-ex-jun="长安月下" data-ex-chen="国风电子" data-ex-zuo="苍凉而坚定" data-ex-shi="古都城墙 / 明月" data-ex-fire="42">长安月下</span>
+				<span class="al-pick" role="button" tabindex="0" data-ex-jun="夏日海边" data-ex-chen="City Pop" data-ex-zuo="轻快浪漫" data-ex-shi="海边公路 / 落日" data-ex-fire="50">夏日海边</span>
+			</div>
 			<div class="al-slots">
 				<div class="al-slot" style="color:var(--el-jun)"><span class="lb"><i class="dot"></i>[君] 核心主题</span><button type="button" class="dice" data-slot="jun" title="随机">🎲</button><input type="text" id="al_jun" placeholder="如：失恋 / 星空"></div>
 				<div class="al-slot" style="color:var(--el-chen)"><span class="lb"><i class="dot"></i>[臣] 风格流派</span><button type="button" class="dice" data-slot="chen" title="随机">🎲</button><input type="text" id="al_chen" placeholder="如：Synthwave"></div>
@@ -204,6 +210,30 @@ $al_avatar = isset($user['avatar_url']) ? $user['avatar_url'] : '';
 	</div>
 </div>
 
+<script>
+$(function () {
+	$('#alExampleChips .al-pick').on('click', function () {
+		var b = $(this);
+		$('#al_jun').val(b.data('ex-jun') || '');
+		$('#al_chen').val(b.data('ex-chen') || '');
+		$('#al_zuo').val(b.data('ex-zuo') || '');
+		$('#al_shi').val(b.data('ex-shi') || '');
+		$('#al_fire').val(parseInt(b.data('ex-fire'), 10) || 50).trigger('input');
+	});
+	var rd = <?php echo $reuse_dan ? xn_json_encode(array('ing'=>$reuse_dan['ingredients'], 'name'=>$reuse_dan['name'])) : 'null';?>;
+	if (rd && rd.ing) {
+		var ing = rd.ing;
+		$('#al_jun').val(ing.jun || '');
+		$('#al_chen').val(ing.chen || '');
+		$('#al_zuo').val(ing.zuo || '');
+		$('#al_shi').val(ing.shi || '');
+		$('#al_heaven').val(ing.heaven || '');
+		$('#al_detox').val(ing.detox || '');
+		if (ing.fire !== undefined) $('#al_fire').val(parseInt(ing.fire, 10) || 50).trigger('input');
+		if (window.MyNotice) MyNotice.success('已载入「' + (rd.name || '') + '」的药引，可直接再炼');
+	}
+});
+</script>
 <?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
 <script>
 var AL = {
@@ -393,6 +423,27 @@ function al_burst(d){
 	setTimeout(function(){ if(f) f.classList.remove('burst'); }, 1700);
 	if(window.innerWidth<992){ setTimeout(function(){ $('html,body').animate({scrollTop:$('.al-stage').offset().top-70},400); }, 380); }
 }
+function al_poll_job(url){
+	var tries = 0;
+	function poll(){
+		if(tries++ > 240){ al_castAbort(); $.alert('后台炼制排队较久，请确认 worker 已运行或稍后重试'); return; }
+		fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now(), {
+			credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }
+		}).then(function(r){ return r.json(); }).then(function(res){
+			if(!res || String(res.code) !== '0'){ al_castAbort(); $.alert((res && res.message) || '查询任务状态失败'); return; }
+			var st = res.message || {};
+			if(Number(st.status) === 2){
+				if(st.result && st.result.id){ al_finish(st.result); }
+				else { al_castAbort(); $.alert('任务完成但未返回结果'); }
+				return;
+			}
+			if(Number(st.status) === 3){ al_castAbort(); $.alert(st.error || '炼丹失败'); return; }
+			$('#alStagelog').text('后台丹炉炼制中（' + (st.status_text || '处理中') + '）…');
+			setTimeout(poll, 1500);
+		}).catch(function(){ setTimeout(poll, 2500); });
+	}
+	poll();
+}
 function al_fish(auto){
 	if(!AL.uid){ $.confirm('炼丹需要消耗灵力（积分），请先登录', function(){ location.href='<?php echo url('user-login');?>'; }); return; }
 	if(auto===undefined) auto=false;
@@ -409,11 +460,15 @@ function al_fish(auto){
 		setTimeout(function(){ $('#alStagelog').text('烹炼中… 文火慢煨'); }, 500);
 	}, AL_T.windup);
 	$.xpost('?alchemy.htm', {
-		action:'fish', auto: auto?1:0, recipe: al_recipe,
+		action:'fish', auto: auto?1:0, recipe: al_recipe, async:1,
 		jun:$('#al_jun').val(), chen:$('#al_chen').val(), zuo:$('#al_zuo').val(), shi:$('#al_shi').val(),
 		fire:$('#al_fire').val(), detox:$('#al_detox').val(), heaven:$('#al_heaven').val()
 	}, function(code, message){
 		if(code!=0){ al_castAbort(); $.alert(message); return; }
+		if(message && message.async && message.job_id){
+			al_poll_job(message.status_url || ('?aijob.htm&id=' + message.job_id));
+			return;
+		}
 		al_finish(message);
 	});
 }
@@ -492,11 +547,11 @@ $('#alCopyPrompt').on('click', function(){ al_copy($('#alPrompt').text(),'已复
 
 // 发布
 $('#alPost').on('click', function(){ if(!al_current.name) return; $('#al_post_subject').val('【'+al_current.rarity+'】'+al_current.name); xn.modal('#alPostModal','show'); });
-function al_build_md(){ var ing=al_current.ingredients||{}; return '# 【'+al_current.rarity+'】'+al_current.name+'\n\n> 丹方：'+al_current.recipe+' ｜ 火候：'+(ing.fire||50)+'% ｜ 天时：'+(ing.heaven||'')+'\n> [君]'+(ing.jun||'')+' [臣]'+(ing.chen||'')+' [佐]'+(ing.zuo||'')+' [使]'+(ing.shi||'')+'\n\n## 灵感手记\n\n'+(al_current.inspiration||'')+'\n\n## 音乐提示词\n\n```text\n'+(al_current.prompt||'')+'\n```\n\n## 歌词\n\n'+(al_current.lyric||'')+'\n\n---\n\n由 **'+AL.username+'** 在 [AIHI 灵感炼丹池](https://aihi.top/?alchemy.htm) 炼制。\n'; }
+function al_build_md(){ var ing=al_current.ingredients||{}; return '# 【'+al_current.rarity+'】'+al_current.name+'\n\n> 丹方：'+al_current.recipe+' ｜ 火候：'+(ing.fire||50)+'% ｜ 天时：'+(ing.heaven||'')+'\n> [君]'+(ing.jun||'')+' [臣]'+(ing.chen||'')+' [佐]'+(ing.zuo||'')+' [使]'+(ing.shi||'')+'\n\n## 灵感手记\n\n'+(al_current.inspiration||'')+'\n\n## 音乐提示词\n\n```text\n'+(al_current.prompt||'')+'\n```\n\n## 歌词\n\n'+(al_current.lyric||'')+'\n\n---\n\n由 **'+AL.username+'** 在 [灵感炼丹池](' + location.origin + '/?alchemy.htm) 炼制。\n'; }
 $('#al_post_md').on('click', function(){ if(!al_current.name) return; var fid=$('#al_post_form select[name="fid"]').val(); try{ localStorage.setItem('alchemy_md', al_build_md()); localStorage.setItem('alchemy_subject','【'+al_current.rarity+'】'+al_current.name); }catch(e){} var base='<?php echo url('thread-create');?>'; location.href=base.replace('.htm','')+(fid?('-'+fid):'')+'.htm'; });
 $('#al_post_submit').on('click', function(){
 	var ing=al_current.ingredients||{};
-	var html='<p><b>【'+al_h(al_current.rarity)+'】'+al_h(al_current.name)+'</b><br><small>丹方：'+al_h(al_current.recipe)+' ｜ 火候：'+(ing.fire||50)+'% ｜ 天时：'+al_h(ing.heaven||'')+'<br>[君]'+al_h(ing.jun||'')+' [臣]'+al_h(ing.chen||'')+' [佐]'+al_h(ing.zuo||'')+' [使]'+al_h(ing.shi||'')+'</small></p><h5>灵感</h5><p>'+al_nl(al_current.inspiration)+'</p><h5>提示词</h5><pre>'+al_h(al_current.prompt)+'</pre><h5>歌词</h5><p>'+al_nl(al_current.lyric)+'</p><hr><p class="small text-muted">由 <b>'+al_h(AL.username)+'</b> 在 <a href="https://aihi.top/?alchemy.htm">AIHI 灵感炼丹池</a> 炼制。</p>';
+	var html='<p><b>【'+al_h(al_current.rarity)+'】'+al_h(al_current.name)+'</b><br><small>丹方：'+al_h(al_current.recipe)+' ｜ 火候：'+(ing.fire||50)+'% ｜ 天时：'+al_h(ing.heaven||'')+'<br>[君]'+al_h(ing.jun||'')+' [臣]'+al_h(ing.chen||'')+' [佐]'+al_h(ing.zuo||'')+' [使]'+al_h(ing.shi||'')+'</small></p><h5>灵感</h5><p>'+al_nl(al_current.inspiration)+'</p><h5>提示词</h5><pre>'+al_h(al_current.prompt)+'</pre><h5>歌词</h5><p>'+al_nl(al_current.lyric)+'</p><hr><p class="small text-muted">由 <b>'+al_h(AL.username)+'</b> 在 <a href="' + location.origin + '/?alchemy.htm">灵感炼丹池</a> 炼制。</p>';
 	$('#al_post_message').val(html);
 	var jb=$(this); jb.button('loading');
 	$.xpost('?alchemy.htm', { action:'post_thread', fid:$('#al_post_form select[name="fid"]').val(), subject:$('#al_post_subject').val(), message:$('#al_post_message').val() }, function(code, message){

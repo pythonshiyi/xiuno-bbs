@@ -42,6 +42,7 @@ if($action === '' || $action == 'do') {
 	}
 
 	$credits = my_checkin_calc_credits($days, $setting);
+	$tier_bonus = function_exists('my_checkin_tier_bonus') ? my_checkin_tier_bonus($days, $setting) : 0;
 
 	// 原子签到（并发下只有一次成功）
 	$r = my_checkin_try_safe($uid, $time, $days, $today_start);
@@ -49,7 +50,7 @@ if($action === '' || $action == 'do') {
 
 	// 写流水 + 发放积分
 	my_checkin_log_add($uid, $time, $days, $credits);
-	$awarded = my_credits_update($uid, $credits, "每日签到(连续{$days}天)", FALSE);
+	$awarded = my_credits_update($uid, $credits, "每日签到(连续{$days}天)", FALSE, 'checkin', 'checkin_reward:'.intval($uid).':'.date('Ymd', $today_start));
 	if($awarded === FALSE) {
 		// 极端情况：签到已记录但积分发放失败，记录到巡逻日志便于排查
 		if(function_exists('patrol_log_create')) {
@@ -65,10 +66,12 @@ if($action === '' || $action == 'do') {
 	// hook my_checkin_success.php
 
 	$msg = "签到成功！已连续签到 {$days} 天，获得 {$credits} 积分";
+	if($tier_bonus > 0) $msg .= "（含连续 {$days} 天阶梯奖励 +{$tier_bonus}）";
 	message(0, array(
 		'msg'            => $msg,
 		'days'           => $days,
 		'credits'        => intval($credits),
+		'tier_bonus'     => intval($tier_bonus),
 		'total_days'     => $total_days,
 		'max_days'       => $max_days,
 		'credits_balance'=> function_exists('my_credits_balance') ? intval(my_credits_balance($uid)) : NULL,

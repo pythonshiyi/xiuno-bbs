@@ -19,7 +19,7 @@
 	<div class="col-lg-2 hidden-md hidden-sm" id="user_aside">
 		<div class="card">
 			<div class="card-body text-center">
-				<img class="avatar-4" src="<?php echo $_user['avatar_url'];?>">
+				<img class="avatar-4" src="<?php echo $_user['avatar_url'];?>" alt="<?php echo htmlspecialchars($_user['username'], ENT_QUOTES);?> 的头像" loading="lazy" decoding="async">
 				<br><?php echo $_user['username'];?>
 				<!--{hook user_profile_username_after.htm}-->
 			</div>

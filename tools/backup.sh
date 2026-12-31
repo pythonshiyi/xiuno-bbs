@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 #
-# AIHI.TOP 自动备份
+# Xiuno BBS 自动备份
 #   - MySQL：mysqldump（--single-transaction，含 routines/triggers/events）
 #   - 站点：tar（排除 tmp/log/.git，含代码 + conf + upload）
 #   - 保留策略：每日 7 份，每周（周日）另存 4 份
 #   - 完整性：gzip -t 校验
 #   - 可选异地：设置 BACKUP_REMOTE（rclone 远端名:路径）后自动异地同步
 #
-# 由 root 通过 cron 运行。数据库凭据在 /www/backup/aihi/.my.cnf（600）。
+# 由 root 通过 cron 运行。数据库凭据默认在 $BACKUP_DIR/.my.cnf（600），可用 MYCNF 覆盖。
 # 恢复：见 tools/restore.sh
 #
 set -uo pipefail
 
-APP="${APP_PATH:-/www/wwwroot/aihi.top}"
-DEST="${BACKUP_DIR:-/www/backup/aihi}"
+APP="${APP_PATH:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+DEST="${BACKUP_DIR:-$APP/../backup/$(basename "$APP")}"
 MYCNF="${MYCNF:-$DEST/.my.cnf}"
 DB="${DB_NAME:-xiuno4}"
 KEEP_DAILY="${KEEP_DAILY:-7}"
@@ -45,14 +45,15 @@ else
 fi
 
 # ---------- 2. 站点文件 ----------
-SITEFILE="$DEST/site/aihi_${TS}.tar.gz"
+SITEFILE="$DEST/site/site_${TS}.tar.gz"
 log "Site tar: -> $SITEFILE"
-if tar czf "$SITEFILE" -C "$(dirname "$APP")" \
-	--exclude='aihi.top/tmp' \
-	--exclude='aihi.top/log' \
-	--exclude='aihi.top/.git' \
-	--exclude='aihi.top/.user.ini' \
-	"$(basename "$APP")" 2>>"$LOG"; then
+if APPBASE="$(basename "$APP")"
+tar czf "$SITEFILE" -C "$(dirname "$APP")" \
+	--exclude="$APPBASE/tmp" \
+	--exclude="$APPBASE/log" \
+	--exclude="$APPBASE/.git" \
+	--exclude="$APPBASE/.user.ini" \
+	"$APPBASE" 2>>"$LOG"; then
 	if gzip -t "$SITEFILE" 2>>"$LOG"; then
 		chmod 600 "$SITEFILE"
 		log "  Site OK ($(du -h "$SITEFILE" | cut -f1))"

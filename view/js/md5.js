@@ -1,227 +1,142 @@
 /**
- * jQuery MD5 hash algorithm function
- * 
- * 	<code>
- * 		Calculate the md5 hash of a String 
- * 		String $.md5 ( String str )
- * 	</code>
- * 
- * Calculates the MD5 hash of str using the 禄 RSA Data Security, Inc. MD5 Message-Digest Algorithm, and returns that hash. 
- * MD5 (Message-Digest algorithm 5) is a widely-used cryptographic hash function with a 128-bit hash value. MD5 has been employed in a wide variety of security applications, and is also commonly used to check the integrity of data. The generated hash is also non-reversable. Data cannot be retrieved from the message digest, the digest uniquely identifies the data.
- * MD5 was developed by Professor Ronald L. Rivest in 1994. Its 128 bit (16 byte) message digest makes it a faster implementation than SHA-1.
- * This script is used to process a variable length message into a fixed-length output of 128 bits using the MD5 algorithm. It is fully compatible with UTF-8 encoding. It is very useful when u want to transfer encrypted passwords over the internet. If you plan using UTF-8 encoding in your project don't forget to set the page encoding to UTF-8 (Content-Type meta tag). 
- * This function orginally get from the WebToolkit and rewrite for using as the jQuery plugin.
- * 
- * Example
- * 	Code
- * 		<code>
- * 			$.md5("I'm Persian."); 
- * 		</code>
- * 	Result
- * 		<code>
- * 			"b8c901d0f02223f9761016cfff9d68df"
- * 		</code>
- * 
- * @alias Muhammad Hussein Fattahizadeh < muhammad [AT] semnanweb [DOT] com >
- * @link http://www.semnanweb.com/jquery-plugin/md5.html
- * @see http://www.webtoolkit.info/
- * @license http://www.gnu.org/licenses/gpl.html [GNU General Public License]
- * @param {jQuery} {md5:function(string))
- * @return string
+ * md5.js — 轻量 MD5（UTF-8 字符串）实现，供前端表单密码哈希使用。
+ *
+ * License: MIT
+ * Copyright (c) 2025-2026 Xiuno BBS contributors
+ *
+ * 说明：
+ * - MD5 算法本身由 Ronald L. Rivest 设计并属于公有领域；
+ * - 本文件为独立编写的 MIT 许可实现，提供与历史版本兼容的 jQuery 插件接口 $.md5(str)；
+ * - 输入按 UTF-8 编码，返回 32 位小写十六进制字符串。
  */
+(function (root) {
+  'use strict';
 
-(function($){
-	
-	var rotateLeft = function(lValue, iShiftBits) {
-		return (lValue << iShiftBits) | (lValue >>> (32 - iShiftBits));
-	}
-	
-	var addUnsigned = function(lX, lY) {
-		var lX4, lY4, lX8, lY8, lResult;
-		lX8 = (lX & 0x80000000);
-		lY8 = (lY & 0x80000000);
-		lX4 = (lX & 0x40000000);
-		lY4 = (lY & 0x40000000);
-		lResult = (lX & 0x3FFFFFFF) + (lY & 0x3FFFFFFF);
-		if (lX4 & lY4) return (lResult ^ 0x80000000 ^ lX8 ^ lY8);
-		if (lX4 | lY4) {
-			if (lResult & 0x40000000) return (lResult ^ 0xC0000000 ^ lX8 ^ lY8);
-			else return (lResult ^ 0x40000000 ^ lX8 ^ lY8);
-		} else {
-			return (lResult ^ lX8 ^ lY8);
-		}
-	}
-	
-	var F = function(x, y, z) {
-		return (x & y) | ((~ x) & z);
-	}
-	
-	var G = function(x, y, z) {
-		return (x & z) | (y & (~ z));
-	}
-	
-	var H = function(x, y, z) {
-		return (x ^ y ^ z);
-	}
-	
-	var I = function(x, y, z) {
-		return (y ^ (x | (~ z)));
-	}
-	
-	var FF = function(a, b, c, d, x, s, ac) {
-		a = addUnsigned(a, addUnsigned(addUnsigned(F(b, c, d), x), ac));
-		return addUnsigned(rotateLeft(a, s), b);
-	};
-	
-	var GG = function(a, b, c, d, x, s, ac) {
-		a = addUnsigned(a, addUnsigned(addUnsigned(G(b, c, d), x), ac));
-		return addUnsigned(rotateLeft(a, s), b);
-	};
-	
-	var HH = function(a, b, c, d, x, s, ac) {
-		a = addUnsigned(a, addUnsigned(addUnsigned(H(b, c, d), x), ac));
-		return addUnsigned(rotateLeft(a, s), b);
-	};
-	
-	var II = function(a, b, c, d, x, s, ac) {
-		a = addUnsigned(a, addUnsigned(addUnsigned(I(b, c, d), x), ac));
-		return addUnsigned(rotateLeft(a, s), b);
-	};
-	
-	var convertToWordArray = function(string) {
-		var lWordCount;
-		var lMessageLength = string.length;
-		var lNumberOfWordsTempOne = lMessageLength + 8;
-		var lNumberOfWordsTempTwo = (lNumberOfWordsTempOne - (lNumberOfWordsTempOne % 64)) / 64;
-		var lNumberOfWords = (lNumberOfWordsTempTwo + 1) * 16;
-		var lWordArray = Array(lNumberOfWords - 1);
-		var lBytePosition = 0;
-		var lByteCount = 0;
-		while (lByteCount < lMessageLength) {
-			lWordCount = (lByteCount - (lByteCount % 4)) / 4;
-			lBytePosition = (lByteCount % 4) * 8;
-			lWordArray[lWordCount] = (lWordArray[lWordCount] | (string.charCodeAt(lByteCount) << lBytePosition));
-			lByteCount++;
-		}
-		lWordCount = (lByteCount - (lByteCount % 4)) / 4;
-		lBytePosition = (lByteCount % 4) * 8;
-		lWordArray[lWordCount] = lWordArray[lWordCount] | (0x80 << lBytePosition);
-		lWordArray[lNumberOfWords - 2] = lMessageLength << 3;
-		lWordArray[lNumberOfWords - 1] = lMessageLength >>> 29;
-		return lWordArray;
-	};
-	
-	var wordToHex = function(lValue) {
-		var WordToHexValue = "", WordToHexValueTemp = "", lByte, lCount;
-		for (lCount = 0; lCount <= 3; lCount++) {
-			lByte = (lValue >>> (lCount * 8)) & 255;
-			WordToHexValueTemp = "0" + lByte.toString(16);
-			WordToHexValue = WordToHexValue + WordToHexValueTemp.substr(WordToHexValueTemp.length - 2, 2);
-		}
-		return WordToHexValue;
-	};
-	
-	var uTF8Encode = function(string) {
-		string = string.replace(/\x0d\x0a/g, "\x0a");
-		var output = "";
-		for (var n = 0; n < string.length; n++) {
-			var c = string.charCodeAt(n);
-			if (c < 128) {
-				output += String.fromCharCode(c);
-			} else if ((c > 127) && (c < 2048)) {
-				output += String.fromCharCode((c >> 6) | 192);
-				output += String.fromCharCode((c & 63) | 128);
-			} else {
-				output += String.fromCharCode((c >> 12) | 224);
-				output += String.fromCharCode(((c >> 6) & 63) | 128);
-				output += String.fromCharCode((c & 63) | 128);
-			}
-		}
-		return output;
-	};
-	
-	$.md5 = function(string) {
-		var x = Array();
-		var k, AA, BB, CC, DD, a, b, c, d;
-		var S11=7, S12=12, S13=17, S14=22;
-		var S21=5, S22=9 , S23=14, S24=20;
-		var S31=4, S32=11, S33=16, S34=23;
-		var S41=6, S42=10, S43=15, S44=21;
-		string = uTF8Encode(string);
-		x = convertToWordArray(string);
-		a = 0x67452301; b = 0xEFCDAB89; c = 0x98BADCFE; d = 0x10325476;
-		for (k = 0; k < x.length; k += 16) {
-			AA = a; BB = b; CC = c; DD = d;
-			a = FF(a, b, c, d, x[k+0],  S11, 0xD76AA478);
-			d = FF(d, a, b, c, x[k+1],  S12, 0xE8C7B756);
-			c = FF(c, d, a, b, x[k+2],  S13, 0x242070DB);
-			b = FF(b, c, d, a, x[k+3],  S14, 0xC1BDCEEE);
-			a = FF(a, b, c, d, x[k+4],  S11, 0xF57C0FAF);
-			d = FF(d, a, b, c, x[k+5],  S12, 0x4787C62A);
-			c = FF(c, d, a, b, x[k+6],  S13, 0xA8304613);
-			b = FF(b, c, d, a, x[k+7],  S14, 0xFD469501);
-			a = FF(a, b, c, d, x[k+8],  S11, 0x698098D8);
-			d = FF(d, a, b, c, x[k+9],  S12, 0x8B44F7AF);
-			c = FF(c, d, a, b, x[k+10], S13, 0xFFFF5BB1);
-			b = FF(b, c, d, a, x[k+11], S14, 0x895CD7BE);
-			a = FF(a, b, c, d, x[k+12], S11, 0x6B901122);
-			d = FF(d, a, b, c, x[k+13], S12, 0xFD987193);
-			c = FF(c, d, a, b, x[k+14], S13, 0xA679438E);
-			b = FF(b, c, d, a, x[k+15], S14, 0x49B40821);
-			a = GG(a, b, c, d, x[k+1],  S21, 0xF61E2562);
-			d = GG(d, a, b, c, x[k+6],  S22, 0xC040B340);
-			c = GG(c, d, a, b, x[k+11], S23, 0x265E5A51);
-			b = GG(b, c, d, a, x[k+0],  S24, 0xE9B6C7AA);
-			a = GG(a, b, c, d, x[k+5],  S21, 0xD62F105D);
-			d = GG(d, a, b, c, x[k+10], S22, 0x2441453);
-			c = GG(c, d, a, b, x[k+15], S23, 0xD8A1E681);
-			b = GG(b, c, d, a, x[k+4],  S24, 0xE7D3FBC8);
-			a = GG(a, b, c, d, x[k+9],  S21, 0x21E1CDE6);
-			d = GG(d, a, b, c, x[k+14], S22, 0xC33707D6);
-			c = GG(c, d, a, b, x[k+3],  S23, 0xF4D50D87);
-			b = GG(b, c, d, a, x[k+8],  S24, 0x455A14ED);
-			a = GG(a, b, c, d, x[k+13], S21, 0xA9E3E905);
-			d = GG(d, a, b, c, x[k+2],  S22, 0xFCEFA3F8);
-			c = GG(c, d, a, b, x[k+7],  S23, 0x676F02D9);
-			b = GG(b, c, d, a, x[k+12], S24, 0x8D2A4C8A);
-			a = HH(a, b, c, d, x[k+5],  S31, 0xFFFA3942);
-			d = HH(d, a, b, c, x[k+8],  S32, 0x8771F681);
-			c = HH(c, d, a, b, x[k+11], S33, 0x6D9D6122);
-			b = HH(b, c, d, a, x[k+14], S34, 0xFDE5380C);
-			a = HH(a, b, c, d, x[k+1],  S31, 0xA4BEEA44);
-			d = HH(d, a, b, c, x[k+4],  S32, 0x4BDECFA9);
-			c = HH(c, d, a, b, x[k+7],  S33, 0xF6BB4B60);
-			b = HH(b, c, d, a, x[k+10], S34, 0xBEBFBC70);
-			a = HH(a, b, c, d, x[k+13], S31, 0x289B7EC6);
-			d = HH(d, a, b, c, x[k+0],  S32, 0xEAA127FA);
-			c = HH(c, d, a, b, x[k+3],  S33, 0xD4EF3085);
-			b = HH(b, c, d, a, x[k+6],  S34, 0x4881D05);
-			a = HH(a, b, c, d, x[k+9],  S31, 0xD9D4D039);
-			d = HH(d, a, b, c, x[k+12], S32, 0xE6DB99E5);
-			c = HH(c, d, a, b, x[k+15], S33, 0x1FA27CF8);
-			b = HH(b, c, d, a, x[k+2],  S34, 0xC4AC5665);
-			a = II(a, b, c, d, x[k+0],  S41, 0xF4292244);
-			d = II(d, a, b, c, x[k+7],  S42, 0x432AFF97);
-			c = II(c, d, a, b, x[k+14], S43, 0xAB9423A7);
-			b = II(b, c, d, a, x[k+5],  S44, 0xFC93A039);
-			a = II(a, b, c, d, x[k+12], S41, 0x655B59C3);
-			d = II(d, a, b, c, x[k+3],  S42, 0x8F0CCC92);
-			c = II(c, d, a, b, x[k+10], S43, 0xFFEFF47D);
-			b = II(b, c, d, a, x[k+1],  S44, 0x85845DD1);
-			a = II(a, b, c, d, x[k+8],  S41, 0x6FA87E4F);
-			d = II(d, a, b, c, x[k+15], S42, 0xFE2CE6E0);
-			c = II(c, d, a, b, x[k+6],  S43, 0xA3014314);
-			b = II(b, c, d, a, x[k+13], S44, 0x4E0811A1);
-			a = II(a, b, c, d, x[k+4],  S41, 0xF7537E82);
-			d = II(d, a, b, c, x[k+11], S42, 0xBD3AF235);
-			c = II(c, d, a, b, x[k+2],  S43, 0x2AD7D2BB);
-			b = II(b, c, d, a, x[k+9],  S44, 0xEB86D391);
-			a = addUnsigned(a, AA);
-			b = addUnsigned(b, BB);
-			c = addUnsigned(c, CC);
-			d = addUnsigned(d, DD);
-		}
-		var tempValue = wordToHex(a) + wordToHex(b) + wordToHex(c) + wordToHex(d);
-		return tempValue.toLowerCase();
-	}
-})($);
+  var K = [
+    0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
+    0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+    0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+    0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+    0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa,
+    0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+    0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed,
+    0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+    0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+    0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+    0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05,
+    0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+    0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039,
+    0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+    0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+    0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+  ];
+
+  var S = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+    5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+    4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+    6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+  ];
+
+  function utf8Bytes(str) {
+    str = String(str == null ? '' : str);
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+        var next = str.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          code = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
+          i++;
+        }
+      }
+      if (code < 0x80) {
+        bytes.push(code);
+      } else if (code < 0x800) {
+        bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else if (code < 0x10000) {
+        bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      } else {
+        bytes.push(
+          0xf0 | (code >> 18),
+          0x80 | ((code >> 12) & 0x3f),
+          0x80 | ((code >> 6) & 0x3f),
+          0x80 | (code & 0x3f)
+        );
+      }
+    }
+    return bytes;
+  }
+
+  function rotl(x, c) {
+    return (x << c) | (x >>> (32 - c));
+  }
+
+  function md5(input) {
+    var bytes = utf8Bytes(input);
+    var len = bytes.length;
+    var bitLen = len * 8;
+    var lo = bitLen >>> 0;
+    var hi = Math.floor(bitLen / 0x100000000) >>> 0;
+
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (var i = 0; i < 4; i++) bytes.push((lo >>> (8 * i)) & 0xff);
+    for (var j = 0; j < 4; j++) bytes.push((hi >>> (8 * j)) & 0xff);
+
+    var a0 = 0x67452301;
+    var b0 = 0xefcdab89;
+    var c0 = 0x98badcfe;
+    var d0 = 0x10325476;
+
+    var M = new Array(16);
+    for (var off = 0; off < bytes.length; off += 64) {
+      for (var w = 0; w < 16; w++) {
+        var p = off + w * 4;
+        M[w] = (bytes[p] | (bytes[p + 1] << 8) | (bytes[p + 2] << 16) | (bytes[p + 3] << 24)) >>> 0;
+      }
+      var A = a0, B = b0, C = c0, D = d0;
+      for (var t = 0; t < 64; t++) {
+        var F, g;
+        if (t < 16) {
+          F = (B & C) | (~B & D);
+          g = t;
+        } else if (t < 32) {
+          F = (D & B) | (~D & C);
+          g = (5 * t + 1) % 16;
+        } else if (t < 48) {
+          F = B ^ C ^ D;
+          g = (3 * t + 5) % 16;
+        } else {
+          F = C ^ (B | ~D);
+          g = (7 * t) % 16;
+        }
+        F = (F + A + K[t] + M[g]) >>> 0;
+        A = D;
+        D = C;
+        C = B;
+        B = (B + rotl(F, S[t])) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0;
+      b0 = (b0 + B) >>> 0;
+      c0 = (c0 + C) >>> 0;
+      d0 = (d0 + D) >>> 0;
+    }
+
+    var words = [a0, b0, c0, d0];
+    var hex = '';
+    for (var n = 0; n < 4; n++) {
+      var v = words[n];
+      for (var b = 0; b < 4; b++) {
+        var byte = (v >>> (8 * b)) & 0xff;
+        hex += (byte < 16 ? '0' : '') + byte.toString(16);
+      }
+    }
+    return hex;
+  }
+
+  root.md5hex = md5;
+  if (root.jQuery) root.jQuery.md5 = md5;
+  if (root.$) root.$.md5 = md5;
+  if (typeof module === 'object' && module.exports) module.exports = md5;
+})(typeof window !== 'undefined' ? window : globalThis);

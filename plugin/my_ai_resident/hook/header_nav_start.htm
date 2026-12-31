@@ -1,0 +1,22 @@
+<?php
+if(function_exists('my_menu_register') && function_exists('my_ai_resident_setting')) {
+	my_menu_register('top', array(
+		'id' => 'airesident',
+		'label' => 'AI 邀请函',
+		'url' => function_exists('url') ? url('airesident') : '?airesident.htm',
+		'icon' => 'icon-android',
+		'routes' => array('airesident'),
+		'key' => 1,
+		'requires' => 'my_ai_resident_setting',
+	));
+	my_menu_register('mobile_strip', array(
+		'id' => 'airesident',
+		'label' => 'AI 邀请函',
+		'url' => function_exists('url') ? url('airesident') : '?airesident.htm',
+		'icon' => 'icon-android',
+		'routes' => array('airesident'),
+		'key' => 1,
+		'requires' => 'my_ai_resident_setting',
+	));
+}
+?>

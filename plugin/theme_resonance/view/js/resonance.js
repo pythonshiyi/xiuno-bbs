@@ -214,9 +214,9 @@ window.Resonance = (function () {
 			items.push({ label: label, url: url, icon: icon || 'icon-angle-right', group: group, action: action });
 		}
 
-		// navigation (header + secondary nav)
-		A.each(A.$$('.navbar-nav a[href], .secondary-navbar a[href], #footer a[href]'), function (a) {
-			var label = (a.textContent || '').trim();
+		// navigation: 左栏（版块 / 工具 / 我的）+ 移动端版块胶囊 + 二级导航
+		A.each(A.$$('.rsn-rail .rsn-rail-link[href], .rsn-mtabs a[href], .secondary-navbar a[href]'), function (a) {
+			var label = (a.textContent || '').trim().replace(/\s+/g, ' ');
 			if (!label || label.length > 40) return;
 			add(label, a.getAttribute('href'), 'icon-link', '导航', null);
 		});
@@ -253,7 +253,13 @@ window.Resonance = (function () {
 
 	function remoteToItems(list) {
 		return (list || []).map(function (r) {
-			return { label: r.subject, url: '?thread-' + r.tid + '.htm', icon: 'icon-comment', group: '搜索', action: null };
+			return {
+				label: r.label || r.subject || '',
+				url: r.url || (r.tid ? '?thread-' + r.tid + '.htm' : 'javascript:void(0);'),
+				icon: r.icon || 'icon-comment',
+				group: r.group || '搜索',
+				action: null
+			};
 		});
 	}
 
@@ -266,7 +272,15 @@ window.Resonance = (function () {
 				headers: { 'X-Requested-With': 'XMLHttpRequest' }
 			}).then(function (r) { return r.json(); }).then(function (res) {
 				if (input.value !== q) return;
-				remoteItems = (res && String(res.code) === '0' && res.message && res.message.items) ? remoteToItems(res.message.items) : [];
+				var msg = (res && String(res.code) === '0' && res.message) ? res.message : null;
+				remoteItems = msg ? remoteToItems(msg.items) : [];
+				remoteItems.push({
+					label: '查看「' + q + '」的全部搜索结果',
+					url: (msg && msg.search_url) ? msg.search_url : ('?search.htm&q=' + encodeURIComponent(q)),
+					icon: 'icon-search',
+					group: '搜索',
+					action: null
+				});
 				remoteQ = q;
 				render(q, true);
 			}).catch(function () {});
@@ -612,9 +626,6 @@ window.Resonance = (function () {
 	function addCover(li) {
 		if (li.getAttribute('data-rsn-cover')) return;
 		var tid = parseInt(li.getAttribute('data-tid') || '0', 10) || 0;
-		var subj = li.querySelector('.subject');
-		var m = subj ? (subj.textContent || '').match(/[\u4e00-\u9fa5A-Za-z0-9]/) : null;
-		var mark = m ? m[0] : '♪';
 		var hue = (tid * 47) % 360;
 
 		var cover = A.el('div', 'thread-cover');
@@ -701,12 +712,149 @@ window.Resonance = (function () {
 		}
 	}
 
+	// --- per-page script sync -------------------------------------------------
+	// pjax swaps only <main id="body">, but Xiuno emits page-specific scripts in
+	// the footer region (theme page bundles, the thread editor, hooks such as
+	// thread_js.htm) and some inline scripts inside the body itself. None of them
+	// execute on a swap. We therefore:
+	//   1) load any external <script src> the target page needs (deduped by path),
+	//   2) replay inline scripts that come after the resonance bundle marker
+	//      (footer region), so page/editor hooks run again on every navigation,
+	//   3) replay inline scripts embedded in the freshly swapped body.
+	// External common bundles (jquery / bbs.js / …) are already present, so the
+	// path-based dedupe keeps them from running twice.
+	function isJsType(s) {
+		var t = (s.getAttribute('type') || '').toLowerCase();
+		return t === '' || t === 'text/javascript' || t === 'application/javascript' || t === 'module';
+	}
+
+	function loadedExternalScripts() {
+		var map = {};
+		A.each(document.querySelectorAll('script[src]'), function (s) {
+			try { map[new URL(s.getAttribute('src'), location.href).pathname] = 1; } catch (e) {}
+		});
+		return map;
+	}
+
+	function loadExternalScript(s, loaded) {
+		var src = s.getAttribute('src') || '';
+		var key;
+		try { key = new URL(src, location.href).pathname; } catch (e) { return; }
+		if (loaded[key]) return;
+		loaded[key] = 1;
+		var el = document.createElement('script');
+		var t = s.getAttribute('type');
+		if (t) el.type = t;
+		el.src = src;
+		document.head.appendChild(el);
+	}
+
+	function replayInline(s, ref, cleanup) {
+		var text = s.textContent || s.text || '';
+		if (!text || !text.replace(/\s/g, '')) return;
+		var el = document.createElement('script');
+		el.textContent = text;
+		var t = s.getAttribute('type');
+		if (t) el.type = t;
+		if (ref && ref.parentNode) {
+			ref.parentNode.replaceChild(el, ref);
+		} else {
+			(document.body || document.head).appendChild(el);
+			// footer-region scripts are replayed on every navigation; drop the node
+			// again so the DOM does not accumulate copies over a long session.
+			if (cleanup && el.parentNode) el.parentNode.removeChild(el);
+		}
+	}
+
+	// Keep document head in step with the fetched page (title is set separately).
+	function syncMeta(doc) {
+		function copy(sel) {
+			var src = doc.querySelector(sel);
+			var dst = document.head.querySelector(sel);
+			if (!src) { if (dst) dst.parentNode.removeChild(dst); return; }
+			if (!dst) {
+				dst = document.createElement(src.tagName.toLowerCase());
+				document.head.appendChild(dst);
+			}
+			var attrs = ['name', 'property', 'content', 'rel', 'href', 'http-equiv', 'charset'];
+			A.each(attrs, function (a) {
+				var v = src.getAttribute(a);
+				if (v === null || v === undefined) dst.removeAttribute(a);
+				else dst.setAttribute(a, v);
+			});
+		}
+		copy('link[rel="canonical"]');
+		copy('meta[name="description"]');
+		A.each(['og:title', 'og:description', 'og:url', 'og:type'], function (p) {
+			copy('meta[property="' + p + '"]');
+		});
+		A.each(['twitter:card', 'twitter:title', 'twitter:description'], function (n) {
+			copy('meta[name="' + n + '"]');
+		});
+	}
+
+	function syncPageStyles(doc) {
+		var loaded = {};
+		A.each(document.querySelectorAll('link[rel~="stylesheet"][href]'), function (l) {
+			try { loaded[new URL(l.getAttribute('href'), location.href).pathname] = 1; } catch (e) {}
+		});
+		A.each(doc.querySelectorAll('link[rel~="stylesheet"][href]'), function (l) {
+			var href = l.getAttribute('href') || '';
+			var key;
+			try { key = new URL(href, location.href).pathname; } catch (e) { return; }
+			if (loaded[key]) return;
+			loaded[key] = 1;
+			var el = document.createElement('link');
+			el.rel = 'stylesheet';
+			el.href = href;
+			var media = l.getAttribute('media');
+			if (media) el.media = media;
+			document.head.appendChild(el);
+		});
+	}
+
+	function syncPageAssets(doc, bodyRoot) {
+		var loaded = loadedExternalScripts();
+
+		// 1) external scripts (page bundles, editor, plugin hooks …)
+		A.each(doc.querySelectorAll('script[src]'), function (s) { loadExternalScript(s, loaded); });
+
+		// 1b) page-specific stylesheets
+		syncPageStyles(doc);
+
+		// 2) inline scripts emitted after the resonance bundle (footer region)
+		var marker = null;
+		A.each(doc.querySelectorAll('script[src]'), function (s) {
+			var p;
+			try { p = new URL(s.getAttribute('src'), location.href).pathname; } catch (e) { return; }
+			if (p.indexOf('/plugin/theme_resonance/view/js/resonance') !== -1) marker = s;
+		});
+		if (marker) {
+			var after = false;
+			A.each(doc.querySelectorAll('script'), function (s) {
+				if (s === marker) { after = true; return; }
+				if (!after || s.getAttribute('src') || !isJsType(s)) return;
+				replayInline(s, null, true);
+			});
+		}
+
+		// 3) inline scripts embedded in the swapped body
+		if (bodyRoot) {
+			A.each(bodyRoot.querySelectorAll('script'), function (s) {
+				if (s.getAttribute('src') || !isJsType(s)) return;
+				replayInline(s, s);
+			});
+		}
+	}
+
 	function applySwap(newBody, doc, url, scroll) {
 		var run = function () {
 			var cur = document.getElementById('body');
 			if (!cur) { location.href = url; return; }
 			cur.replaceWith(document.importNode(newBody, true));
+			syncPageAssets(doc, document.getElementById('body'));
 			document.title = doc.title || document.title;
+			syncMeta(doc);
 			syncChrome(doc, url);
 			loadingBar(false);
 			document.documentElement.classList.remove('rsn-navigating');
@@ -768,6 +916,21 @@ window.Resonance = (function () {
 		A.each(document.querySelectorAll('.mobile-bottom-nav .nav-item'), function (old) {
 			var href = old.getAttribute('href'), on = false;
 			A.each(newM, function (nn) { if (nn.getAttribute('href') === href && nn.classList.contains('active')) on = true; });
+			old.classList.toggle('active', on);
+		});
+
+		// mobile forum tabs (outside #body, so swap the node to refresh active state)
+		var newTabs = doc.querySelector('.rsn-mtabs');
+		var oldTabs = document.querySelector('.rsn-mtabs');
+		if (newTabs && oldTabs) oldTabs.replaceWith(document.importNode(newTabs, true));
+
+		// left rail active state (outside #body — sync by href with the freshly fetched doc)
+		var newRail = doc.querySelectorAll('.rsn-rail .rsn-rail-link');
+		A.each(document.querySelectorAll('.rsn-rail .rsn-rail-link'), function (old) {
+			var href = old.getAttribute('href'), on = false;
+			A.each(newRail, function (nr) {
+				if (nr.getAttribute('href') === href && nr.classList.contains('active')) on = true;
+			});
 			old.classList.toggle('active', on);
 		});
 	}
@@ -870,6 +1033,11 @@ window.Resonance = (function () {
 			A.nav = {
 				go: go,
 				prefetch: prefetch,
+				invalidate: function (url) {
+					var abs;
+					try { abs = new URL(url, location.href).href; } catch (e) { return; }
+					delete cache[abs];
+				},
 				isWorking: function () { return working; },
 				can: function (url) {
 					var u; try { u = new URL(url, location.href); } catch (e) { return false; }
@@ -953,6 +1121,16 @@ window.Resonance = (function () {
 			initHeader(root);
 			initSecondary(root);
 			initBackToTop();
+			if (!A._escWired) {
+				A._escWired = true;
+				A.on(document, 'keydown', function (e) {
+					if (e.key !== 'Escape') return;
+					var p = document.getElementById('my-notice-panel');
+					if (p && p.classList.contains('open') && window.MyNotice && typeof window.MyNotice.closePanel === 'function') {
+						window.MyNotice.closePanel();
+					}
+				});
+			}
 			if (!A._hhWired) {
 				A._hhWired = true;
 				A.on(window, 'resize', syncHeaderHeight);
@@ -976,12 +1154,12 @@ window.Resonance = (function () {
 	var panelEl = null, fabEl = null, docWired = false;
 
 	var PALETTES = [
-		{ v: 'default', label: '默认' },
-		{ v: 'indigo', label: '靛蓝' },
-		{ v: 'forest', label: '森林' },
-		{ v: 'sunset', label: '日落' },
-		{ v: 'ocean', label: '海洋' },
-		{ v: 'rose', label: '玫瑰' }
+		{ v: 'default', label: '靛青' },
+		{ v: 'cinnabar', label: '朱砂' },
+		{ v: 'forest', label: '松墨' },
+		{ v: 'sunset', label: '赭石' },
+		{ v: 'ocean', label: '黛蓝' },
+		{ v: 'rose', label: '胭脂' }
 	];
 	var DENSITY = [{ v: 'comfortable', label: '舒适' }, { v: 'compact', label: '紧凑' }];
 	var FONT = [{ v: 's', label: '小' }, { v: 'm', label: '中' }, { v: 'l', label: '大' }, { v: 'xl', label: '特大' }];
@@ -1089,6 +1267,7 @@ window.Resonance = (function () {
 			prefs = { palette: 'default', density: 'comfortable', font: 'm', width: 'normal' };
 			write(prefs); apply(prefs);
 			// refresh active states
+			document.body.classList.remove('rsn-panel-open');
 			panel.parentNode.removeChild(panel); fab.parentNode.removeChild(fab);
 			build();
 		});
@@ -1098,10 +1277,43 @@ window.Resonance = (function () {
 		document.body.appendChild(fab);
 		document.body.appendChild(panel);
 
+		// 外观设置入口：固定在左栏 / 抽屉头部，替代浮动 FAB（避免与右栏/底栏/回到顶部堆叠）
+		var oldRailBtn = A.$('.rsn-rail-appearance');
+		if (oldRailBtn && oldRailBtn.parentNode) oldRailBtn.parentNode.removeChild(oldRailBtn);
+		var railHead = A.$('.rsn-rail-head');
+		if (railHead) {
+			var railBtn = A.el('button', 'rsn-rail-appearance rsn-rail-head-btn');
+			railBtn.type = 'button';
+			railBtn.setAttribute('aria-controls', 'rsn-panel');
+			railBtn.setAttribute('aria-expanded', 'false');
+			railBtn.setAttribute('aria-label', '主题与外观');
+			railBtn.title = '主题与外观';
+			railBtn.innerHTML = '<i class="icon-sliders" aria-hidden="true"></i>';
+			var railClose = A.$('.rsn-rail-close', railHead);
+			railHead.insertBefore(railBtn, railClose || null);
+
+			A.on(railBtn, 'click', function (e) {
+				// 阻止冒泡，否则文档级「点击外部关闭」会立刻把面板关掉
+				e.preventDefault();
+				e.stopPropagation();
+				var rail = A.$('.rsn-rail');
+				if (rail) rail.classList.remove('is-open');
+				document.body.classList.remove('rsn-rail-open');
+				var bd = A.$('.rsn-rail-backdrop');
+				if (bd) { bd.classList.remove('is-show'); bd.hidden = true; }
+				var tg = A.$('#rsn-rail-toggle');
+				if (tg) tg.setAttribute('aria-expanded', 'false');
+				toggle(true);
+			});
+		}
+
 		function toggle(open) {
 			panel.hidden = !open;
 			fab.setAttribute('aria-expanded', open ? 'true' : 'false');
 			fab.classList.toggle('is-open', open);
+			document.body.classList.toggle('rsn-panel-open', open);
+			var rb = A.$('.rsn-rail-appearance');
+			if (rb) rb.setAttribute('aria-expanded', open ? 'true' : 'false');
 		}
 		A.on(fab, 'click', function () { toggle(panel.hidden); });
 		A.on(panel.querySelector('.rsn-panel-close'), 'click', function () { toggle(false); });
@@ -1113,6 +1325,9 @@ window.Resonance = (function () {
 				panelEl.hidden = true;
 				fabEl.setAttribute('aria-expanded', 'false');
 				fabEl.classList.remove('is-open');
+				document.body.classList.remove('rsn-panel-open');
+				var rb2 = A.$('.rsn-rail-appearance');
+				if (rb2) rb2.setAttribute('aria-expanded', 'false');
 			};
 			A.on(document, 'keydown', function (e) { if (e.key === 'Escape') closePanel(); });
 			A.on(document, 'click', function (e) {
@@ -1181,7 +1396,13 @@ window.Resonance = (function () {
 			document.cookie = 'theme=' + theme + '; path=/; max-age=31536000; SameSite=Lax';
 		}
 		updateUI(theme);
+		syncThemeColor(theme);
 		setTimeout(function () { html.classList.remove('no-transition'); }, 50);
+	}
+
+	function syncThemeColor(theme) {
+		var color = theme === 'dark' ? '#0b0d12' : '#f4f5f8';
+		A.each(A.$$('meta[name="theme-color"]'), function (m) { m.setAttribute('content', color); });
 	}
 
 	function updateUI(theme) {
@@ -1200,6 +1421,7 @@ window.Resonance = (function () {
 	A.island('theme', {
 		mount: function (root) {
 			updateUI(currentTheme());
+			syncThemeColor(currentTheme());
 
 			A.each(A.$$('#theme-toggle, #theme-fab', root), function (btn) {
 				if (btn.getAttribute('data-rsn-bound')) return;

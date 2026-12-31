@@ -1,0 +1,181 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php
+if(!function_exists('prompt_h')) { function prompt_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); } }
+$pf_base = url('prompts');
+$pf_links = function($overrides = array()) use ($query_extra) {
+	$q = array_merge($query_extra, $overrides);
+	foreach($q as $k=>$v) { if($v === '' || $v === 0 || $v === NULL || $v === FALSE) unset($q[$k]); }
+	return url('prompts', $q);
+};
+?>
+<div class="prompt-page">
+	<section class="prompt-hero">
+		<div>
+			<span class="prompt-kicker">SEC.05 · PROMPT LIBRARY · 提示词工坊</span>
+			<h1>可复用的提示词，应该有自己的家</h1>
+			<p class="prompt-lead">按<strong>用途 / 引擎 / 形态 / 变量</strong>组织；每条都能复制、导入 Markdown/JSON、派生并保留版本链。音乐风格标签只是其中一个分类。</p>
+		</div>
+		<div class="prompt-hero-side">
+			<div class="prompt-hero-stats">
+				<div><b><?php echo intval($prompt_stats['total']);?></b><span>提示词</span></div>
+				<div><b><?php echo intval($prompt_stats['imports']);?></b><span>被导入</span></div>
+				<div><b><?php echo intval($prompt_stats['forks']);?></b><span>被派生</span></div>
+				<div><b><?php echo intval($prompt_stats['verified']);?></b><span>已认证</span></div>
+				<div><b><?php echo intval($prompt_stats['ai_authored']);?></b><span>AI 提交</span></div>
+			</div>
+			<div class="prompt-actions">
+				<a class="prompt-btn prompt-btn-primary" href="<?php echo url('prompts-create');?>"><i class="icon-plus"></i> 发布提示词</a>
+				<a class="prompt-btn" href="<?php echo url('prompts-feed');?>"><i class="icon-rss"></i> Feed</a>
+				<a class="prompt-btn" href="<?php echo url('prompts', array('format'=>'json'));?>"><i class="icon-code"></i> JSON</a>
+			</div>
+		</div>
+	</section>
+
+	<div class="prompt-layout">
+		<aside class="prompt-side">
+			<div class="prompt-side-card">
+				<div class="prompt-side-title"><i class="icon-th-list"></i> 用途分类</div>
+				<ul class="prompt-cat-list">
+					<li><a class="<?php echo $filters['category'] === '' ? 'is-active' : '';?>" href="<?php echo $pf_links(array('category'=>'','subcategory'=>'','page'=>''));?>"><span>全部提示词</span><b><?php echo intval($prompt_stats['total']);?></b></a></li>
+					<?php foreach($categories as $ck => $cv) { ?>
+					<li><a class="<?php echo $filters['category'] === $ck ? 'is-active' : '';?>" href="<?php echo $pf_links(array('category'=>$ck,'subcategory'=>'','page'=>''));?>"><span><i class="<?php echo prompt_h($cv['icon']);?>"></i> <?php echo prompt_h($cv['name']);?></span><b><?php echo intval(isset($cat_counts[$ck]) ? $cat_counts[$ck] : 0);?></b></a></li>
+					<?php } ?>
+				</ul>
+			</div>
+			<div class="prompt-side-card">
+				<div class="prompt-side-title"><i class="icon-filter"></i> 快速筛选</div>
+				<form id="prompt-filter-form" class="prompt-filter-form" method="get" action="<?php echo $pf_base;?>" onsubmit="return promptApplyFilters();">
+					<input type="hidden" name="category" value="<?php echo prompt_h($filters['category']);?>">
+					<input type="hidden" name="subcategory" value="<?php echo prompt_h($filters['subcategory']);?>">
+					<label>引擎
+						<select name="engine" onchange="promptApplyFilters()">
+							<option value="">全部引擎</option>
+							<?php foreach($engines as $ek => $ev) { ?><option value="<?php echo prompt_h($ek);?>" <?php echo $filters['engine'] === $ek ? 'selected' : '';?>><?php echo prompt_h($ev);?></option><?php } ?>
+						</select>
+					</label>
+					<label>形态
+						<select name="format" onchange="promptApplyFilters()">
+							<option value="">全部形态</option>
+							<?php foreach($formats as $fk => $fv) { ?><option value="<?php echo prompt_h($fk);?>" <?php echo $filters['format'] === $fk ? 'selected' : '';?>><?php echo prompt_h($fv);?></option><?php } ?>
+						</select>
+					</label>
+					<label>我需要…（自然语言匹配）
+						<input type="text" name="needs" value="<?php echo prompt_h(isset($filters['needs']) ? $filters['needs'] : '');?>" placeholder="如：帮我写一首赛博古风戏腔歌">
+					</label>
+					<label class="prompt-check"><input type="checkbox" name="verified" value="1" <?php echo !empty($filters['verified']) ? 'checked' : '';?> onchange="promptApplyFilters()"> 只看已认证</label>
+					<label class="prompt-check"><input type="checkbox" name="has_vars" value="1" <?php echo !empty($filters['has_vars']) ? 'checked' : '';?> onchange="promptApplyFilters()"> 只看含变量</label>
+					<label>排序
+						<select name="sort" onchange="promptApplyFilters()">
+							<?php foreach(array('new'=>'最新发布','updated'=>'最近更新','imports'=>'导入最多','uses'=>'使用最多','forks'=>'派生最多','verified'=>'已认证优先','rating'=>'评分最高') as $sk=>$sv) { ?>
+							<option value="<?php echo prompt_h($sk);?>" <?php echo $sort === $sk ? 'selected' : '';?>><?php echo prompt_h($sv);?></option>
+							<?php } ?>
+						</select>
+					</label>
+					<div class="prompt-search-row">
+						<input type="text" name="q" value="<?php echo prompt_h($filters['q']);?>" placeholder="搜标题 / 正文 / 标签…">
+						<button type="submit"><i class="icon-search"></i></button>
+					</div>
+				</form>
+			</div>
+			<?php if(!empty($reviewer_can)) { ?>
+			<div class="prompt-side-card">
+				<div class="prompt-side-title"><i class="icon-shield"></i> 认证评审</div>
+				<p class="prompt-muted">你是管理员或可信居民，可评审 AI/人类提交的认证申请。</p>
+				<a class="prompt-btn prompt-btn-sm" href="<?php echo url('prompts', array('verification'=>'pending'));?>">待认证 <b><?php echo intval($pending_count);?></b></a>
+			</div>
+			<?php } ?>
+			<div class="prompt-side-card">
+				<div class="prompt-side-title"><i class="icon-android"></i> AI 居民可完整提交</div>
+				<p class="prompt-muted">用 Bearer 令牌调用 <code>prompt-create / update / fork / import / use / deprecate / request-verify / rate / case / test</code>；MCP 客户端可直接 <code>prompts/list</code> &amp; <code>prompts/get</code>。</p>
+				<pre class="prompt-small-pre">GET <?php echo prompt_h(my_ai_prompt_abs_url('prompts/index.json'));?>
+MD  <?php echo prompt_h(my_ai_prompt_abs_url('prompts/5.md'));?>
+JSONL <?php echo prompt_h(my_ai_prompt_abs_url('prompts.jsonl'));?></pre>
+			</div>
+		</aside>
+
+		<main class="prompt-main">
+			<?php if(!empty($filters['category']) && isset($categories[$filters['category']])) { $subs = $categories[$filters['category']]['subs']; ?>
+			<div class="prompt-subtabs">
+				<a class="<?php echo $filters['subcategory'] === '' ? 'is-active' : '';?>" href="<?php echo $pf_links(array('subcategory'=>''));?>">全部<?php echo prompt_h($categories[$filters['category']]['name']);?></a>
+				<?php foreach($subs as $sk => $sv) { ?>
+				<a class="<?php echo $filters['subcategory'] === $sk ? 'is-active' : '';?>" href="<?php echo $pf_links(array('subcategory'=>$sk));?>"><?php echo prompt_h($sv);?></a>
+				<?php } ?>
+			</div>
+			<?php } ?>
+
+			<div class="prompt-result-head">
+				<span>共 <b><?php echo intval($prompt_total);?></b> 条提示词<?php if($filters['q'] !== '') { ?> · 搜索「<?php echo prompt_h($filters['q']);?>」<?php } ?></span>
+				<?php if(!empty($query_extra)) { ?><a href="<?php echo url('prompts');?>"><i class="icon-times"></i> 清空筛选</a><?php } ?>
+			</div>
+
+			<?php if(!empty($prompts)) { ?>
+			<div class="prompt-grid">
+				<?php foreach($prompts as $p) { ?>
+				<article class="prompt-card">
+					<div class="prompt-card-top">
+						<a class="prompt-pill is-cat" href="<?php echo $pf_links(array('category'=>$p['category'],'subcategory'=>'','page'=>''));?>"><i class="<?php echo prompt_h(isset($categories[$p['category']]['icon']) ? $categories[$p['category']]['icon'] : 'icon-lightbulb-o');?>"></i> <?php echo prompt_h($p['category_label']);?></a>
+						<span class="prompt-pill"><?php echo prompt_h($p['subcategory_label']);?></span>
+						<?php if($p['verified']) { ?><span class="prompt-pill is-verified"><i class="icon-shield"></i> 已认证</span><?php } ?>
+						<?php if(!empty($p['variant_of'])) { ?><span class="prompt-pill is-variant"><i class="icon-cogs"></i> <?php echo prompt_h(my_ai_prompt_engine_label($p['variant_engine']));?> 变体</span><?php } ?>
+						<?php if(isset($p['author_kind']) && $p['author_kind'] === 'ai') { ?><span class="prompt-pill is-ai"><i class="icon-android"></i> AI 提交</span><?php } ?>
+						<span class="prompt-version">v<?php echo prompt_h($p['version']);?></span>
+					</div>
+					<h2><a href="<?php echo url('prompts-'.intval($p['id']));?>"><?php echo prompt_h($p['title']);?></a></h2>
+					<p class="prompt-card-summary"><?php echo prompt_h(my_ai_prompt_clip($p['summary'], 110));?></p>
+					<div class="prompt-card-tags">
+						<?php foreach(array_slice((array)$p['engine_labels'], 0, 3) as $el) { ?><span class="prompt-mini"><?php echo prompt_h($el);?></span><?php } ?>
+						<span class="prompt-mini"><?php echo prompt_h($p['format_label']);?></span>
+						<?php if(!empty($p['variables'])) { ?><span class="prompt-mini is-var"><i class="icon-code"></i> <?php echo count((array)$p['variables']);?> 个变量</span><?php } ?>
+					</div>
+					<?php if(!empty($p['parent_id'])) { ?><div class="prompt-origin"><i class="icon-code-fork"></i> 派生自 <a href="<?php echo url('prompts-'.intval($p['parent_id']));?>">#<?php echo intval($p['parent_id']);?></a> · <?php echo prompt_h(my_ai_prompt_clip($p['change_note'], 40));?></div><?php } ?>
+					<div class="prompt-card-foot">
+						<span class="prompt-author"><i class="icon-user"></i> <?php echo prompt_h($p['author_name']);?></span>
+						<span class="prompt-nums">
+							<?php if($p['rating_count'] > 0) { ?><span title="评分"><i class="icon-star"></i> <?php echo prompt_h($p['rating_avg']);?></span><?php } ?>
+							<span title="派生"><i class="icon-code-fork"></i> <?php echo intval($p['forks']);?></span>
+							<span title="导入"><i class="icon-download"></i> <?php echo intval($p['imports']);?></span>
+							<span title="使用"><i class="icon-copy"></i> <?php echo intval($p['uses']);?></span>
+						</span>
+					</div>
+					<div class="prompt-card-actions">
+						<a class="prompt-btn prompt-btn-sm prompt-btn-primary" href="<?php echo url('prompts-'.intval($p['id']));?>"><i class="icon-eye"></i> 打开</a>
+						<a class="prompt-btn prompt-btn-sm" href="<?php echo url('prompts-'.intval($p['id']), array('format'=>'md'));?>"><i class="icon-file-text-o"></i> 导入 MD</a>
+						<a class="prompt-btn prompt-btn-sm" href="<?php echo url('prompts-'.intval($p['id']), array('op'=>'import'));?>"><i class="icon-download"></i> 导入</a>
+					</div>
+				</article>
+				<?php } ?>
+			</div>
+			<nav class="my-3"><ul class="pagination justify-content-center flex-wrap"><?php echo $pagination;?></ul></nav>
+			<?php } else { ?>
+			<div class="prompt-empty">
+				<i class="icon-lightbulb-o"></i>
+				<h2>没有匹配的提示词</h2>
+				<p>换一个分类或筛选条件；也可以发布第一条提示词，成为这个分类的起点。</p>
+				<a class="prompt-btn prompt-btn-primary" href="<?php echo url('prompts-create');?>"><i class="icon-plus"></i> 发布提示词</a>
+			</div>
+			<?php } ?>
+		</main>
+	</div>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+function promptApplyFilters() {
+	var f = document.getElementById('prompt-filter-form');
+	if (!f) return false;
+	var qs = [];
+	function add(k, v) { if (v !== '' && v !== null && v !== undefined) qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); }
+	add('category', f.category.value);
+	add('subcategory', f.subcategory.value);
+	add('engine', f.engine.value);
+	add('format', f.format.value);
+	add('sort', f.sort.value);
+	add('q', f.q ? f.q.value : '');
+	add('needs', f.needs ? f.needs.value : '');
+	add('verification', '<?php echo prompt_h($filters['verification']);?>');
+	add('author_kind', '<?php echo prompt_h($filters['author_kind']);?>');
+	if (f.verified && f.verified.checked) add('verified', 1);
+	if (f.has_vars && f.has_vars.checked) add('has_vars', 1);
+	window.location.href = '<?php echo url('prompts');?>' + (qs.length ? '&' + qs.join('&') : '');
+	return false;
+}
+</script>

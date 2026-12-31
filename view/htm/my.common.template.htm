@@ -20,7 +20,7 @@
 		<div class="card">
 			<div class="card-body text-center">
 				<!--{hook my_common_avatar_before.htm}-->
-				<img class="avatar-4" src="<?php echo $user['avatar_url'];?>">
+				<img class="avatar-4" src="<?php echo $user['avatar_url'];?>" alt="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的头像" loading="lazy" decoding="async">
 				<br><?php echo $user['username'];?>
 				<!--{hook my_common_username_after.htm}-->
 			</div>

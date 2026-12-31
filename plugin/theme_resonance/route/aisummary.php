@@ -75,10 +75,17 @@ $messages = array(
 	array('role' => 'system', 'content' => $system),
 	array('role' => 'user', 'content' => $content),
 );
-$res = my_ai_json($messages, array('temperature' => 0.3, 'max_tokens' => 700, 'thinking' => 'disabled'));
+$res = my_ai_json($messages, array(
+	'temperature'  => 0.3,
+	'max_tokens'   => 700,
+	'thinking'     => 'disabled',
+	'scene'        => 'ai_summary',
+	'session_id'   => 'theme_sum_'.$tid,
+));
 if(empty($res['ok'])) {
 	if(function_exists('xn_log')) xn_log('theme_resonance_ai_error: ' . (isset($res['error']) ? $res['error'] : 'unknown'));
-	message(-1, '摘要生成失败，请稍后再试');
+	$msg = function_exists('my_ai_core_friendly_error') ? my_ai_core_friendly_error(isset($res['error']) ? $res['error'] : '', '摘要生成失败，请稍后再试') : '摘要生成失败，请稍后再试';
+	message(-1, $msg);
 }
 
 $data = is_array($res['data']) ? $res['data'] : array();

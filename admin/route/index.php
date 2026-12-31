@@ -23,16 +23,35 @@ if($action == 'login') {
 		// hook admin_index_login_post_start.php
 		
 		$password = param('password');
+		$guard_ip = isset($longip) && $longip ? (string)$longip : (isset($ip) ? (string)$ip : '0');
+		$guard_uid = 'uid:'.intval($user['uid']);
+		$g1 = login_guard_check('admin_reauth', array($guard_uid));
+		$g2 = login_guard_check('login_ip', array($guard_ip));
+		if(!empty($g1['locked'])) message(-1, login_guard_message($g1));
+		if(!empty($g2['locked'])) message(-1, login_guard_message($g2));
 
 		if(!xn_password_verify($password, $user)) {
-			xn_log('password error. uid:'.$user['uid'].' - ******'.substr($password, -6), 'admin_login_error');
+			login_guard_fail('admin_reauth', array($guard_uid));
+			login_guard_fail('login_ip', array($guard_ip));
+			xn_log('admin reauth password error. uid:'.intval($user['uid']).' ip:'.$guard_ip, 'admin_login_error');
 			message('password', lang('password_incorrect'));
 		}
+		if(function_exists('admin_2fa_enabled') && admin_2fa_enabled($user['uid'])) {
+			$totp = trim((string)param('totp', '', FALSE));
+			if($totp === '' || !admin_2fa_verify($user['uid'], $totp)) {
+				login_guard_fail('admin_reauth', array($guard_uid));
+				login_guard_fail('login_ip', array($guard_ip));
+				xn_log('admin reauth 2FA failed. uid:'.intval($user['uid']).' ip:'.$guard_ip, 'admin_login_error');
+				message('totp', $totp === '' ? '请输入管理员动态验证码（2FA）' : '管理员动态验证码不正确或已使用');
+			}
+		}
+		login_guard_success('admin_reauth', array($guard_uid));
+		login_guard_success('login_ip', array($guard_ip));
 		xn_password_maybe_rehash($user['uid'], $password, $user);
 
 		admin_token_set();
 
-		xn_log('login successed. uid:'.$user['uid'], 'admin_login');
+		xn_log('login successed. uid:'.intval($user['uid']), 'admin_login');
 
 		// hook admin_index_login_post_end.php
 		

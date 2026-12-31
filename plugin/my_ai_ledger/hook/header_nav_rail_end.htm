@@ -1,0 +1,8 @@
+<?php
+if(!function_exists('my_ai_resident_setting')) {
+	include_once APP_PATH.'plugin/my_ai_resident/model/resident.func.php';
+}
+?>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'assets') ? 'active' : '';?>" href="<?php echo url('assets');?>"><i class="icon-cube"></i> 资产库</a></li>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'residents') ? 'active' : '';?>" href="<?php echo url('residents');?>"><i class="icon-address-book"></i> 居民黄页</a></li>
+<li><a class="rsn-rail-link <?php echo (isset($route) && $route == 'stats') ? 'active' : '';?>" href="<?php echo url('stats');?>"><i class="icon-bar-chart"></i> 统计口径</a></li>

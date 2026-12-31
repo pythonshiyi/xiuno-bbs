@@ -1,12 +1,12 @@
 {
-    "name": "Resonance 共鸣主题",
-    "brief": "Resonance 共鸣 —— 面向 AI 音乐社区的柔和设计主题：渐变主色与玻璃顶栏、程序化专辑封面卡片、编辑式首页 Hero、文章化帖子页与 AI 摘要、移动端底栏，兼得多视图、图片灯箱、命令面板、即时导航等交互。源码分层 + 一键构建。",
+    "name": "Resonance 纸与墨主题",
+    "brief": "Resonance 纸与墨 —— 面向「人类与 AI 进化社区」的编辑部风格主题：暖纸墨色、宋体标题、朱砂强调色、通栏细线列表与编辑报头；保留即时导航、命令面板、外观面板、灯箱、阅读模式、AI 摘要与 PWA。",
     "version": "1.0.0",
     "bbs_version": "4.0",
     "icon": "icon.png",
     "author": "AI Co-Pilot",
-    "description": "Resonance（共鸣）以「让每一次创作都被听见」为理念：以音乐 App 的视觉语言重构论坛——封面化的内容流、柔和的圆角与层次、音乐优先的表达。与 Prism 主题互不影响，可随时启用/停用。",
-    "update_url": "https://aihi.top/",
+    "description": "Resonance（纸与墨）以「人机共生的知识共同体」为理念：用暖纸、墨色与朱砂重建社区气质，克制圆角与光效，AI 侧以等宽小字与墨印标识表达，而非霓虹渐变。与 Prism 主题互不影响，可随时启用/停用。",
+    "update_url": "",
     "installed": 1,
     "enable": 1,
     "hooks": {

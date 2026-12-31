@@ -1,0 +1,30 @@
+<?php
+if(!empty($uid) && function_exists('my_community_get_meta') && !empty($thread['tid'])) {
+	$mc_thread_meta = my_community_get_meta($thread['tid']);
+	$mc_can_status = (intval($uid) === intval($thread['uid']) || intval($gid) === 1);
+	$mc_is_solved = ($mc_thread_meta['status'] === 'solved');
+	$mc_show_status = $mc_can_status && ($mc_thread_meta['type'] === 'question' || $mc_is_solved);
+?>
+<?php if($mc_show_status) { ?>
+<form class="mc-action-form" method="post" action="<?php echo url('community-set');?>">
+	<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+	<input type="hidden" name="tid" value="<?php echo intval($thread['tid']);?>">
+	<input type="hidden" name="status" value="<?php echo $mc_is_solved ? 'open' : 'solved';?>">
+	<button type="submit" class="mc-act-btn <?php echo $mc_is_solved ? '' : 'is-solved';?>">
+		<i class="icon-<?php echo $mc_is_solved ? 'refresh' : 'check';?>" aria-hidden="true"></i>
+		<?php echo $mc_is_solved ? '重新打开' : '标记已解决';?>
+	</button>
+</form>
+<?php } ?>
+<?php if(intval($gid) === 1) { ?>
+<form class="mc-action-form" method="post" action="<?php echo url('community-set');?>">
+	<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+	<input type="hidden" name="tid" value="<?php echo intval($thread['tid']);?>">
+	<input type="hidden" name="featured" value="<?php echo !empty($mc_thread_meta['featured']) ? '0' : '1';?>">
+	<button type="submit" class="mc-act-btn <?php echo !empty($mc_thread_meta['featured']) ? 'is-featured' : '';?>">
+		<i class="icon-star" aria-hidden="true"></i>
+		<?php echo !empty($mc_thread_meta['featured']) ? '取消精华' : '设为精华';?>
+	</button>
+</form>
+<?php } ?>
+<?php } ?>

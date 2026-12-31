@@ -68,130 +68,26 @@ if($method == 'POST' && $action == 'fish') {
 		}
 	}
 
-	// 作词 → 作曲两段式（极简提示词，交给 AI 自由创作）
-	$fire_desc = my_alchemy_fire_desc($ing['fire']);
-	// 排毒/回避清单：剔除与本次药引冲突的项，避免自相矛盾
-	$ing['detox'] = my_alchemy_detox_filter($ing, array(), isset($ing['detox']) ? $ing['detox'] : '');
-
-	/* ---------- 第一段 · 作词（歌词 / 丹名 / 灵感） ---------- */
-	$recent = (!empty($setting['avoid_recent']) && $uid) ? my_alchemy_recent_themes($uid, 3) : array();
-	$lp = my_alchemy_build_lyric_prompt($ing, array(), $setting, $recent);
-	$ai1 = my_ai_json(array(
-		array('role'=>'system', 'content'=>$lp['system']),
-		array('role'=>'user',   'content'=>$lp['user']),
-	), array('temperature'=>floatval($setting['temperature']), 'max_tokens'=>4096, 'thinking'=>'disabled'));
-	if(empty($ai1['ok'])) {
-		$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE);
-		message(-1, '炼丹失败（作词段）：'.$ai1['error']);
-	}
-	$data1 = $ai1['data'];
-
-	$name        = (isset($data1['name']) && trim($data1['name']) !== '') ? trim($data1['name']) : '';
-	$inspiration = isset($data1['inspiration']) ? (string)$data1['inspiration'] : '';
-	$lyric       = isset($data1['lyric']) ? (string)$data1['lyric'] : '';
-	$mood        = isset($data1['mood']) ? trim((string)$data1['mood']) : '';
-
-	// 品阶评定（今日限定提升概率；丹运值保底）
-	$eff_recipe = $recipe;
-	if($is_daily) $eff_recipe['bonus'] = (isset($recipe['bonus']) ? floatval($recipe['bonus']) : 1.0) * 1.5;
-	$grade_idx = my_alchemy_grade($ing['fire'], $eff_recipe, $auto, $setting);
-	$pity = my_alchemy_apply_pity($uid, $grade_idx, $setting);
-	$grade_idx = intval($pity['grade']);
-	$g = $GLOBALS['alchemy_grades'][$grade_idx];
-	$adj = my_alchemy_pick($GLOBALS['alchemy_name_adj']);
-	$name === '' AND $name = my_alchemy_fallback_name($recipe, $adj);
-	$score = intval($g['score']) + intval($ing['fire']) + mt_rand(0, 60);
-	$is_hidden = !empty($g['hidden']) ? 1 : 0;
-
-	/* ---------- 第二段 · 作曲（风格提示词，读取成品歌词） ---------- */
-	$cp = my_alchemy_build_compose_prompt($ing, array(), $recipe, $fire_desc, $mood, $lyric);
-	$ai2 = my_ai_json(array(
-		array('role'=>'system', 'content'=>$cp['system']),
-		array('role'=>'user',   'content'=>$cp['user']),
-	), array('temperature'=>floatval($setting['temperature_compose']), 'max_tokens'=>1200, 'thinking'=>'disabled'));
-	if(empty($ai2['ok'])) {
-		$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE);
-		message(-1, '炼丹失败（作曲段）：'.$ai2['error']);
-	}
-	$data2  = $ai2['data'];
-	$prompt = isset($data2['prompt']) ? trim((string)$data2['prompt']) : '';
-	$vibe   = isset($data2['vibe'])   ? trim((string)$data2['vibe'])   : '';
-	$instruments = isset($data2['instruments']) ? trim((string)$data2['instruments']) : '';
-	$prompt === '' AND $prompt = $ing['chen'].' song, emotional';
-
-	// 出丹审核：命中屏蔽词则驳回并退回积分
-	$block_words = my_alchemy_parse_words(isset($setting['block_words']) ? $setting['block_words'] : '');
-	if($block_words) {
-		$hit = my_alchemy_scan_block($name."\n".$inspiration."\n".$prompt."\n".$vibe."\n".$instruments."\n".$lyric, $block_words);
-		if($hit !== '') {
-			$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE);
-			message(-1, '丹炉察觉丹中有不合规之物（'.$hit.'），已将其化去并退回积分');
+	$params = array(
+		'ing' => $ing, 'recipe' => $recipe, 'is_daily' => $is_daily ? 1 : 0,
+		'auto' => $auto, 'cost' => $cost, 'reserved' => $reserved ? 1 : 0,
+		'is_free' => $is_free ? 1 : 0, 'daily' => $daily,
+	);
+	if(param('async')) {
+		if(!function_exists('my_ai_job_create')) {
+			$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE, 'refund');
+			message(-1, '异步任务队列不可用，请稍后重试');
 		}
-	}
-
-	$id = my_alchemy_save($uid, array(
-		'name'=>$name, 'grade'=>$grade_idx, 'rarity'=>$g['name'], 'score'=>$score,
-		'recipe_key'=>$recipe['key'], 'recipe_name'=>$recipe['name'], 'ingredients'=>$ing,
-		'inspiration'=>$inspiration, 'prompt'=>$prompt, 'vibe'=>$vibe, 'instruments'=>$instruments, 'lyric'=>$lyric,
-		'create_date'=>$time, 'is_hidden'=>$is_hidden,
-	));
-	if($id === FALSE) {
-		$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE);
-		message(-1, '炼丹结果保存失败，请重试');
-	}
-
-	// 称号解锁 + 全站播报
-	$new_titles = my_alchemy_check_new_titles($uid);
-	foreach($new_titles as $t) {
-		if(function_exists('my_notice_create')) {
-			my_notice_create($uid, '解锁称号：'.$t['name'].'（'.$t['desc'].'）', 2, 0);
+		$job = my_ai_job_create($uid, 'alchemy_fish', $params);
+		if(empty($job['ok'])) {
+			$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE, 'refund');
+			message(-1, isset($job['error']) ? $job['error'] : '任务创建失败');
 		}
+		message(0, array('async'=>1, 'job_id'=>intval($job['id']), 'status_url'=>$job['status_url']));
 	}
-	my_alchemy_maybe_broadcast($uid, $name, $grade_idx, isset($user['username']) ? $user['username'] : '', $setting);
-
-	$full_text = "【{$g['name']}】{$name}\n"
-		. "丹方：{$recipe['name']}　火候：{$ing['fire']}%\n\n"
-		. "【灵感】\n{$inspiration}\n\n【提示词】\n{$prompt}\n";
-	$vibe !== '' AND $full_text .= "【听感】\n{$vibe}\n";
-	$instruments !== '' AND $full_text .= "【编曲】\n{$instruments}\n";
-	$full_text .= "\n【歌词】\n{$lyric}";
-
-	message(0, array(
-		'id'            => intval($id),
-		'name'          => $name,
-		'grade'         => $grade_idx,
-		'rarity'        => $g['name'],
-		'rarity_key'    => $g['key'],
-		'rarity_color'  => $g['color'],
-		'rarity_desc'   => $g['desc'],
-		'score'         => $score,
-		'is_hidden'     => $is_hidden,
-		'recipe'        => $recipe['name'],
-		'recipe_key'    => $recipe['key'],
-		'ingredients'   => $ing,
-		'fire_desc'     => $fire_desc,
-		'inspiration'   => $inspiration,
-		'prompt'        => $prompt,
-		'vibe'          => $vibe,
-		'instruments'   => $instruments,
-		'lyric'         => $lyric,
-		'full_text'     => $full_text,
-		'is_free'       => $is_free ? 1 : 0,
-		'cost'          => $is_free ? 0 : $cost,
-		'credits_balance' => function_exists('my_credits_balance') ? intval(my_credits_balance($uid)) : NULL,
-		'stats'         => my_alchemy_user_stats($uid),
-		'new_titles'    => $new_titles,
-		'title'         => my_alchemy_top_title($uid),
-		'is_daily'      => $is_daily ? 1 : 0,
-		'daily'         => $daily ? $daily['name'] : '',
-		'pity'          => intval($pity['pity']),
-		'pity_max'      => intval($pity['max']),
-		'pity_triggered'=> !empty($pity['triggered']) ? 1 : 0,
-		'collect_url'   => url('alchemy-list'),
-		'hall_url'      => url('alchemy-hall'),
-		'view_url'      => url('alchemy-view-'.$id),
-	));
-	exit;
+	$r = my_alchemy_execute_fish($uid, $params);
+	if(empty($r['ok'])) message(-1, isset($r['error']) ? $r['error'] : '炼丹失败，请稍后重试');
+	message(0, $r['result']);
 }
 
 /* ============================ 晒丹（发布） ============================ */
@@ -281,6 +177,13 @@ if($sub == 'view') {
 }
 
 /* ============================ 首页（炼丹台） ============================ */
+// 复用历史丹方：?alchemy.htm&reuse={id}
+$reuse_dan = NULL;
+$reuse_id = intval(param('reuse', 0));
+if($reuse_id > 0) {
+    $rd = my_alchemy_read($reuse_id);
+    if($rd && (intval($rd['uid']) === $uid || empty($rd['is_hidden']))) $reuse_dan = $rd;
+}
 $stat = my_alchemy_user_stats($uid);
 $global = my_alchemy_global_stats();
 $today_count = $uid ? my_alchemy_today_count($uid) : 0;

@@ -5,7 +5,7 @@
  * 用法：php tools/purify_compare.php [file.html]   （缺省使用内置样例）
  */
 
-define('APP_PATH', '/www/wwwroot/aihi.top/');
+define('APP_PATH', dirname(__DIR__) . '/');
 define('XIUNOPHP_PATH', APP_PATH . 'xiunophp/');
 define('DEBUG', 0);
 

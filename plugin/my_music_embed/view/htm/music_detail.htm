@@ -1,0 +1,103 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_music_embed/view/css/music.css');?>">
+<?php
+if(!function_exists('mm_h')) { function mm_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$author_name = isset($author['username']) ? $author['username'] : ('用户#'.intval($item['uid']));
+$is_owner = !empty($is_owner);
+?>
+<div class="mm mm-detail">
+	<a class="mm-back" href="<?php echo url('music');?>"><i class="icon-angle-left" aria-hidden="true"></i> 返回广场</a>
+
+	<div class="mm-detail-main">
+		<div class="mm-detail-cover">
+			<?php if($item['cover'] !== '') { ?>
+			<img src="<?php echo mm_h($item['cover']);?>" alt="<?php echo mm_h($item['title']);?>" referrerpolicy="no-referrer">
+			<?php } else { ?>
+			<span class="mm-cover-ph is-lg" style="--c:<?php echo mm_h($platform['color']);?>"><i class="icon-music" aria-hidden="true"></i></span>
+			<?php } ?>
+			<span class="mm-card-platform" style="--c:<?php echo mm_h($platform['color']);?>"><i class="<?php echo mm_h($platform['icon']);?>" aria-hidden="true"></i> <?php echo mm_h($platform['name']);?></span>
+		</div>
+		<div class="mm-detail-info">
+			<h1 class="mm-detail-title"><?php echo mm_h($item['title']);?></h1>
+			<?php if($item['artist'] !== '') { ?><div class="mm-detail-artist"><?php echo mm_h($item['artist']);?></div><?php } ?>
+			<div class="mm-detail-meta">
+				<span><i class="icon-user" aria-hidden="true"></i> <?php if($item['uid']) { ?><a href="<?php echo url('user-'.intval($item['uid']));?>"><?php echo mm_h($author_name);?></a><?php } else { echo mm_h($author_name); } ?></span>
+				<span><i class="icon-clock-o" aria-hidden="true"></i> <?php echo date('Y-m-d', intval($item['create_date']));?></span>
+				<span><i class="icon-eye" aria-hidden="true"></i> <?php echo intval($item['views']);?></span>
+			</div>
+			<?php if($item['summary'] !== '') { ?><p class="mm-detail-summary"><?php echo mm_h($item['summary']);?></p><?php } ?>
+			<div class="mm-detail-actions">
+				<a class="mm-btn mm-btn-primary" href="<?php echo mm_h($item['page_url']);?>" target="_blank" rel="noopener noreferrer nofollow"><i class="icon-external-link" aria-hidden="true"></i> 打开原曲</a>
+				<button type="button" class="mm-btn mm-like<?php echo $liked ? ' is-active' : '';?>" data-mm-like="<?php echo intval($item['id']);?>"><i class="icon-thumbs-up" aria-hidden="true"></i> 点赞 <span class="cnt"><?php echo intval($like_count);?></span></button>
+				<button type="button" class="mm-btn mm-fav<?php echo $faved ? ' is-active' : '';?>" data-mm-fav="<?php echo intval($item['id']);?>"><i class="icon-star" aria-hidden="true"></i> 收藏 <span class="cnt"><?php echo intval($fav_count);?></span></button>
+				<button type="button" class="mm-btn" data-mm-share data-url="<?php echo mm_h(url('music-view-'.intval($item['id'])));?>" data-title="<?php echo mm_h($item['title']);?>"><i class="icon-share" aria-hidden="true"></i> 分享</button>
+				<?php if(!empty($setting['forum_fid']) && $is_owner) { ?>
+				<button type="button" class="mm-btn" data-mm-post-thread data-id="<?php echo intval($item['id']);?>"><i class="icon-comment" aria-hidden="true"></i> 晒到论坛</button>
+				<?php } ?>
+				<?php if($is_owner || $gid == 1) { ?>
+				<button type="button" class="mm-btn mm-btn-danger" data-mm-delete data-id="<?php echo intval($item['id']);?>"><i class="icon-trash" aria-hidden="true"></i> 删除</button>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+
+	<div class="mm-player-wrap">
+		<?php if($mme_embed) { ?>
+		<div class="mm-player">
+			<iframe src="<?php echo mm_h($item['embed_url']);?>" frameborder="0" allow="autoplay" loading="lazy" title="<?php echo mm_h($item['title']);?>"></iframe>
+		</div>
+		<p class="mm-player-note"><i class="icon-info-circle" aria-hidden="true"></i> 播放器由 <?php echo mm_h($platform['name']);?> 官方提供；如无法播放请点「打开原曲」。</p>
+		<?php } else { ?>
+		<div class="mm-player-fallback" style="--c:<?php echo mm_h($platform['color']);?>">
+			<i class="icon-headphones" aria-hidden="true"></i>
+			<div>
+				<b><?php echo mm_h($platform['name']);?></b>
+				<span><?php echo $item['platform'] === 'qishui' ? '汽水音乐暂不支持网页内嵌播放' : '该链接暂不支持内嵌播放';?></span>
+			</div>
+			<a class="mm-btn mm-btn-primary" href="<?php echo mm_h($item['page_url']);?>" target="_blank" rel="noopener noreferrer nofollow">前往收听</a>
+		</div>
+		<?php } ?>
+	</div>
+
+	<?php if(!empty($related)) { ?>
+	<div class="mm-related">
+		<div class="mm-related-head"><i class="icon-headphones" aria-hidden="true"></i> 相关音乐</div>
+		<div class="mm-grid is-sm">
+			<?php foreach($related as $r) {
+				$rid = intval($r['id']);
+				$rpm = my_music_platform_meta($r['platform']);
+				$rlc = isset($rel_acts['like'][$rid]) ? $rel_acts['like'][$rid] : 0;
+			?>
+			<div class="mm-card">
+				<a class="mm-card-cover" href="<?php echo url('music-view-'.$rid);?>">
+					<?php if($r['cover'] !== '') { ?>
+					<img src="<?php echo mm_h($r['cover']);?>" alt="<?php echo mm_h($r['title']);?>" loading="lazy" referrerpolicy="no-referrer">
+					<?php } else { ?>
+					<span class="mm-cover-ph" style="--c:<?php echo mm_h($rpm['color']);?>"><i class="icon-music" aria-hidden="true"></i></span>
+					<?php } ?>
+					<span class="mm-play"><i class="icon-play" aria-hidden="true"></i></span>
+					<span class="mm-card-platform" style="--c:<?php echo mm_h($rpm['color']);?>"><i class="<?php echo mm_h($rpm['icon']);?>" aria-hidden="true"></i> <?php echo mm_h($rpm['short']);?></span>
+				</a>
+				<div class="mm-card-body">
+					<a class="mm-card-title" href="<?php echo url('music-view-'.$rid);?>"><?php echo mm_h($r['title']);?></a>
+					<?php if($r['artist'] !== '') { ?><div class="mm-card-artist"><?php echo mm_h($r['artist']);?></div><?php } ?>
+					<div class="mm-card-meta">
+						<span><i class="icon-thumbs-up" aria-hidden="true"></i> <?php echo intval($rlc);?></span>
+						<span><i class="icon-eye" aria-hidden="true"></i> <?php echo intval($r['views']);?></span>
+					</div>
+				</div>
+			</div>
+			<?php } ?>
+		</div>
+	</div>
+	<?php } ?>
+</div>
+<script>
+window.MY_MUSIC = window.MY_MUSIC || {};
+window.MY_MUSIC.endpoint = <?php echo xn_json_encode(url('music'));?>;
+window.MY_MUSIC.logged = <?php echo !empty($uid) ? 'true' : 'false';?>;
+window.MY_MUSIC.csrf = <?php echo xn_json_encode(function_exists('xn_csrf_token') ? xn_csrf_token() : '');?>;
+window.MY_MUSIC.detailShare = <?php echo xn_json_encode(array('url'=>url('music-view-'.intval($item['id'])), 'title'=>$item['title']));?>;
+</script>
+<script src="<?php echo xn_asset('plugin/my_music_embed/view/js/music.js');?>"></script>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

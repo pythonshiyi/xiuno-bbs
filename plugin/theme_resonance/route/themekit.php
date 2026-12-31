@@ -27,10 +27,10 @@ header('Content-Type: text/html; charset=utf-8');
 	<section class="kit-sec">
 		<h2>色彩令牌</h2>
 		<div class="kit-row">
-			<span class="badge badge-primary">Primary</span>
-			<span class="badge badge-secondary">Secondary</span>
-			<span class="badge badge-success">Success</span>
-			<span class="badge badge-danger">Danger</span>
+			<span class="badge text-bg-primary">Primary</span>
+			<span class="badge text-bg-secondary">Secondary</span>
+			<span class="badge text-bg-success">Success</span>
+			<span class="badge text-bg-danger">Danger</span>
 		</div>
 	</section>
 

@@ -96,37 +96,43 @@
 		</div>
 	</div>
 	<div class="col-lg-3 d-none d-lg-block aside">
-		<a role="button" class="btn btn-primary w-100 mb-3" href="<?php echo url('thread-create-'.$fid);?>"><?php echo lang('thread_create_new');?></a>
+		<a role="button" class="side-cta" href="<?php echo url('thread-create-'.$fid);?>">
+			<span class="side-cta-icon"><i class="icon icon-pencil"></i></span>
+			<span class="side-cta-body">
+				<span class="side-cta-title"><?php echo lang('thread_create_new');?></span>
+				<span class="side-cta-sub">分享你的想法与作品</span>
+			</span>
+			<i class="icon icon-angle-right side-cta-arrow"></i>
+		</a>
 		<!--{hook index_site_brief_before.htm}-->
-		<div class="card card-site-info">
-			<!--{hook index_site_brief_start.htm}-->
-			<div class="m-3">
-				<h5 class="text-center"><?php echo $conf['sitename'];?></h5>
-				<div class="small line-height-3"><?php echo $conf['sitebrief'];?></div>
+		<div class="side-card card-site-info" data-side-id="site-info">
+			<div class="side-head">
+				<i class="icon icon-home"></i>
+				<span class="side-head-title"><?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?></span>
 			</div>
-			<div class="card-footer p-2">
-				<table class="w-100 small">
-					<tr align="center">
-						<td>
-							<span class="text-muted"><?php echo lang('threads');?></span><br>
-							<b><?php echo $runtime['threads'];?></b>
-						</td>
-						<td>
-							<span class="text-muted"><?php echo lang('posts');?></span><br>
-							<b><?php echo $runtime['posts'];?></b>
-						</td>
-						<td>
-							<span class="text-muted"><?php echo lang('users');?></span><br>
-							<b><?php echo $runtime['users'];?></b>
-						</td>
-						<?php if($runtime['onlines'] > 0) { ?>
-						<td>
-							<span class="text-muted"><?php echo lang('online');?></span><br>
-							<b><?php echo $runtime['onlines'];?></b>
-						</td>
-						<?php } ?>
-					</tr>
-				</table>
+			<!--{hook index_site_brief_start.htm}-->
+			<div class="side-card-body">
+				<div class="side-brief"><?php echo $conf['sitebrief'];?></div>
+			</div>
+			<div class="side-stats <?php echo $runtime['onlines'] > 0 ? 'cols-4' : 'cols-3';?>">
+				<div class="side-stat">
+					<span class="side-stat-num"><?php echo intval($runtime['threads']);?></span>
+					<span class="side-stat-label"><?php echo lang('threads');?></span>
+				</div>
+				<div class="side-stat">
+					<span class="side-stat-num"><?php echo intval($runtime['posts']);?></span>
+					<span class="side-stat-label"><?php echo lang('posts');?></span>
+				</div>
+				<div class="side-stat">
+					<span class="side-stat-num"><?php echo intval($runtime['users']);?></span>
+					<span class="side-stat-label"><?php echo lang('users');?></span>
+				</div>
+				<?php if($runtime['onlines'] > 0) { ?>
+				<div class="side-stat">
+					<span class="side-stat-num is-accent"><?php echo intval($runtime['onlines']);?></span>
+					<span class="side-stat-label"><?php echo lang('online');?></span>
+				</div>
+				<?php } ?>
 			</div>
 			<!--{hook index_site_brief_end.htm}-->
 		</div>

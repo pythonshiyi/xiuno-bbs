@@ -1,0 +1,24 @@
+<?php
+if(function_exists('my_community_get_meta') && !empty($thread['tid'])) {
+	$mc_meta = my_community_get_meta(intval($thread['tid']));
+	$mc_types = function_exists('my_community_types') ? my_community_types() : array();
+	$mc_statuses = function_exists('my_community_statuses') ? my_community_statuses() : array();
+	$mc_type = isset($mc_meta['type']) ? $mc_meta['type'] : '';
+	$mc_status = isset($mc_meta['status']) ? $mc_meta['status'] : 'open';
+	$mc_tags = !empty($mc_meta['tags']) ? (array)$mc_meta['tags'] : array();
+	$mc_fid = !empty($thread['fid']) ? intval($thread['fid']) : (isset($fid) ? intval($fid) : 0);
+	if(!empty($forum['name']) || $mc_type !== '' || !empty($mc_meta['featured']) || $mc_status !== 'open') {
+?>
+<div class="mc-badges rsn-thread-kicker">
+	<?php if(!empty($forum['name'])) { ?><a class="rsn-kicker-board" href="<?php echo htmlspecialchars(url("forum-$mc_fid"), ENT_QUOTES); ?>"><?php echo htmlspecialchars($forum['name'], ENT_QUOTES); ?></a><span class="rsn-kicker-sep" aria-hidden="true">/</span><?php } ?>
+	<?php if($mc_type !== '') { ?><a class="mc-badge mc-badge-type mc-type-<?php echo htmlspecialchars($mc_type, ENT_QUOTES); ?>" href="<?php echo htmlspecialchars(url("forum-$mc_fid", array('type'=>$mc_type)), ENT_QUOTES); ?>"><?php echo htmlspecialchars(isset($mc_types[$mc_type]) ? $mc_types[$mc_type] : $mc_type, ENT_QUOTES); ?></a><?php } ?>
+	<?php if(!empty($mc_meta['featured'])) { ?><span class="mc-badge mc-badge-featured"><i class="icon-star" aria-hidden="true"></i> 精华</span><?php } ?>
+	<?php if($mc_status !== 'open') { ?><a class="mc-badge mc-badge-status mc-status-<?php echo htmlspecialchars($mc_status, ENT_QUOTES); ?>" href="<?php echo htmlspecialchars(url("forum-$mc_fid", array('status'=>$mc_status)), ENT_QUOTES); ?>"><?php echo htmlspecialchars(isset($mc_statuses[$mc_status]) ? $mc_statuses[$mc_status] : $mc_status, ENT_QUOTES); ?></a><?php } ?>
+</div>
+<?php } ?>
+<?php if(!empty($mc_tags)) { ?>
+<div class="mc-thread-tags rsn-thread-tags">
+	<?php foreach($mc_tags as $tag) { ?><a class="mc-tag" href="<?php echo htmlspecialchars(url("forum-$mc_fid", array('tag'=>$tag)), ENT_QUOTES); ?>">#<?php echo htmlspecialchars($tag, ENT_QUOTES); ?></a><?php } ?>
+</div>
+<?php } ?>
+<?php } ?>

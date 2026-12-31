@@ -1,0 +1,107 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<?php
+if(!function_exists('hub_ah')) { function hub_ah($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$ids = array();
+foreach((array)$list as $it) { $ids[] = intval($it['id']); }
+$acts = $ids ? my_ai_hub_action_bulk($ids, 0) : array('like'=>array(),'fav'=>array());
+$pinned_ids = my_ai_hub_pinned_ids();
+$uids = array();
+foreach((array)$list as $it) { $uids[] = intval($it['uid']); }
+$users = $uids ? user_read_cache_bulk(array_values(array_unique($uids))) : array();
+?>
+<div class="row">
+	<div class="col-lg-12">
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="d-flex flex-wrap justify-content-between align-items-center">
+					<div>
+						<h4 class="card-title mb-1">内容广场 · 条目管理</h4>
+						<p class="text-muted small mb-0">管理广场内的 AI 产出：设置精选、移除条目、按类型筛选。共 <b><?php echo intval($total);?></b> 条。</p>
+					</div>
+					<a class="btn btn-outline-secondary btn-sm" href="<?php echo url('plugin-setting-my_ai_hub');?>"><i class="icon-cog"></i> 广场设置</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="d-flex flex-wrap gap-2">
+					<a class="btn btn-sm <?php echo $filter_type === '' ? 'btn-primary' : 'btn-outline-secondary';?>" href="<?php echo url('plugin-setting-my_ai_hub-items');?>">全部</a>
+					<?php foreach($types as $tk => $tm) { ?>
+					<a class="btn btn-sm <?php echo $filter_type === $tk ? 'btn-primary' : 'btn-outline-secondary';?>" href="<?php echo url('plugin-setting-my_ai_hub-items').'&type='.$tk;?>"><?php echo hub_ah($tm['name']);?></a>
+					<?php } ?>
+				</div>
+			</div>
+		</div>
+
+		<div class="card">
+			<div class="card-body">
+				<div class="table-responsive">
+					<table class="table table-sm table-hover align-middle mb-2">
+						<thead><tr>
+							<th>ID</th><th>标题</th><th>类型</th><th>作者</th><th class="text-end">浏览</th>
+							<th class="text-end">赞/藏</th><th class="text-center">公开</th><th class="text-center">精选</th><th class="text-center">置顶</th><th>时间</th><th></th>
+						</tr></thead>
+						<tbody>
+						<?php if(!$list) { ?><tr><td colspan="10" class="text-center text-muted">暂无条目</td></tr><?php } ?>
+						<?php foreach($list as $it) {
+							$hid = intval($it['id']);
+							$tm = my_ai_hub_type_meta($it['type']);
+							$au = isset($users[$it['uid']]) ? $users[$it['uid']] : array();
+							$uname = isset($au['username']) ? $au['username'] : ('uid#'.intval($it['uid']));
+							$like = isset($acts['like'][$hid]) ? $acts['like'][$hid] : 0;
+							$fav  = isset($acts['fav'][$hid]) ? $acts['fav'][$hid] : 0;
+						?>
+						<tr data-id="<?php echo $hid;?>">
+							<td class="text-muted"><?php echo $hid;?></td>
+							<td><a href="<?php echo url('plaza-view-'.$hid);?>" target="_blank"><?php echo hub_ah(my_ai_hub_clip($it['title'], 40));?></a></td>
+							<td><span class="badge bg-secondary"><?php echo hub_ah($tm['name']);?></span></td>
+							<td><?php echo hub_ah($uname);?></td>
+							<td class="text-end"><?php echo intval($it['views']);?></td>
+							<td class="text-end"><?php echo intval($like);?> / <?php echo intval($fav);?></td>
+							<td class="text-center"><?php echo intval($it['is_public']) ? '<span class="badge bg-success">是</span>' : '<span class="badge bg-secondary">否</span>';?></td>
+							<td class="text-center">
+								<input type="checkbox" class="hub-feature" <?php echo intval($it['is_featured']) ? 'checked' : '';?>>
+							</td>
+							<td class="text-center">
+								<input type="checkbox" class="hub-pin" <?php echo in_array($hid, $pinned_ids, TRUE) ? 'checked' : '';?>>
+							</td>
+							<td class="small text-muted"><?php echo date('Y-m-d H:i', intval($it['create_date']));?></td>
+							<td><button type="button" class="btn btn-outline-danger btn-sm hub-remove"><i class="icon-trash"></i></button></td>
+						</tr>
+						<?php } ?>
+						</tbody>
+					</table>
+				</div>
+				<?php echo $pagination;?>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function() {
+	var endpoint = '<?php echo url('plugin-setting-my_ai_hub-items');?>';
+	$('.hub-feature').on('change', function() {
+		var tr = $(this).closest('tr'), id = tr.data('id'), v = $(this).is(':checked') ? 1 : 0;
+		$.xpost(endpoint, {do:'feature', id:id, v:v}, function(code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : 0;
+		});
+	});
+	$('.hub-pin').on('change', function() {
+		var tr = $(this).closest('tr'), id = tr.data('id'), v = $(this).is(':checked') ? 1 : 0;
+		$.xpost(endpoint, {do:'pin', id:id, v:v}, function(code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : 0;
+		});
+	});
+	$('.hub-remove').on('click', function() {
+		if(!confirm('确定从广场移除该条目？（不影响工具侧原作品）')) return;
+		var tr = $(this).closest('tr'), id = tr.data('id');
+		$.xpost(endpoint, {do:'remove', id:id}, function(code, message) {
+			if(code == 0) { tr.fadeOut(200, function(){ $(this).remove(); }); window.MyNotice ? MyNotice.success(message) : 0; }
+			else { window.MyNotice ? MyNotice.error(message) : alert(message); }
+		});
+	});
+});
+</script>

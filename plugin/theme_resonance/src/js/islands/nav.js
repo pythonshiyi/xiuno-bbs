@@ -70,6 +70,16 @@
 			initHeader(root);
 			initSecondary(root);
 			initBackToTop();
+			if (!A._escWired) {
+				A._escWired = true;
+				A.on(document, 'keydown', function (e) {
+					if (e.key !== 'Escape') return;
+					var p = document.getElementById('my-notice-panel');
+					if (p && p.classList.contains('open') && window.MyNotice && typeof window.MyNotice.closePanel === 'function') {
+						window.MyNotice.closePanel();
+					}
+				});
+			}
 			if (!A._hhWired) {
 				A._hhWired = true;
 				A.on(window, 'resize', syncHeaderHeight);

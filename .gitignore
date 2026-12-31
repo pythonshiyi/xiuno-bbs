@@ -1,11 +1,25 @@
-# ===== 运行时生成物 / 编译缓存 =====
-/tmp/
-/log/
+# ===== 运行时生成物 / 编译缓存（保留目录占位，内容不入库）=====
+/tmp/*
+!/tmp/.gitkeep
+/log/*
+!/log/.gitignore
 /202610/
 /preview/.cache/
 
-# ===== 用户上传 / 站点数据 =====
-/upload/
+# ===== 用户上传 / 站点数据（保留目录占位，内容不入库）=====
+/upload/*
+!/upload/attach/
+!/upload/avatar/
+!/upload/forum/
+!/upload/tmp/
+/upload/attach/*
+!/upload/attach/.gitkeep
+/upload/avatar/*
+!/upload/avatar/.gitkeep
+/upload/forum/*
+!/upload/forum/.gitkeep
+/upload/tmp/*
+!/upload/tmp/.gitkeep
 
 # ===== Composer 依赖（由 composer.lock 锁定，部署时 composer install）=====
 /vendor/
@@ -16,6 +30,10 @@
 package-lock.json
 
 # ===== 含机密，绝不入库 =====
+/conf/memory.key
+/conf/*.key
+/model_*.func.php
+/model.min.php
 /conf/conf.php
 /conf/conf.php.bak.*
 /conf/smtp.conf.php
@@ -35,3 +53,12 @@ package-lock.json
 Thumbs.db
 .idea/
 .vscode/
+
+# ===== 站点运行物 / 内部资料（不进入开源仓库）=====
+/.well-known/*
+!/.well-known/mcp.json
+/preview/
+/202610/
+/ads.txt
+/robots.txt
+/docs/internal/

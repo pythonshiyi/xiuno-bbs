@@ -1,0 +1,198 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<link rel="stylesheet" href="<?php echo xn_asset('plugin/my_album_planner/view/css/album.css');?>">
+<?php
+if(!function_exists('alb_h')) { function alb_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+$alb_unit    = (function_exists('my_credits_setting') && isset(my_credits_setting()['credits_unit'])) ? my_credits_setting()['credits_unit'] : '积分';
+$alb_balance = isset($user['credits']) ? intval($user['credits']) : 0;
+$alb_lang_options = array('中文', '英文', '日语', '粤语', '中英双语', '不限');
+?>
+<div class="alb">
+	<div class="alb-hero">
+		<div>
+			<h1 class="alb-hero-title"><i class="icon-headphones"></i> AI 专辑企划助手</h1>
+			<p class="alb-hero-sub">给一个概念，AI 自动产出专辑名 · 企划概念 · 叙事线 · 风格定位 · 整张曲目表，并可一键生成歌词。</p>
+		</div>
+		<div class="alb-chips">
+			<?php if($uid) { ?>
+			<span class="alb-chip"><i class="icon-money"></i> 余额 <b><?php echo $alb_balance;?></b> <?php echo alb_h($alb_unit);?></span>
+			<a class="alb-chip" href="<?php echo url('my-albums');?>"><i class="icon-folder-open"></i> 我的企划 <b><?php echo intval($my_count);?></b></a>
+			<?php } else { ?>
+			<a class="alb-btn alb-btn-primary alb-btn-sm" href="<?php echo url('user-login');?>"><i class="icon-user"></i> 登录后使用</a>
+			<?php } ?>
+			<a class="alb-chip" href="<?php echo url('plaza-album');?>"><i class="icon-globe"></i> 企划广场</a>
+		</div>
+	</div>
+
+	<div class="alb-layout">
+		<!-- 创建 -->
+		<div>
+			<div class="alb-card">
+				<h2 class="alb-card-title"><i class="icon-magic"></i> 策划新专辑</h2>
+				<?php if($uid) { ?>
+				<?php if(!empty($reuse_plan)) { ?><div class="alb-hint" style="margin-bottom:10px;color:var(--accent-primary)"><i class="icon-refresh"></i> 已载入历史企划「<?php echo alb_h($reuse_plan['title']);?>」的主题与设定，可直接修改后重新生成。</div><?php } ?>
+				<form id="alb_form" action="<?php echo url('album');?>" method="post">
+					<input type="hidden" name="action" value="generate">
+					<div class="alb-field">
+						<label>专辑主题 / 概念</label>
+						<textarea name="idea" class="alb-textarea" placeholder="例：一座会做梦的午夜城市；或「敦煌壁画的飞天与当代电子乐」……留空则由 AI 自由发挥"><?php echo isset($reuse_plan['idea']) ? alb_h($reuse_plan['idea']) : '';?></textarea>
+						<div class="alb-hint" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px"><span>示例模板：</span><button type="button" class="alb-tag alb-template" data-idea="一座会做梦的午夜城市，霓虹、雨夜与失眠的人" data-genre="Synthwave / Dream Pop" data-language="中文">午夜城市</button><button type="button" class="alb-tag alb-template" data-idea="敦煌壁画的飞天与当代电子乐相遇，古老与未来的对话" data-genre="国风电子" data-language="中文">敦煌电子</button><button type="button" class="alb-tag alb-template" data-idea="一场没有终点的夏日海边公路旅行，青春、离别与重逢" data-genre="City Pop / 独立流行" data-language="中英双语">夏日公路</button></div>
+					</div>
+					<div class="alb-field">
+						<label>风格倾向（可选）</label>
+						<input type="text" name="genre" class="alb-input" placeholder="例：中国风电子 / City Pop / 后摇 / 说唱" value="<?php echo isset($reuse_plan['genre']) ? alb_h($reuse_plan['genre']) : '';?>">
+					</div>
+					<div class="alb-row">
+						<div class="alb-field">
+							<label>演唱语言</label>
+							<select name="language" class="alb-select">
+								<?php foreach($alb_lang_options as $lg) { ?>
+								<option value="<?php echo alb_h($lg);?>" <?php echo $lg === (isset($reuse_plan['language']) && $reuse_plan['language'] !== '' ? $reuse_plan['language'] : '中文') ? 'selected' : '';?>><?php echo alb_h($lg);?></option>
+								<?php } ?>
+							</select>
+						</div>
+						<div class="alb-field">
+							<label>曲目数量</label>
+							<input type="number" name="tracks" class="alb-input" min="4" max="<?php echo intval($setting['max_tracks']);?>" value="<?php echo isset($reuse_plan['tracks_count']) && intval($reuse_plan['tracks_count']) > 0 ? intval($reuse_plan['tracks_count']) : intval($setting['default_tracks']);?>">
+						</div>
+					</div>
+					<div class="alb-field">
+						<label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+							<input type="checkbox" name="with_lyrics" value="1" id="alb_with_lyrics" <?php echo !empty($setting['lyrics_default']) ? 'checked' : '';?>>
+							<span>同时生成整套歌词（核心段落）</span>
+						</label>
+					</div>
+					<div class="alb-hint" id="alb_cost_hint">
+						本次消耗：<b><?php echo intval($costs['plan']);?></b> <?php echo alb_h($alb_unit);?>
+						<span id="alb_cost_extra" style="display:none;">（含整套歌词 +<b><?php echo intval($costs['lyrics']);?></b>）</span>
+					</div>
+					<div style="margin-top:14px;">
+						<button type="submit" class="alb-btn alb-btn-primary alb-btn-block" id="alb_submit" data-loading-text="正在策划…">
+							<i class="icon-magic"></i> 生成专辑企划
+						</button>
+					</div>
+					<div class="alb-hint">生成约需 10–60 秒，请耐心等待，不要重复提交。</div>
+				</form>
+				<?php } else { ?>
+				<p class="text-muted">登录后即可策划属于你的概念专辑。</p>
+				<a class="alb-btn alb-btn-primary" href="<?php echo url('user-login');?>"><i class="icon-user"></i> 立即登录</a>
+				<?php } ?>
+			</div>
+
+			<?php if($uid && $my_list) { ?>
+			<div class="alb-card">
+				<h2 class="alb-card-title"><i class="icon-folder-open"></i> 我的企划</h2>
+				<div class="alb-list">
+					<?php foreach($my_list as $p) { ?>
+					<a class="alb-plan-mini" href="<?php echo url('album-view-'.$p['id']);?>">
+						<h6><?php echo alb_h($p['title']);?></h6>
+						<p><?php echo alb_h($p['concept']);?></p>
+						<div class="meta"><?php echo intval($p['tracks_count']);?> 首 · <?php echo intval($p['is_public']) ? '公开' : '私密';?> · <?php echo date('Y-m-d', intval($p['create_date']));?></div>
+					</a>
+					<?php } ?>
+				</div>
+				<div style="margin-top:12px;"><a class="alb-btn alb-btn-sm alb-btn-block" href="<?php echo url('my-albums');?>">查看全部（<?php echo intval($my_count);?>）</a></div>
+			</div>
+			<?php } ?>
+		</div>
+
+		<!-- 广场 -->
+		<div>
+			<div class="alb-card">
+				<h2 class="alb-card-title"><i class="icon-globe"></i> 企划广场</h2>
+				<?php if(!empty($setting['plaza_on']) && $plaza) { ?>
+				<div class="alb-plaza">
+					<?php foreach($plaza as $p) {
+						$au = isset($plaza_users[$p['uid']]) ? $plaza_users[$p['uid']] : array();
+					?>
+					<a class="alb-plan-mini" href="<?php echo url('album-view-'.$p['id']);?>">
+						<h6><?php echo alb_h($p['title']);?></h6>
+						<p><?php echo alb_h($p['concept']);?></p>
+						<div class="meta">
+							<?php echo intval($p['tracks_count']);?> 首
+							<?php if($au) { ?> · <?php echo alb_h(isset($au['username']) ? $au['username'] : '');?><?php } ?>
+						</div>
+					</a>
+					<?php } ?>
+				</div>
+				<?php } else { ?>
+				<p class="text-muted mb-0"><?php echo !empty($setting['plaza_on']) ? '还没有公开企划，快来发布第一张吧～' : '企划广场已关闭';?></p>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function() {
+	var costPlan = <?php echo intval($costs['plan']);?>;
+	var costLyrics = <?php echo intval($costs['lyrics']);?>;
+	var $chk = $('#alb_with_lyrics');
+	function syncCost() {
+		$('#alb_cost_extra').toggle($chk.is(':checked'));
+	}
+	$chk.on('change', syncCost);
+	syncCost();
+
+	var jform = $('#alb_form');
+	$('.alb-template').on('click', function () {
+		var b = $(this);
+		jform.find('[name=idea]').val(b.data('idea') || '');
+		jform.find('[name=genre]').val(b.data('genre') || '');
+		jform.find('[name=language]').val(b.data('language') || '中文');
+	});
+	function albResetBtn() {
+		var jbtn = $('#alb_submit');
+		jbtn.prop('disabled', false).html('<i class="icon-magic"></i> 生成专辑企划');
+	}
+	function albShowMsg(code, msg) {
+		var text = (typeof msg === 'string') ? msg : ((msg && msg.message) ? msg.message : '生成失败，请重试');
+		window.MyNotice ? (code == 0 ? MyNotice.success(text) : MyNotice.error(text)) : alert(text);
+	}
+	function albPollJob(statusUrl, jobId) {
+		var tries = 0;
+		var jbtn = $('#alb_submit');
+		function poll() {
+			if(tries++ > 240) { albResetBtn(); albShowMsg(-1, '后台任务排队较久，请稍后到「我的企划」查看，或确认 worker 已运行'); return; }
+			fetch(statusUrl + (statusUrl.indexOf('?') === -1 ? '?' : '&') + '_=' + Date.now(), {
+				credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			}).then(function (r) { return r.json(); }).then(function (res) {
+				if(!res || String(res.code) !== '0') { albResetBtn(); albShowMsg(-1, (res && res.message) || '查询任务状态失败'); return; }
+				var st = res.message || {};
+				if(Number(st.status) === 2) {
+					var d = st.result || {};
+					if(d && d.view_url) {
+						window.MyNotice ? MyNotice.success('企划已生成' + (d.warn ? '：' + d.warn : '')) : null;
+						setTimeout(function(){ location.href = d.view_url; }, 500);
+					} else { albResetBtn(); albShowMsg(-1, '任务完成但未返回企划地址'); }
+					return;
+				}
+				if(Number(st.status) === 3) { albResetBtn(); albShowMsg(-1, st.error || '生成失败，请重试'); return; }
+				jbtn.html('<i class="icon-spinner icon-spin"></i> 后台排队/生成中（' + (st.status_text || '处理中') + '）…');
+				setTimeout(poll, 1500);
+			}).catch(function () { setTimeout(poll, 2500); });
+		}
+		poll();
+	}
+	jform.on('submit', function() {
+		var jbtn = $('#alb_submit');
+		if(jbtn.prop('disabled')) return false;
+		jbtn.prop('disabled', true).html('<i class="icon-spinner icon-spin"></i> ' + (jbtn.data('loading-text') || '处理中…'));
+		$.xpost(jform.attr('action'), jform.serialize() + '&async=1', function(code, message) {
+			if(code == 0 && message && message.async && message.job_id) {
+				albPollJob(message.status_url || ('?aijob.htm&id=' + message.job_id), message.job_id);
+				return;
+			}
+			if(code == 0 && message && message.view_url) {
+				window.MyNotice ? MyNotice.success('企划已生成' + (message.warn ? '：' + message.warn : '')) : alert('生成成功');
+				setTimeout(function(){ location.href = message.view_url; }, 600);
+			} else {
+				var msg = (message && message.length) ? message : '生成失败，请重试';
+				albShowMsg(code, msg);
+				albResetBtn();
+			}
+		});
+		return false;
+	});
+});
+</script>

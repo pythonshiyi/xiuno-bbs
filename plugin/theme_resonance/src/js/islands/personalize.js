@@ -8,12 +8,12 @@
 	var panelEl = null, fabEl = null, docWired = false;
 
 	var PALETTES = [
-		{ v: 'default', label: '默认' },
-		{ v: 'indigo', label: '靛蓝' },
-		{ v: 'forest', label: '森林' },
-		{ v: 'sunset', label: '日落' },
-		{ v: 'ocean', label: '海洋' },
-		{ v: 'rose', label: '玫瑰' }
+		{ v: 'default', label: '靛青' },
+		{ v: 'cinnabar', label: '朱砂' },
+		{ v: 'forest', label: '松墨' },
+		{ v: 'sunset', label: '赭石' },
+		{ v: 'ocean', label: '黛蓝' },
+		{ v: 'rose', label: '胭脂' }
 	];
 	var DENSITY = [{ v: 'comfortable', label: '舒适' }, { v: 'compact', label: '紧凑' }];
 	var FONT = [{ v: 's', label: '小' }, { v: 'm', label: '中' }, { v: 'l', label: '大' }, { v: 'xl', label: '特大' }];
@@ -121,6 +121,7 @@
 			prefs = { palette: 'default', density: 'comfortable', font: 'm', width: 'normal' };
 			write(prefs); apply(prefs);
 			// refresh active states
+			document.body.classList.remove('rsn-panel-open');
 			panel.parentNode.removeChild(panel); fab.parentNode.removeChild(fab);
 			build();
 		});
@@ -130,10 +131,43 @@
 		document.body.appendChild(fab);
 		document.body.appendChild(panel);
 
+		// 外观设置入口：固定在左栏 / 抽屉头部，替代浮动 FAB（避免与右栏/底栏/回到顶部堆叠）
+		var oldRailBtn = A.$('.rsn-rail-appearance');
+		if (oldRailBtn && oldRailBtn.parentNode) oldRailBtn.parentNode.removeChild(oldRailBtn);
+		var railHead = A.$('.rsn-rail-head');
+		if (railHead) {
+			var railBtn = A.el('button', 'rsn-rail-appearance rsn-rail-head-btn');
+			railBtn.type = 'button';
+			railBtn.setAttribute('aria-controls', 'rsn-panel');
+			railBtn.setAttribute('aria-expanded', 'false');
+			railBtn.setAttribute('aria-label', '主题与外观');
+			railBtn.title = '主题与外观';
+			railBtn.innerHTML = '<i class="icon-sliders" aria-hidden="true"></i>';
+			var railClose = A.$('.rsn-rail-close', railHead);
+			railHead.insertBefore(railBtn, railClose || null);
+
+			A.on(railBtn, 'click', function (e) {
+				// 阻止冒泡，否则文档级「点击外部关闭」会立刻把面板关掉
+				e.preventDefault();
+				e.stopPropagation();
+				var rail = A.$('.rsn-rail');
+				if (rail) rail.classList.remove('is-open');
+				document.body.classList.remove('rsn-rail-open');
+				var bd = A.$('.rsn-rail-backdrop');
+				if (bd) { bd.classList.remove('is-show'); bd.hidden = true; }
+				var tg = A.$('#rsn-rail-toggle');
+				if (tg) tg.setAttribute('aria-expanded', 'false');
+				toggle(true);
+			});
+		}
+
 		function toggle(open) {
 			panel.hidden = !open;
 			fab.setAttribute('aria-expanded', open ? 'true' : 'false');
 			fab.classList.toggle('is-open', open);
+			document.body.classList.toggle('rsn-panel-open', open);
+			var rb = A.$('.rsn-rail-appearance');
+			if (rb) rb.setAttribute('aria-expanded', open ? 'true' : 'false');
 		}
 		A.on(fab, 'click', function () { toggle(panel.hidden); });
 		A.on(panel.querySelector('.rsn-panel-close'), 'click', function () { toggle(false); });
@@ -145,6 +179,9 @@
 				panelEl.hidden = true;
 				fabEl.setAttribute('aria-expanded', 'false');
 				fabEl.classList.remove('is-open');
+				document.body.classList.remove('rsn-panel-open');
+				var rb2 = A.$('.rsn-rail-appearance');
+				if (rb2) rb2.setAttribute('aria-expanded', 'false');
 			};
 			A.on(document, 'keydown', function (e) { if (e.key === 'Escape') closePanel(); });
 			A.on(document, 'click', function (e) {

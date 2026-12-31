@@ -1,0 +1,25 @@
+<?php
+// AI 内容广场：Open Graph / Twitter 分享卡（仅在广场相关路由输出）
+// 若主题 SEO 已启用，则由主题统一输出 canonical / OG / 结构化数据，避免重复标签
+$hub_seo_off = TRUE;
+if(function_exists('theme_resonance_setting')) {
+	$hub_ts = theme_resonance_setting();
+	if(!empty($hub_ts['enable_seo'])) $hub_seo_off = FALSE;
+}
+if($hub_seo_off && isset($route) && $route == 'plaza') {
+	$hub_og_title = isset($header['title']) ? $header['title'] : $conf['sitename'];
+	$hub_og_desc  = isset($header['description']) && $header['description'] !== '' ? $header['description'] : $conf['sitebrief'];
+	$hub_base     = rtrim(http_url_path(), '/');
+	$hub_og_url   = $hub_base . '/' . ltrim(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', '/');
+	$hub_logo     = preg_match('#^https?://#i', $conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : ($hub_base . '/' . ltrim($conf['logo_mobile_url'], '/'));
+?>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<?php echo htmlspecialchars(strip_tags($conf['sitename']), ENT_QUOTES);?>">
+<meta property="og:title" content="<?php echo htmlspecialchars(strip_tags($hub_og_title), ENT_QUOTES);?>">
+<meta property="og:description" content="<?php echo htmlspecialchars(strip_tags($hub_og_desc), ENT_QUOTES);?>">
+<meta property="og:url" content="<?php echo htmlspecialchars($hub_og_url, ENT_QUOTES);?>">
+<meta property="og:image" content="<?php echo htmlspecialchars($hub_logo, ENT_QUOTES);?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?php echo htmlspecialchars(strip_tags($hub_og_title), ENT_QUOTES);?>">
+<meta name="twitter:description" content="<?php echo htmlspecialchars(strip_tags($hub_og_desc), ENT_QUOTES);?>">
+<?php } ?>

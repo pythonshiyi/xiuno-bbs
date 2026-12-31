@@ -64,17 +64,17 @@ header.navbar.is-scrolled::after{ opacity:1; }
 .navbar-nav .nav-item.active > .nav-link,
 .navbar-nav .nav-item.home.active > .nav-link{ color:var(--accent-primary) !important; }
 @media (min-width:992px){
-	.navbar-nav.mr-auto .nav-item > .nav-link::before{
+	.navbar-nav.me-auto .nav-item > .nav-link::before{
 		content:''; position:absolute; left:0; top:50%;
 		width:3px; height:18px; border-radius:3px; background:var(--grad);
 		opacity:0; transform:translateY(-50%) scaleY(.4);
 		transition:opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 	}
-	.navbar-nav.mr-auto .nav-item > .nav-link:hover::before,
-	.navbar-nav.mr-auto .nav-item.active > .nav-link::before{ opacity:1; transform:translateY(-50%) scaleY(1); }
+	.navbar-nav.me-auto .nav-item > .nav-link:hover::before,
+	.navbar-nav.me-auto .nav-item.active > .nav-link::before{ opacity:1; transform:translateY(-50%) scaleY(1); }
 	/* 左侧版块区与右侧用户区之间的细分隔线 */
-	.navbar-nav.mr-auto{ padding-right:8px; }
-	.navbar-nav.mr-auto::after{
+	.navbar-nav.me-auto{ padding-right:8px; }
+	.navbar-nav.me-auto::after{
 		content:''; flex:0 0 auto; width:1px; height:22px; margin-left:8px;
 		background:var(--border-color);
 	}
@@ -183,12 +183,70 @@ header.navbar.is-scrolled::after{ opacity:1; }
 	}
 	.rsn-search-pill .rsn-search-text{ display:inline; }
 	.rsn-search-pill .rsn-search-kbd{ display:inline-block; }
-	.navbar-nav.mr-auto::after{ content:none; }
+	.navbar-nav.me-auto::after{ content:none; }
 	/* 分组分隔：核心入口 / 工具 */
 	.navbar-collapse .navbar-nav + .navbar-nav{ border-top:1px solid var(--border-color); margin-top:8px; padding-top:8px; }
 }
 
 @media (prefers-reduced-motion:reduce){
 	.navbar-nav .nav-link.nav-cta::after{ display:none; }
-	.navbar-nav.mr-auto .nav-item > .nav-link::before{ transition:none; }
+	.navbar-nav.me-auto .nav-item > .nav-link::before{ transition:none; }
+}
+
+/* ---------- 工具菜单：统一收纳插件功能入口，可承载任意数量 ----------
+   一级栏只保留一个「工具」入口，插件链接进入下拉面板；
+   面板用 grid 自适应多列，条目再多也不会挤爆顶栏。 */
+.rsn-tools-menu > .nav-link.dropdown-toggle{
+	display:inline-flex; align-items:center; gap:6px;
+}
+.rsn-tools-menu > .nav-link.dropdown-toggle::after{
+	margin-left:2px; vertical-align:middle;
+	border-top-color:currentColor; opacity:.65;
+	transition:transform var(--dur-fast) var(--ease);
+}
+.rsn-tools-menu.show > .nav-link.dropdown-toggle::after{ transform:rotate(180deg); }
+.rsn-tools-menu > .nav-link.dropdown-toggle.active,
+.rsn-tools-menu > .nav-link.dropdown-toggle[aria-expanded="true"]{
+	color:var(--text-strong) !important; background:var(--bg-input);
+}
+.rsn-tools-menu .dropdown-menu{
+	min-width:224px; max-width:min(92vw, 420px);
+	max-height:min(70vh, 520px); overflow-y:auto; overscroll-behavior:contain;
+	padding:.4rem;
+}
+.rsn-tools-menu .dropdown-item{
+	display:flex; align-items:center; gap:10px;
+	padding:.55rem .7rem; font-weight:600; font-size:.9rem;
+	white-space:normal; line-height:1.3;
+}
+.rsn-tools-menu .dropdown-item i{
+	flex:0 0 auto; width:20px; text-align:center; font-size:1.05em; opacity:.9;
+}
+.rsn-tools-menu .dropdown-item:hover i,
+.rsn-tools-menu .dropdown-item.active i{ opacity:1; }
+.rsn-tools-menu .dropdown-item.active{
+	background:color-mix(in srgb, var(--accent-primary) 12%, transparent) !important;
+	color:var(--accent-primary) !important;
+}
+/* 工具入口较多时自动分栏（≥3 条起用多列，宽屏更从容） */
+@media (min-width:992px){
+	.rsn-tools-menu .dropdown-menu.has-many{
+		display:grid; grid-template-columns:repeat(2, minmax(190px, 1fr));
+	}
+}
+/* 移动端抽屉：下拉改为常显列表，避免浮层越界 */
+@media (max-width:991.98px){
+	.rsn-tools-menu > .nav-link.dropdown-toggle{
+		pointer-events:none; color:var(--text-muted) !important;
+	}
+	.rsn-tools-menu > .nav-link.dropdown-toggle::after{ content:none; }
+	.rsn-tools-menu .dropdown-menu{
+		display:block; position:static; float:none; min-width:0; max-width:none;
+		max-height:none; overflow:visible; box-shadow:none; border:0;
+		background:transparent !important; padding:0; margin:0;
+	}
+	.rsn-tools-menu .dropdown-item{
+		padding:.6rem .9rem; border-radius:var(--radius-md) !important; margin:2px 0;
+	}
+	.rsn-tools-menu .dropdown-item i{ width:20px; }
 }

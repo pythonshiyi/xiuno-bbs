@@ -86,7 +86,11 @@ if($work['lyric'] !== '')  $full .= "【Lyric】\n".$work['lyric'];
 				<pre style="white-space:pre-wrap;word-break:break-word;font-family:var(--tb-mono);font-size:.86rem;line-height:1.8;color:var(--tb-text);margin:0"><?php echo htmlspecialchars($work['lyric'], ENT_QUOTES);?></pre>
 			</div>
 			<?php } ?>
-			<div style="margin-top:18px"><a class="tb-btn tb-btn-sm" href="<?php echo url('aimusic');?>"><i class="icon-refresh"></i> 再创作一版</a></div>
+			<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+				<a class="tb-btn tb-btn-sm tb-btn-primary" href="<?php echo url('aimusic', array('reuse'=>intval($work['id'])));?>"><i class="icon-refresh"></i> 复用此作品</a>
+				<a class="tb-btn tb-btn-sm" href="<?php echo url('aimusic');?>"><i class="icon-magic"></i> 再创作一版</a>
+				<a class="tb-btn tb-btn-sm" href="<?php echo url('plaza');?>"><i class="icon-globe"></i> 去内容广场</a>
+			</div>
 		</div>
 	</div>
 </div>

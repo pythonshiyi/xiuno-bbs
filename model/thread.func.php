@@ -391,12 +391,41 @@ function thread_find_by_fid($fid, $page = 1, $pagesize = 20, $order = 'lastpid')
 	return $threadlist;
 }
 
-// 从多个版块获取列表数据
+// 从多个版块获取列表数据（首页/广场信息流；前 N 页走版本号缓存）
 function thread_find_by_fids($fids, $page = 1, $pagesize = 20, $order = 'lastpid', $threads = FALSE) {
+	global $conf;
 	
 	// hook model_thread_find_by_fids_start.php
 	
-	$threadlist = thread_find(array('fid'=>$fids), array($order=>-1), $page, $pagesize);
+	$max_cache_pages = isset($conf['cache_thread_list_pages']) ? max(0, intval($conf['cache_thread_list_pages'])) : 0;
+	$cacheable = $max_cache_pages > 0 && $page >= 1 && $page <= $max_cache_pages && $order == $conf['order_default'];
+	$threadlist = NULL;
+	if($cacheable) {
+		$scope = is_array($fids) ? implode(',', $fids) : (string)$fids;
+		$ck = 'tlfh'.substr(md5($scope), 0, 8).'p'.intval($pagesize).'_'.intval($page).'_'.thread_list_cache_version();
+		$cached = cache_get($ck);
+		if($cached !== NULL && $cached !== FALSE) {
+			foreach($cached as &$t) {
+				if(isset($t['create_date'])) $t['create_date_fmt'] = humandate($t['create_date']);
+				if(isset($t['last_date']) && $t['last_date'] != $t['create_date']) {
+					$t['last_date_fmt'] = humandate($t['last_date']);
+				}
+			}
+			unset($t);
+			$threadlist = $cached;
+		}
+	}
+	if($threadlist === NULL) {
+		$threadlist = thread_find(array('fid'=>$fids), array($order=>-1), $page, $pagesize);
+		if($cacheable && !empty($threadlist)) {
+			$cache_data = array();
+			foreach($threadlist as $k=>$t) {
+				$cache_data[$k] = thread_safe_info($t);
+			}
+			$ttl = max(15, 60 - ($page - 1) * 10);
+			cache_set($ck, $cache_data, $ttl);
+		}
+	}
 	
 	// hook model_thread_find_by_fids_end.php
 	

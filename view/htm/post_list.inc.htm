@@ -7,8 +7,8 @@
 
 				<?php if($postlist) { foreach($postlist as $_post) { ?>
 					<li class="media <?php echo $_post['classname'];?>" data-pid="<?php echo $_post['pid'];?>" data-uid="<?php echo $_post['uid'];?>">
-						<a href="<?php echo url("user-$_post[uid]");?>" class="me-3" tabindex="-1">
-							<img class="avatar-3" src="<?php echo $_post['user_avatar_url'];?>">
+						<a href="<?php echo url("user-$_post[uid]");?>" class="me-3" tabindex="-1" aria-label="查看 <?php echo htmlspecialchars($_post['username'], ENT_QUOTES);?> 的主页">
+							<img class="avatar-3" src="<?php echo $_post['user_avatar_url'];?>" alt="<?php echo htmlspecialchars($_post['username'], ENT_QUOTES);?> 的头像" loading="lazy" decoding="async">
 						</a>
 						<!--{hook post_list_inc_avatar_after.htm}-->
 						<div class="media-body">

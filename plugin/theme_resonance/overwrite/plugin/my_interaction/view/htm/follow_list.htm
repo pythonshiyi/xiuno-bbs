@@ -4,7 +4,7 @@
 	<section class="rsn-pf-hero">
 		<div class="rsn-pf-hero-bg" aria-hidden="true"></div>
 		<div class="rsn-pf-hero-main">
-			<a class="rsn-pf-avatar" href="<?php echo url("user-$pf_uid");?>"><img src="<?php echo htmlspecialchars($_user['avatar_url'], ENT_QUOTES);?>" alt=""></a>
+			<a class="rsn-pf-avatar" href="<?php echo url("user-$pf_uid");?>" aria-label="查看 <?php echo htmlspecialchars($_user['username'], ENT_QUOTES);?> 的主页"><img src="<?php echo htmlspecialchars($_user['avatar_url'], ENT_QUOTES);?>" alt="<?php echo htmlspecialchars($_user['username'], ENT_QUOTES);?> 的头像"></a>
 			<div class="rsn-pf-id">
 				<h1 class="rsn-pf-name"><?php echo htmlspecialchars(strip_tags($_user['username']), ENT_QUOTES);?></h1>
 				<p class="rsn-pf-meta"><i class="icon-user" aria-hidden="true"></i> <?php echo $page_title;?><span class="rsn-pf-dot" aria-hidden="true"></span>共 <?php echo intval($total);?> 人</p>
@@ -24,7 +24,7 @@
 			<ul class="list-unstyled xi-user-list mb-0">
 				<?php foreach($list_users as $u) { ?>
 				<li class="xi-user-item">
-					<a href="<?php echo url("user-".$u['uid']);?>" tabindex="-1">
+					<a href="<?php echo url("user-".$u['uid']);?>" tabindex="-1" aria-label="查看 <?php echo htmlspecialchars($u['username'], ENT_QUOTES);?> 的主页">
 						<img class="avatar-2 xi-user-avatar" src="<?php echo $u['avatar_url'];?>" alt="<?php echo htmlspecialchars($u['username'], ENT_QUOTES);?>">
 					</a>
 					<div class="xi-user-body">

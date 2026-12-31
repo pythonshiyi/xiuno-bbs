@@ -198,3 +198,24 @@
 .auth-hint i{ color:var(--accent-primary); font-size:.92em; margin-right:2px; }
 .auth-hint .auth-hint-sep{ opacity:.45; margin:0 2px; }
 
+/* ---------- 移动端认证页（放在文件末尾，确保覆盖上面的基础规则） ----------
+   注意：上面的 @media (max-width:860px) 位于 .auth-aside / .auth-main 基础规则之前，
+   同级选择器会被后面的基础规则覆盖，因此移动端规则统一收口到这里。 */
+@media (max-width:860px){
+	.auth-wrap{ max-width:100%; margin:10px auto 22px; padding:0 14px; }
+	.auth-shell{ grid-template-columns:1fr; min-height:0; border-radius:20px; }
+	.auth-aside{ display:none !important; }
+	.auth-main{ padding:28px 22px 26px; }
+	.auth-main .auth-title{ font-size:1.45rem; }
+	.auth-main .auth-sub{ margin-bottom:20px; }
+	.auth-meta{ flex-wrap:wrap; row-gap:8px; }
+}
+@media (max-width:420px){
+	.auth-wrap{ padding:0 10px; margin-top:6px; }
+	.auth-shell{ border-radius:18px; }
+	.auth-main{ padding:24px 16px 22px; }
+	.auth-main .auth-title{ font-size:1.32rem; }
+	.auth-control input{ font-size:16px; } /* 避免 iOS 聚焦缩放 */
+	.auth-meta{ justify-content:flex-start; gap:8px 16px; font-size:.84rem; }
+}
+

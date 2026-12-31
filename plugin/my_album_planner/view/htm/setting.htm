@@ -1,0 +1,128 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<?php
+if(!function_exists('alb_h')) { function alb_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+?>
+<div class="row">
+	<div class="col-lg-10 mx-auto">
+		<div class="card">
+			<div class="card-body">
+				<h4 class="card-title">AI 专辑企划助手</h4>
+				<p class="text-muted small mb-3">
+					基于「AI 核心网关」生成概念专辑全案。API 密钥与模型统一在「AI 核心网关」配置，此处只需设置计费、限流与提示词。
+				</p>
+
+				<form action="<?php echo url('plugin-setting-my_album_planner');?>" method="post" id="form">
+					<h5 class="mb-3">基本设置</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启插件：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('enable', $setting['enable']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">默认曲目数：</label>
+						<div class="col-sm-3"><input type="number" name="default_tracks" class="form-control" min="4" max="20" value="<?php echo intval($setting['default_tracks']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">曲目数上限：</label>
+						<div class="col-sm-3"><input type="number" name="max_tracks" class="form-control" min="4" max="20" value="<?php echo intval($setting['max_tracks']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">默认生成歌词：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('lyrics_default', $setting['lyrics_default']);?></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">计费（积分，0 = 免费）</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">生成企划：</label>
+						<div class="col-sm-3"><input type="number" name="cost_plan" class="form-control" min="0" value="<?php echo intval($setting['cost_plan']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">整套歌词：</label>
+						<div class="col-sm-3"><input type="number" name="cost_lyrics" class="form-control" min="0" value="<?php echo intval($setting['cost_lyrics']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">单曲完整歌词：</label>
+						<div class="col-sm-3"><input type="number" name="cost_lyric_one" class="form-control" min="0" value="<?php echo intval($setting['cost_lyric_one']);?>"></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">限流与权限</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">每分钟上限：</label>
+						<div class="col-sm-3"><input type="number" name="rate_limit_per_min" class="form-control" min="0" value="<?php echo intval($setting['rate_limit_per_min']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">每日上限：</label>
+						<div class="col-sm-3"><input type="number" name="rate_limit_per_day" class="form-control" min="0" value="<?php echo intval($setting['rate_limit_per_day']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">允许的用户组：</label>
+						<div class="col-sm-9">
+							<input type="text" name="allow_gids" class="form-control" value="<?php echo alb_h($setting['allow_gids']);?>" placeholder="如 1,2,3；留空 = 全部用户组">
+						</div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">生成与合规</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">企划温度：</label>
+						<div class="col-sm-3"><input type="text" name="temperature_plan" class="form-control" value="<?php echo alb_h($setting['temperature_plan']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">歌词温度：</label>
+						<div class="col-sm-3"><input type="text" name="temperature_lyric" class="form-control" value="<?php echo alb_h($setting['temperature_lyric']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">最大输出 token：</label>
+						<div class="col-sm-3"><input type="number" name="max_tokens" class="form-control" min="1000" max="393216" value="<?php echo intval($setting['max_tokens']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">DeepSeek 最新版最大可设 393216（384K）；曲目多时建议 ≥12000</span></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">输出合规：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('moderate_output', $setting['moderate_output']);?>
+							<small class="text-muted d-block">复用「AI巡逻卫士」敏感词拦截</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">额外屏蔽词：</label>
+						<div class="col-sm-9"><textarea name="block_words" class="form-control" rows="2" placeholder="每行一个或逗号分隔"><?php echo alb_h($setting['block_words']);?></textarea></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">追加提示词：</label>
+						<div class="col-sm-9"><textarea name="prompt_extra" class="form-control" rows="3" placeholder="追加到企划 system 提示词末尾，可选"><?php echo alb_h($setting['prompt_extra']);?></textarea></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">广场与晒帖</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开放企划广场：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('plaza_on', $setting['plaza_on']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">新企划默认公开：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('plaza_public_default', $setting['plaza_public_default']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">晒帖版块 id：</label>
+						<div class="col-sm-3"><input type="number" name="forum_fid" class="form-control" min="0" value="<?php echo intval($setting['forum_fid']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">0 = 关闭一键晒帖</span></div>
+					</div>
+
+					<div class="mb-3 row mt-4">
+						<div class="col-sm-11 offset-sm-1">
+							<button type="submit" class="btn btn-primary" id="submit" data-loading-text="正在保存...">保存设置</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function() {
+	var jform = $('#form');
+	jform.on('submit', function() {
+		var jsubmit = jform.find('#submit');
+		jsubmit.button('loading');
+		$.xpost(jform.attr('action'), jform.serialize(), function(code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			jsubmit.button('reset');
+		});
+		return false;
+	});
+});
+</script>

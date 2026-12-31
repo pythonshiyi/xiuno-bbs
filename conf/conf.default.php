@@ -10,7 +10,7 @@
 */
 return array (
 	'db' => array (
-		'type' => 'mysql',	
+		'type' => 'pdo_mysql',	
 		'mysql' => array (
 			'master' => array (
 				'host' => 'localhost',
@@ -77,6 +77,7 @@ return array (
 	
 	'sitename' => 'Xiuno BBS',
 	'sitebrief' => 'Site Brief',
+	'site_url' => '',		// 站点完整 URL（如 https://example.com），用于邮件/SEO/AI/健康检查
 	'timezone' => 'Asia/Shanghai',	// 时区，默认中国
 	'lang' => 'zh-cn',
 	'runlevel' => 5,		// 0: 站点关闭; 1: 管理员可读写; 2: 会员可读;  3: 会员可读写; 4：所有人只读; 5: 所有人可读写

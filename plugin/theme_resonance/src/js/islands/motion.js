@@ -4,32 +4,11 @@
 
 	A.island('motion', {
 		mount: function (root) {
-			if (!A.config.v6 || !A.config.motion || A.reduceMotion()) return;
-
-			var els = Array.prototype.filter.call(A.$$('.card-threadlist .thread', root), function (el) {
-				return !el.getAttribute('data-rsn-reveal');
-			});
-			if (!els.length) return;
-
-			if (!('IntersectionObserver' in window)) {
-				A.each(els, function (el) { el.setAttribute('data-rsn-reveal', '1'); });
-				return;
-			}
-
-			if (A._motionIO) A._motionIO.disconnect();
-			var io = A._motionIO = new IntersectionObserver(function (entries) {
-				A.each(entries, function (en) {
-					if (!en.isIntersecting) return;
-					en.target.classList.add('is-revealed');
-					io.unobserve(en.target);
-				});
-			}, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
-
-			A.each(els, function (el, i) {
+			if (!A.config.v6 || !A.config.motion) return;
+			// 列表滚动渐显已收敛为「内容始终可见」：不再为长列表挂观察器 / 隐藏态，
+			// 既避免低端机首屏空白或截图空白，也减少主线程与合成层开销。
+			A.each(A.$$('.card-threadlist .thread', root), function (el) {
 				el.setAttribute('data-rsn-reveal', '1');
-				el.classList.add('will-reveal');
-				el.style.transitionDelay = ((i % 12) * 28) + 'ms';
-				io.observe(el);
 			});
 		}
 	});

@@ -20,10 +20,11 @@
 .md-modebar .btn-outline-secondary.active:hover,
 .md-modebar .btn-outline-secondary.active:focus,
 .md-modebar .btn-outline-secondary.active:active{
-	background: var(--accent-primary, #4f46e5) !important;
-	border-color: var(--accent-primary, #4f46e5) !important;
-	color: #fff !important;
-	box-shadow: 0 6px 16px -8px var(--accent-glow, rgba(79,70,229,.5));
+	background: var(--accent-primary, #a63a2a) !important;
+	border-color: var(--accent-primary, #a63a2a) !important;
+	color: var(--on-accent, #fffdf8) !important;
+	border-radius: 4px !important;
+	box-shadow: none !important;
 }
 /* 未选中态：hover 用浅底，避免与选中态混淆 */
 .md-modebar .btn-outline-secondary:not(.active):hover{
@@ -104,7 +105,7 @@
 
 /* ---------- 快速回复 ---------- */
 .md-quickreply { margin: 8px 0 0; }
-.md-quickreply .md-toggle.active { background: var(--accent-primary, #0071e3); border-color: var(--accent-primary, #0071e3); color: #fff; }
+.md-quickreply .md-toggle.active { background: var(--accent-primary, #a63a2a); border-color: var(--accent-primary, #a63a2a); color: var(--on-accent, #fffdf8); border-radius: 4px; }
 .md-qr-body .md-toolbar { border-radius: 8px; border-bottom: 1px solid var(--border-color, #e0e0e4); margin-bottom: 8px; }
 .md-quickreply .md-preview { height: auto; min-height: 80px; margin-top: 8px; }
 
@@ -145,9 +146,9 @@
 .md-preview blockquote, .message blockquote {
 	margin: 1rem 0;
 	padding: .5rem 1rem;
-	border-left: 4px solid var(--accent-primary, #0071e3);
-	background: var(--bg-input, #f2f2f7);
-	border-radius: 0 6px 6px 0;
+	border-left: 2px solid var(--accent-primary, #a63a2a);
+	background: var(--bg-input, #f1ece2);
+	border-radius: 0 4px 4px 0;
 	color: var(--text-muted, #6b6b70);
 }
 .md-preview img, .message img { max-width: 100%; height: auto; border-radius: 6px; }
@@ -156,16 +157,17 @@
 .md-preview code, .message code, .mce-content-body code {
 	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	font-size: .88em;
-	background: var(--bg-input, #f2f2f7);
-	color: #d6336c;
-	padding: .15em .4em;
-	border-radius: 4px;
+	background: var(--bg-input, #f1ece2);
+	color: var(--c-danger, #b3261e);
+	padding: .12em .36em;
+	border-radius: 3px;
 }
 .md-preview pre, .message pre, .mce-content-body pre {
-	background: #1e1e28;
-	color: #e6e6e6;
+	background: var(--bg-sunken, #ede8dd);
+	color: var(--text-main, #2c2923);
+	border: 1px solid var(--border-color, rgba(27,24,20,.12));
 	padding: 14px 16px;
-	border-radius: 8px;
+	border-radius: 6px;
 	overflow: auto;
 	margin: 1rem 0;
 	line-height: 1.6;
@@ -174,8 +176,8 @@
 
 .md-preview table, .message table { width: 100%; border-collapse: collapse; margin: 1rem 0; border: 1px solid var(--border-color, #e5e5e5); }
 .md-preview th, .md-preview td, .message th, .message td { border: 1px solid var(--border-color, #e5e5e5); padding: 8px 12px; }
-.md-preview thead th, .message thead th { background: var(--bg-input, #f2f2f7); font-weight: 600; }
-.md-preview tbody tr:nth-child(even), .message tbody tr:nth-child(even) { background: rgba(0, 0, 0, .02); }
+.md-preview thead th, .message thead th { background: var(--bg-input, #f1ece2); font-weight: 600; color: var(--text-muted, #6a6358); }
+.md-preview tbody tr:nth-child(even), .message tbody tr:nth-child(even) { background: color-mix(in srgb, var(--text-main, #2c2923) 3%, transparent); }
 
 .md-taskbox { color: var(--accent-primary, #0071e3); font-size: 1.05em; }
 .md-preview del, .message del { color: var(--text-muted, #86868b); }
@@ -184,26 +186,26 @@
 .md-preview a:hover, .message a:hover { text-decoration: underline; }
 
 /* ---------- 编辑器内容（iframe 内）暗色联动 ---------- */
-.mce-content-body.md-dark { background: #151516; color: #f5f5f7; }
-.mce-content-body.md-dark a { color: #64d2ff; }
-.mce-content-body.md-dark blockquote { background: #1c1c1e; border-left-color: #00f3ff; color: #b0b0b5; }
-.mce-content-body.md-dark code { background: #1c1c1e; color: #ff9ecb; }
-.mce-content-body.md-dark pre { background: #0e0e12; color: #e6e6e6; }
+.mce-content-body.md-dark { background: #1e1c18; color: #d9d2c5; }
+.mce-content-body.md-dark a { color: #de816b; }
+.mce-content-body.md-dark blockquote { background: #25221d; border-left-color: #de816b; color: #a39a8b; }
+.mce-content-body.md-dark code { background: #25221d; color: #f08a80; }
+.mce-content-body.md-dark pre { background: #12110f; color: #e8e2d7; border-color: #2b2721; }
 .mce-content-body.md-dark table,
 .mce-content-body.md-dark th,
-.mce-content-body.md-dark td { border-color: #333; }
-.mce-content-body.md-dark thead th { background: #1c1c1e; }
+.mce-content-body.md-dark td { border-color: rgba(239,234,224,.14); }
+.mce-content-body.md-dark thead th { background: #25221d; color: #a39a8b; }
 
 /* ---------- 站点深色模式 ---------- */
 [data-theme="dark"] .md-preview,
 [data-theme="dark"] .md-preview table,
-[data-theme="dark"] .message table { background: var(--bg-card, #151516); }
+[data-theme="dark"] .message table { background: var(--bg-card, #1e1c18); }
 [data-theme="dark"] .md-preview blockquote,
 [data-theme="dark"] .message blockquote,
 [data-theme="dark"] .md-preview code,
-[data-theme="dark"] .message code { background: var(--bg-input, #1c1c1e); }
+[data-theme="dark"] .message code { background: var(--bg-input, #25221d); }
 [data-theme="dark"] .md-preview thead th,
-[data-theme="dark"] .message thead th { background: rgba(255, 255, 255, .06); }
+[data-theme="dark"] .message thead th { background: var(--bg-input, #25221d); color: var(--text-muted, #a39a8b); }
 [data-theme="dark"] .md-preview tbody tr:nth-child(even),
 [data-theme="dark"] .message tbody tr:nth-child(even) { background: rgba(255, 255, 255, .03); }
 [data-theme="dark"] .md-preview mark, [data-theme="dark"] .message mark { background: #b8860b; color: #fff; }

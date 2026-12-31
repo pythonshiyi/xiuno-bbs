@@ -1,0 +1,24 @@
+<?php
+if(!function_exists('my_community_types')) {
+	include_once APP_PATH.'plugin/my_community/model/community.func.php';
+}
+$mc_is_create = (!empty($isfirst) && isset($route) && $route === 'thread' && (!isset($action) || $action === 'create'));
+if($mc_is_create):
+	$mc_types = my_community_types();
+	$mc_default_type = my_community_default_type_by_fid(isset($fid) ? $fid : 0);
+?>
+<div class="row g-2 mb-3 mc-create-meta">
+	<div class="col-md-3">
+		<label class="form-label small text-muted mb-1">主题类型</label>
+		<select name="type" class="form-select form-select-sm">
+			<?php foreach($mc_types as $mc_key => $mc_label) { ?>
+			<option value="<?php echo htmlspecialchars($mc_key, ENT_QUOTES);?>" <?php echo $mc_key === $mc_default_type ? 'selected' : '';?>><?php echo htmlspecialchars($mc_label, ENT_QUOTES);?></option>
+			<?php } ?>
+		</select>
+	</div>
+	<div class="col-md-9">
+		<label class="form-label small text-muted mb-1">标签（可选，逗号分隔，最多 4 个）</label>
+		<input type="text" class="form-control form-control-sm" name="tags" maxlength="120" placeholder="例如：音乐,歌词 / Agent,MCP / 教程,工作流">
+	</div>
+</div>
+<?php endif; ?>

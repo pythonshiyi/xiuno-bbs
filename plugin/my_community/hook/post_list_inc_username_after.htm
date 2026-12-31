@@ -1,0 +1,23 @@
+<?php
+if(function_exists('my_ai_engagement_answer_find') && !empty($_post['pid']) && !empty($thread['tid'])) {
+	$mc_answer = my_ai_engagement_answer_find(intval($thread['tid']));
+	if(!empty($mc_answer) && intval($mc_answer['pid']) === intval($_post['pid'])) {
+		echo ' <span class="mc-badge mc-badge-featured" title="已采纳回答"><i class="icon-check" aria-hidden="true"></i> 已采纳</span>';
+	} elseif(empty($mc_answer) && function_exists('my_community_get_meta')) {
+		$mc_tmeta = my_community_get_meta(intval($thread['tid']));
+		$mc_can_accept = (!empty($uid) && (intval($uid) === intval($thread['uid']) || intval($gid) === 1));
+		$mc_is_question = ($mc_tmeta['type'] === 'question');
+		$mc_self_answer = (intval($_post['uid']) === intval($thread['uid']));
+		if($mc_can_accept && $mc_is_question && !$mc_self_answer && empty($_post['isfirst'])) {
+?>
+<form class="mc-action-form" method="post" action="<?php echo url('community-set');?>" style="display:inline-block;margin-left:6px">
+	<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+	<input type="hidden" name="tid" value="<?php echo intval($thread['tid']);?>">
+	<input type="hidden" name="accept_pid" value="<?php echo intval($_post['pid']);?>">
+	<button type="submit" class="mc-act-btn"><i class="icon-check" aria-hidden="true"></i> 采纳此回复</button>
+</form>
+<?php
+		}
+	}
+}
+?>

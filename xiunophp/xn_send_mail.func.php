@@ -7,17 +7,13 @@
  * 现已通过 Composer 管理并升级为官方 PHPMailer 7.x（vendor/phpmailer/phpmailer）。
  * 对外仍暴露 xn_send_mail()，签名与历史保持一致，调用方无需改动。
  *
- * 加载顺序：优先使用 Composer 自动加载；若未安装 vendor/，回退到内置副本
- * xiunophp/phpmailer/（兼容旧部署）。
+ * 加载方式：统一使用 Composer vendor/autoload.php（不再保留历史内置副本，
+ * 避免旧版本 PHPMailer 被回退加载引入已知漏洞）。
  */
 
 if(!class_exists('PHPMailer\\PHPMailer\\PHPMailer', FALSE)) {
 	if(is_file(APP_PATH.'vendor/autoload.php')) {
 		include_once APP_PATH.'vendor/autoload.php';
-	} elseif(is_file(XIUNOPHP_PATH.'phpmailer/PHPMailer.php')) {
-		include_once XIUNOPHP_PATH.'phpmailer/Exception.php';
-		include_once XIUNOPHP_PATH.'phpmailer/PHPMailer.php';
-		include_once XIUNOPHP_PATH.'phpmailer/SMTP.php';
 	}
 }
 
@@ -40,6 +36,9 @@ function xn_smtp_parse_host($host) {
 
 function xn_send_mail($smtp, $username, $email, $subject, $message, $charset = 'UTF-8') {
 
+	if(!class_exists('PHPMailer\\PHPMailer\\PHPMailer', FALSE)) {
+		return xn_error(-1, 'PHPMailer 未安装，请先执行 composer install');
+	}
 	$mail = new PHPMailer(TRUE); // 第二个参数 enable exceptions
 
 	try {

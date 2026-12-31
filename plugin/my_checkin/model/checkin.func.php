@@ -22,6 +22,7 @@ if(!function_exists('my_checkin_defaults')) {
 			'streak_bonus'  => 0,   // 连续满 N 天额外奖励开关（0=关闭）
 			'streak_days'   => 7,   // 连续多少天触发额外奖励
 			'streak_credits'=> 20,  // 额外奖励积分
+			'streak_tiers'  => '3:10,7:30,15:80,30:200', // 连续签到阶梯（天数:额外积分，逗号或换行分隔）
 		);
 	}
 
@@ -148,7 +149,31 @@ if(!function_exists('my_checkin_defaults')) {
 		);
 	}
 
-	// 计算本次签到应得积分
+	// 解析连续签到阶梯配置：返回 array(day => credits)，按天数升序
+	function my_checkin_parse_tiers($setting = NULL) {
+		$setting === NULL AND $setting = my_checkin_setting();
+		$raw = isset($setting['streak_tiers']) ? (string)$setting['streak_tiers'] : '';
+		$tiers = array();
+		foreach(preg_split('/[\r\n,，;；]+/u', $raw) as $line) {
+			$line = trim($line);
+			if($line === '' || strpos($line, ':') === FALSE) continue;
+			list($d, $c) = array_map('trim', explode(':', $line, 2));
+			$d = intval($d); $c = intval($c);
+			if($d <= 0 || $d > 3650 || $c <= 0) continue;
+			$tiers[$d] = $c;
+		}
+		ksort($tiers, SORT_NUMERIC);
+		return $tiers;
+	}
+
+	function my_checkin_tier_bonus($days, $setting = NULL) {
+		$days = intval($days);
+		if($days <= 0) return 0;
+		$tiers = my_checkin_parse_tiers($setting);
+		return isset($tiers[$days]) ? intval($tiers[$days]) : 0;
+	}
+
+	// 计算本次签到应得积分（含连续阶梯奖励）
 	function my_checkin_calc_credits($days, $setting = NULL) {
 		$setting === NULL AND $setting = my_checkin_setting();
 		$base = intval($setting['credits_base']);
@@ -156,11 +181,13 @@ if(!function_exists('my_checkin_defaults')) {
 		$max  = intval($setting['credits_max']);
 		$credits = $base + (max(1, intval($days)) - 1) * $step;
 		if($max > 0 && $credits > $max) $credits = $max;
-		// 连续满 N 天额外奖励
+		// 连续满 N 天额外奖励（旧配置兼容）
 		$sd = intval($setting['streak_days']);
 		if($sd > 0 && intval($days) > 0 && intval($days) % $sd === 0) {
 			$credits += intval($setting['streak_credits']);
 		}
+		// 连续签到阶梯奖励（v2.2）
+		$credits += my_checkin_tier_bonus($days, $setting);
 		return $credits;
 	}
 

@@ -360,3 +360,40 @@ $(function() {
 	});
 });
 
+
+/* v3.0 fix: 不依赖 $.alert（可被通知插件接管为 toast），直接创建独立模态框 */
+(function($){
+	if(typeof $ === 'undefined') return;
+	$.ajax_modal = function(url, title, size, callback, arg) {
+		size = size || 'md';
+		var html = '<div class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">'
+			+ '<div class="modal-dialog modal-' + size + '"><div class="modal-content">'
+			+ '<div class="modal-header"><h4 class="modal-title"></h4><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>'
+			+ '<div class="modal-body"><p class="text-muted mb-0">正在加载...</p></div>'
+			+ '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' + ((typeof lang !== 'undefined' && lang.close) ? lang.close : '关闭') + '</button></div>'
+			+ '</div></div></div>';
+		var jmodal = $(html).appendTo('body');
+		jmodal[0].addEventListener('hidden.bs.modal', function() { xn.modalDispose(jmodal); }, {once: true});
+		xn.modal(jmodal, 'show');
+		jmodal.find('.modal-title').html(title || '');
+		$.xget(url, function(code, message) {
+			if(code == -101) {
+				var r = xn.get_title_body_script_css(message);
+				jmodal.find('.modal-body').html(r.body);
+				jmodal.find('.modal-footer').hide();
+				xn.eval_stylesheet(r.stylesheet_links);
+				jmodal.script_sections = r.script_sections;
+				if(r.script_srcs.length > 0) {
+					$.require(r.script_srcs, function() { xn.eval_script(r.script_sections, {jmodal: jmodal, callback: callback, arg: arg}); });
+				} else {
+					xn.eval_script(r.script_sections, {jmodal: jmodal, callback: callback, arg: arg});
+				}
+			} else if(code == 0) {
+				jmodal.find('.modal-body').html(message);
+			} else {
+				jmodal.find('.modal-body').html('<div class="alert alert-danger mb-0">' + (message || '加载失败') + '</div>');
+			}
+		});
+		return jmodal;
+	};
+})(jQuery);

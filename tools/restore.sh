@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# AIHI.TOP 恢复工具
-#   tools/restore.sh db   /www/backup/aihi/db/xiuno4_YYYYmmdd_HHMMSS.sql.gz
-#   tools/restore.sh site /www/backup/aihi/site/aihi_YYYYmmdd_HHMMSS.tar.gz
+# Xiuno BBS 恢复工具
+#   tools/restore.sh db   /path/to/backup/db/xiuno4_YYYYmmdd_HHMMSS.sql.gz
+#   tools/restore.sh site /path/to/backup/site/site_YYYYmmdd_HHMMSS.tar.gz
 #
 # 注意：恢复会覆盖现有数据库/站点文件，操作前请再次确认。
 #
 set -euo pipefail
-APP="${APP_PATH:-/www/wwwroot/aihi.top}"
-MYCNF="${MYCNF:-/www/backup/aihi/.my.cnf}"
+APP="${APP_PATH:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+MYCNF="${MYCNF:-$APP/../backup/$(basename "$APP")/.my.cnf}"
 DB="${DB_NAME:-xiuno4}"
 
 type="${1:-}"; file="${2:-}"

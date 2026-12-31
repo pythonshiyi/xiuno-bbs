@@ -1,7 +1,7 @@
 {
     "name": "AI 核心网关",
-    "brief": "全站统一的 AI 调用网关：统一配置 API 地址/密钥/模型，兼容 Chat Completions 与 Responses 接口及 DeepSeek 4.x 推理模型；其他插件直接调用 my_ai_chat / my_ai_text / my_ai_json，无需各自实现网关。",
-    "version": "1.0.0",
+    "brief": "全站统一的 AI 调用网关：统一配置 API 地址/密钥/模型，兼容 Chat Completions / Responses / Anthropic Messages 三种协议，适配 DeepSeek 最新版（deepseek-flash = V4.1-Flash / deepseek-v4-pro，thinking + reasoning_effort）及 OpenCode Zen/Go、OpenAI、Claude、OpenRouter 等第三方模型；支持服务商预设、模型列表拉取、JSON 输出模式、工具调用、流式输出与调用计量。其他插件直接调用 my_ai_chat / my_ai_text / my_ai_json，无需各自实现网关。",
+    "version": "2.0.0",
     "bbs_version": "4.0",
     "installed": 1,
     "enable": 1,

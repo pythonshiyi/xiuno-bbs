@@ -2,7 +2,7 @@
 	<slot name="my_body">
 		<h2 class="rsn-pf-h"><?php echo lang('modify_avatar');?></h2>
 		<div class="rsn-pf-avatar-edit">
-			<img id="avatar_img" class="logo-4" src="<?php echo htmlspecialchars($user['avatar_url'], ENT_QUOTES);?>">
+			<img id="avatar_img" class="logo-4" src="<?php echo htmlspecialchars($user['avatar_url'], ENT_QUOTES);?>" alt="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的头像">
 			<div class="mb-3 mb-3">
 				<input type="file" id="avatar_upload" accept="image/gif,image/jpeg,image/png,image/jpg,image/bmp" class="upload form-control" value="<?php echo lang('modify_avatar');?>"/>
 				<label class="form-label" for="avatar_upload">选择文件</label>

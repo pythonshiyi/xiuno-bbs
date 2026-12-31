@@ -48,10 +48,10 @@
 								<td><?php echo htmlspecialchars($log_time);?></td>
 								<td>
 									<?php 
-										$badge_class = 'badge-secondary';
-										if(strpos($log_action, '_BLOCK') !== FALSE || $log_action == 'DRY_RUN') $badge_class = 'badge-danger';
-										elseif(strpos($log_action, '_BAN') !== FALSE) $badge_class = 'badge-dark';
-										elseif(strpos($log_action, 'KEYWORD') !== FALSE) $badge_class = 'badge-warning';
+										$badge_class = 'text-bg-secondary';
+										if(strpos($log_action, '_BLOCK') !== FALSE || $log_action == 'DRY_RUN') $badge_class = 'text-bg-danger';
+										elseif(strpos($log_action, '_BAN') !== FALSE) $badge_class = 'text-bg-dark';
+										elseif(strpos($log_action, 'KEYWORD') !== FALSE) $badge_class = 'text-bg-warning';
 										echo '<span class="badge '.$badge_class.'">'.htmlspecialchars($log_action).'</span>';
 									?>
 								</td>

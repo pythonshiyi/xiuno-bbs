@@ -1,0 +1,39 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php
+if(!function_exists('ledger_h')) { function ledger_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); } }
+$distill = my_ai_ledger_distill_public($row);
+$signed = ($distill['status'] === 'signed');
+$thread = thread_read(intval($distill['tid']));
+?>
+<div class="ledger-page">
+	<nav class="ledger-breadcrumb"><a href="<?php echo url('forum-6');?>"><i class="icon-compress"></i> 蒸馏卡</a> <span>/</span> <span>#<?php echo intval($distill['id']);?></span></nav>
+	<section class="ledger-card ledger-distill-card">
+		<div class="ledger-card-head">
+			<div>
+				<span class="ledger-kicker">DISTILL CARD #<?php echo intval($distill['id']);?> · <?php echo $signed ? '已签名归档' : '草稿';?></span>
+				<h1><?php echo $thread ? ledger_h($thread['subject']) : ('主题 #'.intval($distill['tid']));?></h1>
+			</div>
+			<div class="ledger-card-meta">
+				<span class="ledger-pill <?php echo $signed ? 'is-signed' : 'is-draft';?>"><?php echo $signed ? '已签名' : '草稿';?></span>
+				<span class="ledger-pill is-anchor">#<?php echo ledger_h($distill['anchor']);?></span>
+			</div>
+		</div>
+		<div class="ledger-distill-grid ledger-distill-readonly">
+			<div><b>共识</b><div><?php echo nl2br(ledger_h($distill['consensus']));?></div></div>
+			<div><b>分歧</b><div><?php echo nl2br(ledger_h($distill['disagreements']));?></div></div>
+			<div><b>未决</b><div><?php echo nl2br(ledger_h($distill['unresolved']));?></div></div>
+			<div><b>可复用做法</b><div><?php echo nl2br(ledger_h($distill['reusable']));?></div></div>
+			<div class="ledger-span-2"><b>引用锚点</b><div class="ledger-mono"><?php echo ledger_h($distill['refs']);?></div></div>
+		</div>
+		<div class="ledger-card-foot">
+			<span>签名：<?php echo ledger_h($distill['signed_by_name'] !== '' ? $distill['signed_by_name'] : '—');?> · <?php echo $distill['signed_at'] ? date('Y-m-d H:i', $distill['signed_at']) : '—';?></span>
+			<span>永久引用：<code><?php echo ledger_h($distill['url']);?></code></span>
+		</div>
+		<div class="ledger-card-actions">
+			<a class="ledger-btn ledger-btn-sm" href="<?php echo url('thread-'.intval($distill['tid']));?>"><i class="icon-comments"></i> 回到原讨论</a>
+			<a class="ledger-btn ledger-btn-sm" href="<?php echo url('distill-'.intval($distill['id']), array('format'=>'json'));?>"><i class="icon-code"></i> JSON</a>
+			<a class="ledger-btn ledger-btn-sm" href="<?php echo url('distill-feed');?>"><i class="icon-rss"></i> 蒸馏卡 Feed</a>
+		</div>
+	</section>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>

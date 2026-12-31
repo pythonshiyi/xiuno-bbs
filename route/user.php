@@ -73,6 +73,9 @@ if(empty($action)) {
 		$email = param('email');			// 邮箱或者手机号 / email or mobile
 		$password = param('password');
 		empty($email) AND message('email', lang('email_is_empty'));
+		$guard_ip = isset($longip) && $longip ? (string)$longip : (isset($ip) ? (string)$ip : '0');
+		$g2 = login_guard_check('login_ip', array($guard_ip));
+		if(!empty($g2['locked'])) message(-1, login_guard_message($g2));
 		if(is_email($email, $err)) {
 			$_user = user_read_by_email($email);
 			empty($_user) AND message('email', lang('email_not_exists'));
@@ -80,12 +83,29 @@ if(empty($action)) {
 			$_user = user_read_by_username($email);
 			empty($_user) AND message('email', lang('username_not_exists'));
 		}
+		$guard_acct = 'uid:'.intval($_user['uid']);
+		$g1 = login_guard_check('login', array($guard_acct));
+		if(!empty($g1['locked'])) message(-1, login_guard_message($g1));
 
 		!is_password($password, $err) AND message('password', $err);
 		$check = xn_password_verify($password, $_user);
 		// hook user_login_post_password_check_after.php
-		!$check AND message('password', lang('password_incorrect'));
-		// 旧格式密码在登录成功后自动升级为 password_hash
+		if(!$check) {
+			login_guard_fail('login', array($guard_acct));
+			login_guard_fail('login_ip', array($guard_ip));
+			message('password', lang('password_incorrect'));
+		}
+		if(intval($_user['gid']) === 1 && function_exists('admin_2fa_enabled') && admin_2fa_enabled($_user['uid'])) {
+			$totp = trim((string)param('totp', '', FALSE));
+			if($totp === '' || !admin_2fa_verify($_user['uid'], $totp)) {
+				login_guard_fail('login', array($guard_acct));
+				login_guard_fail('login_ip', array($guard_ip));
+				message('totp', $totp === '' ? '请输入管理员动态验证码（2FA）' : '管理员动态验证码不正确或已使用');
+			}
+		}
+		login_guard_success('login', array($guard_acct));
+		login_guard_success('login_ip', array($guard_ip));
+		// 旧格式密码在登录成功后自动升级为 password_hash（argon2id + pepper）
 		xn_password_maybe_rehash($_user['uid'], $password, $_user);
 
 		// 更新登录时间和次数

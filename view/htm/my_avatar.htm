@@ -2,7 +2,7 @@
 	<slot name="my_body">
 		<div class="col-lg-6 mx-auto">
 			<div class="mb-3 text-center">
-				<img id="avatar_img" class="logo-4" src="<?php echo $user['avatar_url'];?>">
+				<img id="avatar_img" class="logo-4" src="<?php echo $user['avatar_url'];?>" alt="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的头像">
 			</div>
 			<div class="mb-3 mb-3">
 				<input type="file" id="avatar_upload" accept="image/gif,image/jpeg,image/png,image/jpg,image/bmp"  class="upload form-control" value="<?php echo lang('modify_avatar');?>"/>

@@ -4,6 +4,8 @@
 if(!function_exists('my_credits_h')) {
     function my_credits_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }
 }
+$stats = isset($stats) ? $stats : my_credits_global_stats();
+$unit_h = my_credits_h($setting['credits_unit']);
 ?>
 <div class="row">
     <div class="col-lg-10 mx-auto">
@@ -16,9 +18,38 @@ if(!function_exists('my_credits_h')) {
                     <li class="nav-item">
                         <a class="nav-link" href="<?php echo url('plugin-setting-my_credits-list');?>">积分日志</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?php echo url('plugin-setting-my_credits-redeem');?>">兑换码</a>
+                    </li>
                 </ul>
             </div>
             <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">全站<?php echo my_credits_h($setting['credits_name']);?>总量</div>
+                            <div class="h4 mb-0"><?php echo number_format(intval($stats['total_balance']));?></div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">累计发放 / 累计消耗</div>
+                            <div class="h5 mb-0"><span class="text-success">+<?php echo number_format(intval($stats['total_income']));?></span> / <span class="text-danger">-<?php echo number_format(intval($stats['total_outcome']));?></span></div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">今日发放 / 今日消耗</div>
+                            <div class="h5 mb-0"><span class="text-success">+<?php echo number_format(intval($stats['today_income']));?></span> / <span class="text-danger">-<?php echo number_format(intval($stats['today_outcome']));?></span></div>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3 mb-2">
+                        <div class="card bg-light h-100"><div class="card-body py-2">
+                            <div class="text-muted small">流水总数 / 今日流水</div>
+                            <div class="h5 mb-0"><?php echo number_format(intval($stats['total_logs']));?> / <?php echo number_format(intval($stats['today_logs']));?></div>
+                        </div></div>
+                    </div>
+                </div>
                 <form action="<?php echo url('plugin-setting-my_credits');?>" method="post" id="form">
                     <h5 class="card-title">基础设置</h5>
                     <div class="mb-3 row">
@@ -45,7 +76,7 @@ if(!function_exists('my_credits_h')) {
 
                     <hr>
                     <h5 class="card-title">积分策略</h5>
-                    <p class="text-muted small">填写正数表示奖励，负数表示扣除，0 表示不启用该项。</p>
+                    <p class="text-muted small">填写正数表示奖励，负数表示扣除，0 表示不启用该项。所有扣减均不会使余额低于 0。</p>
                     <div class="mb-3 row">
                         <label class="col-sm-2 col-form-label">注册奖励：</label>
                         <div class="col-sm-10">
@@ -72,6 +103,20 @@ if(!function_exists('my_credits_h')) {
                         <div class="col-sm-10">
                             <input type="number" name="policy_post" class="form-control" value="<?php echo intval($setting['policy_post']);?>">
                             <small class="text-muted">回复一个帖子获得的积分（删除回帖时会同步回收）</small>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">发主题每日上限：</label>
+                        <div class="col-sm-10">
+                            <input type="number" name="daily_thread_max" class="form-control" min="0" value="<?php echo intval($setting['daily_thread_max']);?>">
+                            <small class="text-muted">每天最多奖励前 N 次发主题，0 表示不限；超出后仍可正常发帖，但不再发分</small>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">回帖每日上限：</label>
+                        <div class="col-sm-10">
+                            <input type="number" name="daily_post_max" class="form-control" min="0" value="<?php echo intval($setting['daily_post_max']);?>">
+                            <small class="text-muted">每天最多奖励前 N 次回帖，0 表示不限；超出后仍可正常回帖，但不再发分</small>
                         </div>
                     </div>
                     <div class="mb-3 row">
@@ -104,6 +149,64 @@ if(!function_exists('my_credits_h')) {
                             <input type="number" name="log_keep_days" class="form-control" min="0" value="<?php echo intval($setting['log_keep_days']);?>">
                             <small class="text-muted">自动清理多少天前的积分流水，0 表示永久保留</small>
                         </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="card-title">每日任务（v4）</h5>
+                    <p class="text-muted small mb-2">用户完成每日任务后可在「我的积分」页面手动领取奖励；未开启或奖励为 0 的任务不显示。</p>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">每日签到：</label>
+                        <div class="col-sm-4"><?php echo form_radio_yes_no('task_checkin_on', $setting['task_checkin_on']);?></div>
+                        <div class="col-sm-3"><input type="number" name="task_checkin_credits" class="form-control" min="0" value="<?php echo intval($setting['task_checkin_credits']);?>"></div>
+                        <div class="col-sm-3 d-flex align-items-center"><span class="text-muted small">奖励积分</span></div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">每日登录：</label>
+                        <div class="col-sm-4"><?php echo form_radio_yes_no('task_login_on', $setting['task_login_on']);?></div>
+                        <div class="col-sm-3"><input type="number" name="task_login_credits" class="form-control" min="0" value="<?php echo intval($setting['task_login_credits']);?>"></div>
+                        <div class="col-sm-3 d-flex align-items-center"><span class="text-muted small">奖励积分</span></div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">发布主题：</label>
+                        <div class="col-sm-4"><?php echo form_radio_yes_no('task_thread_on', $setting['task_thread_on']);?></div>
+                        <div class="col-sm-3"><input type="number" name="task_thread_credits" class="form-control" min="0" value="<?php echo intval($setting['task_thread_credits']);?>"></div>
+                        <div class="col-sm-3 d-flex align-items-center"><span class="text-muted small">奖励积分</span></div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">回复帖子：</label>
+                        <div class="col-sm-4"><?php echo form_radio_yes_no('task_post_on', $setting['task_post_on']);?></div>
+                        <div class="col-sm-3"><input type="number" name="task_post_credits" class="form-control" min="0" value="<?php echo intval($setting['task_post_credits']);?>"></div>
+                        <div class="col-sm-3 d-flex align-items-center"><span class="text-muted small">奖励积分 / 次</span></div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">回帖目标次数：</label>
+                        <div class="col-sm-2"><input type="number" name="task_post_target" class="form-control" min="1" max="100" value="<?php echo intval($setting['task_post_target']);?>"></div>
+                        <div class="col-sm-8 d-flex align-items-center"><span class="text-muted small">默认每日回复 3 次即可完成「回复帖子」任务</span></div>
+                    </div>
+
+                    <hr>
+                    <h5 class="card-title">转赠与通胀监控（v4）</h5>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">开启转赠：</label>
+                        <div class="col-sm-10"><?php echo form_radio_yes_no('transfer_on', $setting['transfer_on']);?>
+                            <small class="text-muted d-block">用户可在「我的积分」页面转赠积分给其他用户，双方均记录流水。</small>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">最少转赠：</label>
+                        <div class="col-sm-3"><input type="number" name="transfer_min" class="form-control" min="1" value="<?php echo intval($setting['transfer_min']);?>"></div>
+                        <label class="col-sm-3 col-form-label text-end">手续费（%）：</label>
+                        <div class="col-sm-4"><input type="text" name="transfer_fee_percent" class="form-control" value="<?php echo my_credits_h($setting['transfer_fee_percent']);?>"></div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">每日转赠上限：</label>
+                        <div class="col-sm-3"><input type="number" name="transfer_daily_max" class="form-control" min="0" value="<?php echo intval($setting['transfer_daily_max']);?>"></div>
+                        <div class="col-sm-7 d-flex align-items-center"><span class="text-muted small">0 = 不限；按含手续费的支出总额计算</span></div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-2 col-form-label">通胀预警阈值：</label>
+                        <div class="col-sm-3"><input type="number" name="inflation_warn_percent" class="form-control" min="1" max="100" value="<?php echo intval($setting['inflation_warn_percent']);?>"></div>
+                        <div class="col-sm-7 d-flex align-items-center"><span class="text-muted small">近 7 天发放占（发放+消耗）比例达到该百分比时在日志页显示预警</span></div>
                     </div>
 
                     <div class="mb-3 row mt-4">

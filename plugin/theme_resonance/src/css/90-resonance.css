@@ -77,7 +77,7 @@ header.navbar,.navbar{
 
 /* —— 首页 Hero —— */
 .aurora-hero .aurora-hero-inner,.rsn-hero .rsn-hero-inner{ border-radius:var(--radius-xl) !important; }
-.aurora-hero,.rsn-hero{ margin-top:26px; }
+.aurora-hero,.rsn-hero{ margin-top:8px; }
 .hero,.rsn-hero{ }
 
 /* —— 面包屑 —— */
@@ -250,23 +250,25 @@ main#body .row:has(.rsn-board) .aside .side-cta{ display:none !important; }
 .dropdown-item{ border-radius:var(--radius-sm) !important; }
 input[type="checkbox"],input[type="radio"]{ accent-color:var(--accent-primary); }
 
-/* ============================== 首页 Hero · 封面拼贴 ============================== */
-.rsn-hero-inner{ display:grid !important; grid-template-columns:1.15fr .85fr; gap:30px; align-items:center; }
-.rsn-hero-collage{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+/* ============================== 首页 Hero · 内容与紧凑拼贴 ============================== */
+.rsn-hero-inner{ display:grid !important; grid-template-columns:minmax(0,1fr) 200px; gap:28px; align-items:center; padding:18px 30px; }
+.rsn-hero-collage{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; width:200px; max-width:100%; margin-left:auto; align-self:center; }
 .rsn-hero-cover{
-	position:relative; display:block; aspect-ratio:1; border-radius:16px; overflow:hidden;
-	background:linear-gradient(135deg, hsl(var(--h,255) 82% 62%), hsl(calc(var(--h,255) + 52) 74% 48%));
-	box-shadow:0 22px 44px -22px rgba(0,0,0,.55);
+	position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+	aspect-ratio:1; min-width:0; border-radius:14px; overflow:hidden;
+	color:#fff; font-style:normal;
+	background:linear-gradient(135deg, hsl(var(--h,255) 82% 58%), hsl(calc(var(--h,255) + 52) 74% 46%));
+	box-shadow:0 12px 24px -18px rgba(0,0,0,.45);
+	transition:box-shadow var(--dur) var(--ease);
 }
+.rsn-hero-cover i{ position:relative; z-index:1; font-size:18px; line-height:1; opacity:.95; }
+.rsn-hero-cover em{ position:relative; z-index:1; font-style:normal; font-size:.68rem; font-weight:600; letter-spacing:.04em; opacity:.95; }
 .rsn-hero-cover::after{
-	content:""; position:absolute; inset:0; opacity:.4;
+	content:""; position:absolute; inset:0; opacity:.16;
 	background:repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 3px, transparent 3px 11px);
-	-webkit-mask:linear-gradient(180deg, transparent 42%, #000);
-	mask:linear-gradient(180deg, transparent 42%, #000);
+	-webkit-mask:linear-gradient(180deg, transparent 35%, #000);
+	mask:linear-gradient(180deg, transparent 35%, #000);
 }
-.rsn-hero-cover:nth-child(1){ transform:rotate(-3deg) translateY(8px); }
-.rsn-hero-cover:nth-child(2){ transform:translateY(-10px); }
-.rsn-hero-cover:nth-child(4){ transform:rotate(4deg) translateY(-6px); }
 @media (max-width:1080px){ .rsn-hero-collage{ display:none; } }
 
 /* ============================== 信息流：列表 / 卡片 统一微调 ============================== */
@@ -785,9 +787,10 @@ h1,h2,h3,h4{ letter-spacing:-.02em; }
 /* ============================== 精修层 v13：Hero 沉淀 / 媒体播放 ============================== */
 
 /* —— 1. Hero 数据与按钮层级 —— */
-.rsn-hero-stats{ display:flex; gap:26px; margin-top:24px; }
-.rsn-hero-stats b{ display:block; font-size:1.35rem; font-weight:600; color:var(--text-strong); }
-.rsn-hero-stats span{ font-size:.78rem; color:var(--text-muted); }
+.rsn-hero-stats{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:12px; max-width:340px; }
+.rsn-hero-stats > div{ min-width:0; }
+.rsn-hero-stats b{ display:block; font-size:1.25rem; font-weight:600; line-height:1.2; color:var(--text-strong); font-variant-numeric:tabular-nums; }
+.rsn-hero-stats span{ font-size:.76rem; color:var(--text-muted); }
 .rsn-hero--sunset .rsn-hero-stats b,
 .rsn-hero--ocean .rsn-hero-stats b,
 .rsn-hero--night .rsn-hero-stats b,
@@ -797,8 +800,7 @@ h1,h2,h3,h4{ letter-spacing:-.02em; }
 .rsn-hero--night .rsn-hero-stats span,
 .rsn-hero--image .rsn-hero-stats span{ color:rgba(255,255,255,.82); }
 .rsn-hero-btn.is-primary{ font-weight:600; }
-.rsn-hero .rsn-hero-collage .rsn-hero-cover{ transition:transform var(--dur) var(--ease); }
-.rsn-hero:hover .rsn-hero-collage .rsn-hero-cover{ transform:rotate(0deg) translateY(0); }
+.rsn-hero .rsn-hero-collage .rsn-hero-cover:hover{ box-shadow:0 14px 28px -16px rgba(0,0,0,.5); }
 
 /* —— 2. 帖子内音频播放器（播放/暂停 + 均衡器动效） —— */
 .rsn-player-toggle{
@@ -844,14 +846,18 @@ h1,h2,h3,h4{ letter-spacing:-.02em; }
 	-webkit-mask:radial-gradient(70% 90% at 18% 6%, #000, transparent 82%);
 	mask:radial-gradient(70% 90% at 18% 6%, #000, transparent 82%);
 }
-.rsn-hero-inner > *{ position:relative; z-index:1; }
+.rsn-hero-inner > .rsn-hero-text,
+.rsn-hero-inner > .rsn-hero-collage{ position:relative; z-index:1; }
 .rsn-hero-glow{
+	position:absolute !important; top:-70px !important; right:-40px !important;
+	width:220px !important; height:220px !important; z-index:0 !important;
+	pointer-events:none; opacity:.7; filter:blur(16px);
 	background:
 		radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--accent-secondary) 40%, transparent), transparent 60%),
 		radial-gradient(circle at 28% 80%, color-mix(in srgb, var(--accent-primary) 36%, transparent), transparent 62%),
 		radial-gradient(circle at 92% 92%, color-mix(in srgb, var(--c-info) 26%, transparent), transparent 60%) !important;
-	filter:blur(14px);
 }
+.rsn-hero--image .rsn-hero-inner{ background-color:#12162a; }
 .rsn-hero--sunset .rsn-hero-glow{ background:radial-gradient(circle at 70% 30%, rgba(255,255,255,.35), transparent 60%) !important; }
 .rsn-hero--ocean .rsn-hero-glow{ background:radial-gradient(circle at 70% 30%, rgba(255,255,255,.3), transparent 60%) !important; }
 .rsn-hero--night .rsn-hero-glow{ background:radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--accent-primary) 40%, transparent), transparent 60%) !important; }
@@ -912,7 +918,8 @@ h1,h2,h3,h4{ letter-spacing:-.02em; }
 
 /* —— 信息流工具条：吸顶 —— */
 .card-threadlist > .card-header{
-	position:sticky; top:calc(var(--header-h) + 58px); z-index:20;
+	/* 全站三栏改版后二级导航条已移除，吸顶位置直接对齐站点顶栏（原 +58px 为其高度，已失效） */
+	position:sticky; top:var(--header-h); z-index:20;
 	background:var(--bg-card) !important;
 	border-radius:var(--radius-card) var(--radius-card) 0 0 !important;
 	-webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);

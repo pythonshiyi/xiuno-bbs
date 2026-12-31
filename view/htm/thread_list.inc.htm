@@ -19,8 +19,8 @@
 						
 						<?php } ?>
 						
-						<a href="<?php echo url("user-$_thread[uid]");?>" tabindex="-1" class="ms-1 mt-1 me-3">
-							<img class="avatar-3" src="<?php echo $_thread['user_avatar_url'];?>">
+						<a href="<?php echo url("user-$_thread[uid]");?>" tabindex="-1" class="ms-1 mt-1 me-3" aria-label="查看 <?php echo htmlspecialchars($_thread['username'], ENT_QUOTES);?> 的主页">
+							<img class="avatar-3" src="<?php echo $_thread['user_avatar_url'];?>" alt="<?php echo htmlspecialchars($_thread['username'], ENT_QUOTES);?> 的头像" loading="lazy" decoding="async">
 						</a>
 						<!--{hook thread_list_inc_avatar_after.htm}-->
 					

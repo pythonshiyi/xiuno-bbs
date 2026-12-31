@@ -2,7 +2,7 @@
 	<slot name="user_body">
 		<div class="row line-height-4">
 			<div class="col-md-2 col-sm-12 text-center">
-				<img class="logo-4" src="<?php echo $_user['avatar_url'];?>">
+				<img class="logo-4" src="<?php echo $_user['avatar_url'];?>" alt="<?php echo htmlspecialchars($_user['username'], ENT_QUOTES);?> 的头像">
 				<br><b><?php echo $_user['username'];?> </b>
 				<!--{hook user_profile_username_after.htm}-->
 			</div>

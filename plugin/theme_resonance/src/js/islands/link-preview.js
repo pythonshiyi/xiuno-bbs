@@ -19,6 +19,10 @@
 		if (!/^https?:\/\//i.test(href)) return false;
 		if (a.querySelector('img')) return false;
 		if (/\.(?:jpg|jpeg|png|gif|webp|svg|mp3|mp4|mov|zip|rar|pdf)(?:$|[?#])/i.test(href)) return false;
+		// 音乐平台链接交给 my_music_embed 插件渲染为播放器，避免被降级为普通预览卡
+		var host = '';
+		try { host = new URL(href, location.href).hostname.toLowerCase(); } catch (e) { host = ''; }
+		if (/(^|\.)(music\.163\.com|y\.music\.163\.com|163\.com|126\.net|163cn\.tv|y\.qq\.com|i\.y\.qq\.com|c\.y\.qq\.com|c6\.y\.qq\.com|qq\.com|url\.cn|qishui\.com|douyin\.com|kuaishou\.com)$/.test(host)) return false;
 		return /^https?:\/\//i.test(text); // pasted as a raw URL
 	}
 

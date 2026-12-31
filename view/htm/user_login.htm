@@ -4,7 +4,7 @@
 
 <?php
 // 品牌文案（可被主题配置覆盖，保持柔性降级）
-$auth_site     = isset($conf['sitename']) ? $conf['sitename'] : 'AIHI';
+$auth_site     = isset($conf['sitename']) ? $conf['sitename'] : 'Xiuno BBS';
 $auth_brief    = isset($conf['sitebrief']) ? strip_tags($conf['sitebrief']) : '';
 $auth_logo     = !empty($conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : ($conf['view_url'].'img/logo.png');
 ?>
@@ -63,6 +63,15 @@ $auth_logo     = !empty($conf['logo_mobile_url']) ? $conf['logo_mobile_url'] : (
 					<div class="invalid-feedback"></div>
 				</div>
 				<!--{hook user_login_password_after.htm}-->
+
+				<div class="auth-field" data-field="totp">
+					<label for="totp">管理员动态验证码（2FA，普通成员留空）</label>
+					<div class="auth-control">
+						<span class="auth-ico"><i class="icon icon-shield"></i></span>
+						<input type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码或备份码" id="totp" name="totp" maxlength="9">
+					</div>
+					<div class="invalid-feedback"></div>
+				</div>
 
 				<button type="submit" class="auth-submit" id="submit" data-loading-text="<?php echo lang('submiting');?>...">
 					<span class="auth-spin"></span><span class="auth-label"><?php echo lang('login');?></span>

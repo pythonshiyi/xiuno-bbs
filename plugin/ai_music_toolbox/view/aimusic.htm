@@ -19,7 +19,7 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 			<span class="tb-chipstat"><i class="icon-money"></i> 余额 <b><?php echo $tb_balance;?></b> <?php echo htmlspecialchars($tb_unit, ENT_QUOTES);?></span>
 			<a class="tb-chipstat" href="<?php echo url('my-works');?>"><i class="icon-folder-open"></i> 我的创作 <b><?php echo intval($my_count);?></b></a>
 			<?php if(!empty($setting['plaza_on'])) { ?>
-			<a class="tb-chipstat" href="<?php echo url('aimusic-plaza');?>"><i class="icon-globe"></i> 作品广场</a>
+			<a class="tb-chipstat" href="<?php echo url('plaza');?>"><i class="icon-globe"></i> 内容广场</a>
 			<?php } ?>
 			<?php } else { ?>
 			<a class="tb-btn tb-btn-primary tb-btn-sm" href="<?php echo url('user-login');?>"><i class="icon-user"></i> 登录后使用</a>
@@ -51,6 +51,21 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 		</ul>
 	</div>
 
+	<?php if($uid && !empty($my_recent)) { ?>
+	<div class="tb-panel" style="margin-bottom:12px">
+		<div class="tb-panel-body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px">
+			<span class="tb-meta"><i class="icon-history"></i> 最近创作：</span>
+			<?php foreach($my_recent as $rw) { $rwid = intval($rw['id']); ?>
+			<span class="d-inline-flex align-items-center gap-1">
+				<a class="tb-btn tb-btn-sm" href="<?php echo url('aimusic-work-'.$rwid);?>" title="<?php echo htmlspecialchars($rw['title'] !== '' ? $rw['title'] : '（无标题）', ENT_QUOTES);?>"><?php echo htmlspecialchars(mb_substr($rw['title'] !== '' ? $rw['title'] : '（无标题）', 0, 10), ENT_QUOTES);?></a>
+				<a class="tb-iconbtn" href="<?php echo url('aimusic', array('reuse'=>$rwid));?>" title="复用此作品"><i class="icon-refresh"></i></a>
+			</span>
+			<?php } ?>
+			<a class="tb-meta ms-auto" href="<?php echo url('my-works');?>">全部 <i class="icon-angle-right"></i></a>
+		</div>
+	</div>
+	<?php } ?>
+
 	<div class="tab-content" id="v-pills-tabContent">
 
 		<!-- ============ 歌词 ============ -->
@@ -66,6 +81,11 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 							<div class="tb-field">
 								<label class="tb-label">主题 / 描述 <span class="tb-hint">越具体越贴合，可含风格、故事、情感</span></label>
 								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：一首关于失恋的悲伤情歌，流行风格，带一点 R&B 感觉..."></textarea>
+								<div class="tb-tpl mb-2" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="text-muted small">示例：</span>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="一首关于失恋的悲伤情歌，流行风格，带一点 R&B 感觉，雨夜城市霓虹">失恋 R&B</button>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="国风电子：敦煌壁画里的飞天与现代合成器相遇，空灵辽阔">国风电子</button>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="一首写给毕业季的民谣，吉他叙事，青春、离别与远方">毕业民谣</button>
+								</div>
 							</div>
 							<label class="tb-check mb-3"><input type="checkbox" id="inline_tags_lyrics" value="1"> 内联演唱标签（[whisper]/[female]/[build] 等）</label>
 							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_lyrics"><i class="icon-play"></i> 开始生成歌词</button>
@@ -103,6 +123,11 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 							<div class="tb-field">
 								<label class="tb-label">画面 / 风格 <span class="tb-hint">中文描述即可，AI 转为专业英文标签</span></label>
 								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：史诗般的管弦乐，激昂，电影配乐，Hans Zimmer 风格..."></textarea>
+								<div class="tb-tpl mb-2" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="text-muted small">示例：</span>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="史诗管弦乐，激昂，电影配乐，宏大鼓点与铜管，Hans Zimmer 风格">史诗配乐</button>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="赛博朋克合成器浪潮，雨夜霓虹，复古未来感，强劲贝斯">赛博朋克</button>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="清新城市流行 City Pop，夏日海边，律动贝斯，复古电钢琴">City Pop</button>
+								</div>
 							</div>
 							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_prompts"><i class="icon-bolt"></i> 生成英文提示词</button>
 						</form>
@@ -140,6 +165,9 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 							<div class="tb-field">
 								<label class="tb-label">原创歌词 <span class="tb-hint">保留段落标签，效果更好</span></label>
 								<textarea class="tb-input" name="prompt" rows="9" placeholder="在此粘贴你的原创歌词..."></textarea>
+								<div class="tb-tpl mb-2" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="text-muted small">示例：</span>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="[Verse]&#10;雨落在无人经过的街&#10;路灯把影子拉得很长&#10;[Chorus]&#10;我把没说完的话&#10;都写进今晚的月光">示例歌词</button>
+								</div>
 							</div>
 							<div class="tb-row">
 								<div class="tb-field">
@@ -206,6 +234,11 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 							<div class="tb-field">
 								<label class="tb-label">主题 / 描述 <span class="tb-hint">先作词，再据词配曲，词曲一步到位</span></label>
 								<textarea class="tb-input" name="prompt" rows="6" placeholder="例如：一首关于城市孤独的 Synthwave，赛博乡愁，雨夜天台..."></textarea>
+								<div class="tb-tpl mb-2" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="text-muted small">示例：</span>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="一首关于城市孤独的 Synthwave，赛博乡愁，雨夜天台，复古合成器">赛博乡愁</button>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="古风与电子融合：长安月下，古筝与电子鼓，诗意而坚定">长安月下</button>
+									<button type="button" class="tb-prompt-item btn-use-prompt" data-content="夏日海边 City Pop，轻快浪漫，适合兜风单曲循环">海边兜风</button>
+								</div>
 							</div>
 							<label class="tb-check mb-3"><input type="checkbox" id="inline_tags_song" value="1"> 内联演唱标签</label>
 							<button type="submit" class="tb-btn tb-btn-primary tb-w-100" id="btn_song"><i class="icon-fire"></i> 一键生成词 + 曲</button>
@@ -318,7 +351,8 @@ uasort($tb_menu, function($a, $b) { return $a['sort'] - $b['sort']; });
 <script>
 window.TOOLBOX = {
 	username: '<?php echo isset($user["username"]) ? addslashes($user["username"]) : "匿名用户"; ?>',
-	streamOn: <?php echo !empty($setting['stream_on']) ? 1 : 0; ?>
+	streamOn: <?php echo !empty($setting['stream_on']) ? 1 : 0; ?>,
+	reuse: <?php echo $reuse_work ? xn_json_encode(array('type'=>$reuse_work['type'], 'input'=>$reuse_work['input'])) : 'null'; ?>
 };
 </script>
 <script src="<?php echo xn_asset('plugin/ai_music_toolbox/view/js/toolbox.js');?>"></script>

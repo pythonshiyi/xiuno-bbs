@@ -211,10 +211,14 @@ function xn_csrf_token() {
 	return hash_hmac('sha256', $sid, $key);
 }
 
-// 校验请求携带的 CSRF token
+// 校验请求携带的 CSRF token（支持 POST/GET 表单字段、查询参数与 X-CSRF-Token 请求头）
 function xn_csrf_verify($token = NULL) {
 	if($token === NULL) {
 		$token = isset($_POST['_token']) ? $_POST['_token'] : (isset($_GET['_token']) ? $_GET['_token'] : '');
+		if($token === '' || $token === NULL) {
+			if(!empty($_SERVER['HTTP_X_CSRF_TOKEN'])) $token = $_SERVER['HTTP_X_CSRF_TOKEN'];
+			elseif(!empty($_SERVER['HTTP_X_XSRF_TOKEN'])) $token = $_SERVER['HTTP_X_XSRF_TOKEN'];
+		}
 	}
 	$expect = xn_csrf_token();
 	return is_string($token) && $token !== '' && hash_equals($expect, $token);
@@ -379,7 +383,7 @@ function xn_html_purify($doc, $arg = array()) {
 	$c->set('HTML.Doctype', 'HTML 4.01 Transitional');
 	$c->set('Cache.SerializerPath', rtrim($GLOBALS['conf']['tmp_path'], '/') . '/');
 	$c->set('Cache.DefinitionImpl', NULL); // 自定义定义不落缓存，避免权限/失效问题
-	$c->set('HTML.DefinitionID', 'aihi-html5');
+	$c->set('HTML.DefinitionID', 'xiuno-html5');
 	$c->set('HTML.DefinitionRev', 1);
 	$c->set('HTML.SafeIframe', TRUE);
 	$c->set('URI.SafeIframeRegexp', '%^https://(www\.)?(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|bilibili\.com|youku\.com|iqiyi\.com|tudou\.com|qq\.com|v\.qq\.com|ixigua\.com|douyin\.com)/%');

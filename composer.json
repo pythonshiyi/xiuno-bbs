@@ -1,6 +1,6 @@
 {
-    "name": "aihi/aihi-top",
-    "description": "AIHI 音乐论坛（Xiuno BBS）PHP 依赖管理",
+    "name": "xiuno/xiuno-bbs",
+    "description": "Xiuno BBS 4.0.7 社区维护版（现代化改造）— PHP 依赖管理",
     "type": "project",
     "license": "MIT",
     "require": {

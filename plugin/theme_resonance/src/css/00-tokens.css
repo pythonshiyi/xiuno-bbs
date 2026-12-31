@@ -1,93 +1,97 @@
 /* ============================== 00 · TOKENS ==============================
-   Resonance 共鸣 —— 音乐优先的柔和设计语言：圆角、渐变、层次阴影、玻璃拟态。 */
+   AIHI · 纸与墨 (Editorial Commons)
+   暖纸、墨色、靛青与松墨；克制圆角、细线分栏、无霓虹光效。默认强调色为靛青。
+   令牌名保持向后兼容，供主题与插件共同复用。 */
 :root{
-	/* surfaces */
-	--bg-body:#f4f5fb;
-	--bg-sunken:#eceefa;
+	/* surfaces —— 浅灰页面底 + 纯白内容卡，让主体与背景形成克制区分 */
+	--bg-body:#f3f4f6;
+	--bg-sunken:#e9ebef;
 	--bg-card:#ffffff;
 	--bg-elevated:#ffffff;
-	--bg-input:#f4f5fb;
-	--bg-header:rgba(255,255,255,.78);
-	--bg-overlay:rgba(15,23,42,.5);
+	--bg-input:#eef0f3;
+	--bg-header:rgba(255,255,255,.94);
+	--bg-overlay:rgba(27,24,20,.48);
 
 	/* text */
-	--text-strong:#0e1320;
-	--text-main:#22293a;
-	--text-muted:#6b7488;
+	--text-strong:#1a1815;
+	--text-main:#2c2923;
+	--text-muted:#6a6358;
 	--text-invert:#ffffff;
 
 	/* lines */
-	--border-color:rgba(15,23,42,.08);
-	--border-strong:rgba(15,23,42,.15);
+	--border-color:rgba(27,24,20,.12);
+	--border-strong:rgba(27,24,20,.24);
 
-	/* brand */
-	--accent-primary:#6d5dfc;
-	--accent-secondary:#a855f7;
-	--accent-glow:rgba(109,93,252,.34);
-	--hover-highlight:#8b7bff;
+	/* brand —— 靛青 / 松墨（默认；朱砂作为可选配色预设） */
+	--accent-primary:#2f4e7a;
+	--accent-secondary:#225951;
+	--hover-highlight:#243d61;
+	--accent-glow:transparent;
+	--on-accent:#ffffff;
+	--accent-soft:color-mix(in srgb, var(--accent-primary) 9%, transparent);
+	--accent-line:color-mix(in srgb, var(--accent-primary) 32%, transparent);
 
-	/* gradients */
-	--grad:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
-	--grad-2:linear-gradient(135deg,#fb7185,#f59e0b);
-	--grad-3:linear-gradient(135deg,#22d3ee,#6d5dfc);
+	/* compatible gradients —— 统一收敛为纯色 */
+	--grad:linear-gradient(180deg,var(--accent-primary),var(--accent-primary));
+	--grad-2:linear-gradient(180deg,var(--c-warning),var(--c-warning));
+	--grad-3:linear-gradient(180deg,var(--text-strong),var(--text-strong));
 
 	/* status */
-	--c-success:#10b981; --c-danger:#ef4444; --c-warning:#f59e0b; --c-info:#0ea5e9;
+	--c-success:#2f6b4f; --c-danger:#b3261e; --c-warning:#9a6400; --c-info:#2b5e8a;
 
-	/* radius —— 柔和圆角 */
-	--radius-sm:10px; --radius-md:14px; --radius-lg:18px; --radius-xl:26px;
-	--radius-pill:999px; --radius-card:18px; --radius-btn:999px;
+	/* radius —— 小圆角，拒绝胶囊化 */
+	--radius-sm:3px; --radius-md:6px; --radius-lg:8px; --radius-xl:10px;
+	--radius-pill:5px; --radius-card:8px; --radius-btn:6px;
 
-	/* elevation */
-	--shadow-sm:0 1px 2px rgba(16,24,40,.05);
-	--shadow-card:0 1px 2px rgba(16,24,40,.04), 0 16px 36px -18px rgba(16,24,40,.2);
-	--shadow-hover:0 2px 6px rgba(16,24,40,.06), 0 28px 56px -22px rgba(16,24,40,.3);
-	--shadow-pop:0 30px 70px -26px rgba(16,24,40,.35);
+	/* elevation —— 以细线为主，阴影只做轻微分层 */
+	--shadow-sm:0 1px 0 rgba(27,24,20,.04);
+	--shadow-card:0 1px 0 rgba(27,24,20,.04);
+	--shadow-hover:0 2px 6px -2px rgba(27,24,20,.12);
+	--shadow-pop:0 16px 36px -18px rgba(27,24,20,.28);
 
 	/* motion */
-	--dur-fast:.15s; --dur:.25s; --dur-slow:.4s;
-	--ease:cubic-bezier(.2,.7,.2,1);
+	--dur-fast:.12s; --dur:.18s; --dur-slow:.24s;
+	--ease:cubic-bezier(.2,.6,.2,1);
+	--transition-speed:.18s;
 
 	/* type */
-	--font-stack:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+	--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+	--font-stack:var(--font-sans);
+	--font-serif:"Noto Serif SC","Source Han Serif SC","Source Han Serif CN","Songti SC","STSong","STZhongsong","Noto Serif CJK SC","SimSun","NSimSun",Georgia,"Times New Roman",serif;
 	--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-	--transition-speed:.25s;
 
 	/* layout */
-	--container:1240px;
-	--header-h:66px;
+	--container:1200px;
+	--header-h:60px;
 }
 
 [data-theme="dark"]{
-	--bg-body:#080a12;
-	--bg-sunken:#0c1020;
-	--bg-card:#111725;
-	--bg-elevated:#161d2e;
-	--bg-input:#171f31;
-	--bg-header:rgba(12,16,28,.8);
+	--bg-body:#171512;
+	--bg-sunken:#12110f;
+	--bg-card:#1e1c18;
+	--bg-elevated:#24211c;
+	--bg-input:#25221d;
+	--bg-header:rgba(23,21,18,.94);
 	--bg-overlay:rgba(0,0,0,.62);
 
-	--text-strong:#eef2fb;
-	--text-main:#d7dceb;
-	--text-muted:#8b93a8;
-	--text-invert:#0b0d12;
+	--text-strong:#efeae0;
+	--text-main:#d9d2c5;
+	--text-muted:#a39a8b;
+	--text-invert:#171512;
 
-	--border-color:rgba(255,255,255,.08);
-	--border-strong:rgba(255,255,255,.16);
+	--border-color:rgba(239,234,224,.12);
+	--border-strong:rgba(239,234,224,.24);
 
-	--accent-primary:#8b7bff;
-	--accent-secondary:#c084fc;
-	--accent-glow:rgba(139,123,255,.4);
-	--hover-highlight:#a78bfa;
+	--accent-primary:#9db8de;
+	--accent-secondary:#7fb3a6;
+	--hover-highlight:#b7cdea;
+	--accent-glow:transparent;
+	--on-accent:#1a1512;
 
-	--grad:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
-	--grad-2:linear-gradient(135deg,#fb7185,#f59e0b);
-	--grad-3:linear-gradient(135deg,#22d3ee,#6d5dfc);
+	--c-success:#6fbf95; --c-danger:#f08a80; --c-warning:#d9a441; --c-info:#7fb4d9;
 
-	--c-success:#34d399; --c-danger:#f87171; --c-warning:#fbbf24; --c-info:#38bdf8;
-
-	--shadow-sm:0 1px 2px rgba(0,0,0,.5);
-	--shadow-card:0 1px 2px rgba(0,0,0,.45), 0 22px 50px -20px rgba(0,0,0,.85);
-	--shadow-hover:0 2px 8px rgba(0,0,0,.55), 0 34px 70px -24px rgba(0,0,0,.95);
-	--shadow-pop:0 36px 90px -30px rgba(0,0,0,.95);
+	--shadow-sm:0 1px 0 rgba(0,0,0,.35);
+	--shadow-card:0 1px 0 rgba(0,0,0,.35);
+	--shadow-hover:0 2px 8px -2px rgba(0,0,0,.5);
+	--shadow-pop:0 20px 44px -20px rgba(0,0,0,.7);
 }

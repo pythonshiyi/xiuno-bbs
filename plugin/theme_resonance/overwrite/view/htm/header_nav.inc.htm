@@ -1,0 +1,157 @@
+	<!--{hook header_nav_start.htm}-->
+	<header class="navbar navbar-expand-lg navbar-light bg-light" id="header">
+		<div class="container">
+			<button class="rsn-rail-toggle" type="button" id="rsn-rail-toggle" aria-controls="rsn-rail" aria-expanded="false" aria-label="打开导航菜单">
+				<i class="icon-bars" aria-hidden="true"></i>
+			</button>
+
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="navbar_collapse" aria-expanded="false" aria-label="<?php echo lang('toggler_menu');?>">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			
+			<!--{hook header_nav_logo_before.htm}-->
+			
+			<a class="navbar-brand text-truncate" href="<?php echo $header['mobile_link'];?>" aria-label="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?>">
+				<img src="<?php echo $conf['logo_mobile_url'];?>" class="logo-2" alt="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?>">
+				<?php if($header['mobile_title']) { ?>
+					<span class="hidden-lg"><?php echo $header['mobile_title'];?></span>
+				<?php } ?>
+			</a>
+			
+			<!--{hook header_nav_logo_after.htm}-->
+			
+			<?php if(empty($uid)) { ?>
+				<a class="navbar-brand hidden-lg" href="<?php echo url('user-login');?>" aria-label="<?php echo lang('login');?>"> <i class="icon-user icon"></i></a>
+			<?php } else { ?>
+				<a class="navbar-brand hidden-lg" href="<?php echo url("thread-create-$fid");?>" aria-label="<?php echo lang('thread_create');?>"><i class="icon-edit icon"></i></a>
+			<?php } ?>
+			
+			<!--{hook header_nav_user_icon_after.htm}-->
+			
+			<div class="collapse navbar-collapse" id="nav">
+				<?php if(function_exists('my_menu_render_top')) echo my_menu_render_top(); ?>
+				<!-- 左侧：版块（全站三栏版已迁至左侧导航栏，此处保留 hook 点位兼容旧插件） -->
+				<ul class="navbar-nav me-auto rsn-legacy-nav">
+					<!--{hook header_nav_forum_start.htm}-->
+					<li class="nav-item home" fid="0" data-active="fid-0"><a class="nav-link" href="."><i class="icon-home d-md-none"></i> <?php echo lang('index_page');?></a></li>
+					<!--{hook header_nav_home_link_after.htm}-->
+					<?php foreach($forumlist_show as $_forum) { ?>
+					<!--{hook header_nav_forumlist_loop_start.htm}-->
+					<li class="nav-item" fid="<?php echo $_forum['fid'];?>" data-active="fid-<?php echo $_forum['fid'];?>">
+						<a class="nav-link" href="<?php echo url("forum-$_forum[fid]");?>"><i class="icon-circle-o d-md-none"></i> <?php echo $_forum['name'];?></a>
+					</li>
+					<!--{hook header_nav_forumlist_loop_end.htm}-->
+					<?php } ?>
+					<!--{hook header_nav_forum_end.htm}-->
+				</ul>
+				<!-- 右侧：用户 -->
+				<ul class="navbar-nav">
+					<!--{hook header_nav_user_start.htm}-->
+				<?php if(empty($uid)) { ?>
+					<li class="nav-item"><a class="nav-link nav-cta" href="<?php echo url('user-login');?>"><i class="icon-user"></i> <?php echo lang('login');?></a></li>
+					<!--<li class="nav-item"><a class="nav-link" href="<?php echo url('user-create');?>"><?php echo lang('register');?></a></li>-->
+				<?php } else { ?>
+					<li class="nav-item username"><a class="nav-link" href="<?php echo url('my');?>" aria-label="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的主页"><img class="avatar-1" src="<?php echo $user['avatar_url'];?>" alt="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的头像"> <span class="d-none d-md-inline"><?php echo $user['username'];?></span></a></li>
+					<!-- 管理员 -->
+					<?php if($gid == 1) { ?>
+					<li class="nav-item"><a class="nav-link" href="admin/" title="<?php echo lang('admin_page');?>" aria-label="<?php echo lang('admin_page');?>"><i class="icon-home"></i><span class="d-none d-xl-inline"> <?php echo lang('admin_page');?></span></a></li>
+					<?php } ?>
+					<!--{hook header_nav_admin_page_after.htm}-->
+					<li class="nav-item"><a class="nav-link" href="<?php echo url('user-logout');?>" title="<?php echo lang('logout');?>" aria-label="<?php echo lang('logout');?>"><i class="icon-sign-out"></i></a></li>
+				<?php } ?>
+					<!--{hook header_nav_user_end.htm}-->
+				</ul>
+			</div>
+		</div>
+	</header>
+
+	<?php
+	$rsn_fid   = intval($fid);
+	$rsn_route = isset($route) ? $route : '';
+	?>
+	<!-- 移动端版块快捷条：横滑胶囊，替代被收进抽屉的桌面版块导航（仅 <992px 显示） -->
+	<nav class="rsn-mtabs" aria-label="版块快捷导航">
+		<?php if(function_exists('my_menu_render_mobile_strip')) { echo my_menu_render_mobile_strip(); } else { ?>
+		<a class="rsn-mtab<?php echo ($rsn_route == 'index' && $rsn_fid == 0) ? ' active' : '';?>" href="."><i class="icon-home" aria-hidden="true"></i><span>首页</span></a>
+		<?php } ?>
+		<a class="rsn-mtab<?php echo $rsn_route == 'hot' ? ' active' : '';?>" href="?hot.htm"><i class="icon-fire" aria-hidden="true"></i><span>热门</span></a>
+		<?php foreach($forumlist_show as $_forum) { ?>
+		<a class="rsn-mtab<?php echo (in_array($rsn_route, array('forum', 'thread'), TRUE) && $rsn_fid == $_forum['fid']) ? ' active' : '';?>" href="<?php echo url("forum-$_forum[fid]");?>"><?php echo $_forum['name'];?></a>
+		<?php } ?>
+	</nav>
+
+	<?php
+	// ============================================================
+	// Resonance · 全站三栏：左侧导航栏（宽屏常驻 / 窄屏抽屉）
+	// 版块 + 工具（插件 hook）+ 我的
+	// ============================================================
+	$rsn_brand = $conf['sitename'];
+	if(function_exists('theme_resonance_setting')) {
+		$__ts = theme_resonance_setting();
+		if(!empty($__ts['logo_text'])) $rsn_brand = $__ts['logo_text'];
+	}
+	?>
+	<aside class="rsn-rail" id="rsn-rail" aria-label="站点导航">
+		<div class="rsn-rail-head">
+			<a class="rsn-rail-brand" href=".">
+				<span class="rsn-rail-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5.6 5.4 17.8h13.2z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><circle cx="12" cy="5.6" r="2.15" fill="var(--signal-on-ink,#63d2ba)"/><circle cx="5.4" cy="17.8" r="2.05" fill="currentColor"/><circle cx="18.6" cy="17.8" r="2.05" fill="currentColor"/></svg></span>
+				<span class="rsn-rail-name"><?php echo htmlspecialchars($rsn_brand, ENT_QUOTES);?></span>
+			</a>
+			<button class="rsn-rail-close" type="button" id="rsn-rail-close" aria-label="关闭导航"><i class="icon-times" aria-hidden="true"></i></button>
+		</div>
+		<nav class="rsn-rail-scroll">
+			<a class="rsn-rail-cta" href="<?php echo url('thread-create-'.$fid);?>">
+				<span class="rsn-rail-cta-icon"><i class="icon-pencil" aria-hidden="true"></i></span>
+				<span class="rsn-rail-cta-body"><b>发布新主题</b><small>分享灵感与作品</small></span>
+				<i class="icon-angle-right rsn-rail-cta-arrow" aria-hidden="true"></i>
+			</a>
+			<div class="rsn-rail-section">
+				<div class="rsn-rail-title">版块</div>
+				<ul class="rsn-rail-list">
+					<?php foreach($forumlist_show as $_forum) { ?>
+					<li><a class="rsn-rail-link <?php echo ($rsn_fid == $_forum['fid'] && in_array($rsn_route, array('forum', 'thread'), TRUE)) ? 'active' : '';?>" href="<?php echo url("forum-$_forum[fid]");?>"><i class="icon-folder-o"></i> <?php echo $_forum['name'];?></a></li>
+					<?php } ?>
+				</ul>
+			</div>
+
+			<div class="rsn-rail-section">
+				<div class="rsn-rail-title">工具</div>
+				<ul class="rsn-rail-list rsn-rail-tools">
+					<?php ob_start(); ?>
+					<!--{hook header_nav_rail_end.htm}-->
+					<?php $__rail_tools = ob_get_clean(); echo function_exists('my_menu_filter_rail_tools') ? my_menu_filter_rail_tools($__rail_tools) : $__rail_tools; ?>
+				</ul>
+			</div>
+
+			<div class="rsn-rail-section">
+				<div class="rsn-rail-title">我的</div>
+				<ul class="rsn-rail-list">
+					<?php if(!empty($uid)) { ?>
+					<li><a class="rsn-rail-link" href="<?php echo url('my');?>"><i class="icon-user"></i> 个人中心</a></li>
+					<li><a class="rsn-rail-link" href="<?php echo url('my-thread');?>"><i class="icon-comment"></i> 我的帖子</a></li>
+					<?php if(isset($gid) && $gid == 1) { ?>
+					<li><a class="rsn-rail-link" href="admin/"><i class="icon-home"></i> 后台管理</a></li>
+					<?php } ?>
+					<?php if(function_exists('my_aimusic_setting')) { ?>
+					<li><a class="rsn-rail-link" href="<?php echo url('my-works');?>"><i class="icon-folder-open"></i> 我的创作</a></li>
+					<?php } ?>
+					<?php if(function_exists('my_album_setting')) { ?>
+					<li><a class="rsn-rail-link" href="<?php echo url('my-albums');?>"><i class="icon-headphones"></i> 我的企划</a></li>
+					<?php } ?>
+					<?php if(function_exists('my_checkin_setting')) { ?>
+					<li><a class="rsn-rail-link" href="<?php echo url('checkin');?>"><i class="icon-check"></i> 每日签到</a></li>
+					<?php } ?>
+					<!--{hook header_nav_rail_user_end.htm}-->
+					<li><a class="rsn-rail-link" href="<?php echo url('user-logout');?>"><i class="icon-sign-out"></i> 退出登录</a></li>
+					<?php } else { ?>
+					<li><a class="rsn-rail-link" href="<?php echo url('user-login');?>"><i class="icon-sign-in"></i> 登录</a></li>
+					<li><a class="rsn-rail-link" href="<?php echo url('user-create');?>"><i class="icon-user-plus"></i> 注册</a></li>
+					<!--{hook header_nav_rail_user_end.htm}-->
+					<?php } ?>
+				</ul>
+			</div>
+		</nav>
+	</aside>
+	<div class="rsn-rail-backdrop" id="rsn-rail-backdrop" hidden></div>
+
+	<!--{hook header_nav_end.htm}-->

@@ -1,4 +1,4 @@
-# PHPStan 配置（AIHI.TOP）
+# PHPStan 配置（Xiuno BBS）
 # 运行：php vendor/bin/phpstan analyse
 # 目标：对 Xiuno 核心 / 路由 / 后台 / 插件业务代码做基础静态检查（level 0）。
 #

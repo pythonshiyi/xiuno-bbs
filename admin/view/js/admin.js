@@ -1,5 +1,5 @@
 /*!
- * AIHI.TOP 后台交互 (admin.js)
+ * Xiuno BBS 后台交互 (admin.js)
  * - 移动端侧边栏开合
  * - 危险操作使用 BS5 原生模态确认（渐进增强，原生 confirm 兜底）
  */

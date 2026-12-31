@@ -2,7 +2,14 @@
 <?php echo admin_plugin_head($dir);?>
 <?php
 if(!function_exists('aih')) { function aih($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
-$styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'responses' => 'Responses');
+$styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'responses' => 'Responses', 'anthropic' => 'Anthropic Messages');
+$providers = my_ai_core_providers();
+$provider = isset($setting['provider']) ? $setting['provider'] : 'auto';
+if(!isset($providers[$provider])) $provider = 'auto';
+$view_provider = ($provider === 'auto' || $provider === 'custom') ? my_ai_core_provider($setting) : $provider;
+if(!isset($providers[$view_provider]) || empty($providers[$view_provider]['models'])) $view_provider = 'deepseek';
+$provider_models = isset($providers[$view_provider]['models']) && is_array($providers[$view_provider]['models']) ? $providers[$view_provider]['models'] : array();
+$provider_notes = isset($providers[$provider]['note']) ? $providers[$provider]['note'] : '';
 ?>
 <div class="row">
 	<div class="col-lg-10 mx-auto">
@@ -14,12 +21,25 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 				</p>
 
 				<div class="alert alert-secondary small">
-					当前接口风格识别为：<strong><?php echo my_ai_core_style($setting['api_url'], $setting['api_style']);?></strong>
-					（<code>/responses</code> 或 <code>/chat/completions</code> 会自动识别）。
-					DeepSeek 4.x 为推理模型，若返回内容为空/被截断，请调大「最大输出 token」或保持「思考模式」为关闭。
+					当前接口风格识别为：<strong><?php echo my_ai_core_style($setting['api_url'], $setting['api_style'], $setting['model']);?></strong>
+					（写基地址会自动补全 <code>/chat/completions</code>、<code>/responses</code> 或 <code>/messages</code>）。
+					已适配 DeepSeek 最新版（<code>deepseek-flash</code> = V4.1-Flash、<code>deepseek-v4-pro</code>）：默认开启思考模式，若返回为空/被截断，请调大「最大输出 token」或在下面关闭思考；同时支持 OpenCode Zen/Go、OpenAI、Anthropic、OpenRouter 等第三方服务商。
+					<div class="mt-1" id="provider_note"><?php echo aih($provider_notes);?></div>
 				</div>
 
 				<form action="<?php echo url('plugin-setting-my_ai_core');?>" method="post" id="form">
+					<h5 class="mb-3">服务商与接口</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">服务商预设：</label>
+						<div class="col-sm-9">
+							<select name="provider" id="provider" class="form-control form-select">
+								<?php foreach($providers as $pk => $pv) { ?>
+								<option value="<?php echo aih($pk);?>" <?php echo $provider == $pk ? 'selected' : '';?>><?php echo aih($pv['name']);?></option>
+								<?php } ?>
+							</select>
+							<small class="form-text text-muted">切换预设会自动填入 API 地址 / 接口风格 / 模型名称；API Key 不会改变，保存前可继续手动修改。</small>
+						</div>
+					</div>
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">开启网关：</label>
 						<div class="col-sm-9"><?php echo form_radio_yes_no('enable', $setting['enable']);?></div>
@@ -27,8 +47,8 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">API 地址：</label>
 						<div class="col-sm-9">
-							<input type="text" name="api_url" class="form-control" value="<?php echo aih($setting['api_url']);?>">
-							<small class="text-muted">如 https://ark.cn-beijing.volces.com/api/v3/responses 或 .../chat/completions</small>
+							<input type="text" name="api_url" id="api_url" class="form-control" value="<?php echo aih($setting['api_url']);?>">
+							<small class="text-muted">如 <code>https://api.deepseek.com/chat/completions</code>、<code>https://opencode.ai/inference/openai/v1/chat/completions</code>、<code>https://api.anthropic.com/v1/messages</code></small>
 						</div>
 					</div>
 					<div class="mb-3 row">
@@ -41,14 +61,22 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">模型名称：</label>
 						<div class="col-sm-9">
-							<input type="text" name="model" class="form-control" value="<?php echo aih($setting['model']);?>">
-							<small class="text-muted">如 deepseek-v4-1-flash-260910</small>
+							<div class="input-group">
+								<input type="text" name="model" id="model" class="form-control" list="model_list" value="<?php echo aih($setting['model']);?>">
+								<button type="button" class="btn btn-outline-secondary" id="btn_models" data-loading-text="拉取中...">拉取模型列表</button>
+							</div>
+							<datalist id="model_list">
+								<?php foreach($provider_models as $mid => $mlabel) { ?>
+								<option value="<?php echo aih($mid);?>"><?php echo aih($mlabel);?></option>
+								<?php } ?>
+							</datalist>
+							<small class="text-muted">可输入或从下拉选择。<span id="models_hint">点击「拉取模型列表」可从服务商 /models 接口获取可用模型（需先保存地址与 Key）。</span></small>
 						</div>
 					</div>
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">接口风格：</label>
 						<div class="col-sm-9">
-							<select name="api_style" class="form-control form-select">
+							<select name="api_style" id="api_style" class="form-control form-select">
 								<?php foreach($styles as $k => $v) { ?>
 								<option value="<?php echo $k;?>" <?php echo $setting['api_style'] == $k ? 'selected' : '';?>><?php echo $v;?></option>
 								<?php } ?>
@@ -56,25 +84,51 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 						</div>
 					</div>
 					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">JSON 输出模式：</label>
+						<div class="col-sm-9">
+							<?php echo form_radio_yes_no('json_mode', $setting['json_mode']);?>
+							<small class="form-text text-muted">开启后 <code>my_ai_json()</code> 会附带 <code>response_format={"type":"json_object"}</code>；若第三方网关不支持或返回异常，会自动回退为纯提示词 JSON。</small>
+						</div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">思考与生成参数</h5>
+					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">思考模式：</label>
 						<div class="col-sm-9">
 							<select name="thinking" class="form-control form-select">
-								<option value="disabled" <?php echo $setting['thinking'] == 'disabled' ? 'selected' : '';?>>关闭（推荐，输出稳定、快、省 token）</option>
-								<option value="auto" <?php echo $setting['thinking'] == 'auto' ? 'selected' : '';?>>开启（推理更强，较慢、耗 token）</option>
+								<option value="disabled" <?php echo $setting['thinking'] == 'disabled' ? 'selected' : '';?>>关闭（推荐：输出稳定、快、省 token）</option>
+								<option value="auto" <?php echo $setting['thinking'] == 'auto' ? 'selected' : '';?>>跟随模型默认（DeepSeek V4.1 默认开启思考）</option>
+								<option value="enabled" <?php echo $setting['thinking'] == 'enabled' ? 'selected' : '';?>>强制开启思考（推理更强，较慢、耗 token）</option>
 							</select>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">推理强度：</label>
+						<div class="col-sm-9">
+							<select name="reasoning_effort" class="form-control form-select">
+								<option value="auto" <?php echo $setting['reasoning_effort'] == 'auto' ? 'selected' : '';?>>自动（不指定）</option>
+								<option value="none" <?php echo $setting['reasoning_effort'] == 'none' ? 'selected' : '';?>>none（关闭思考）</option>
+								<option value="low" <?php echo $setting['reasoning_effort'] == 'low' ? 'selected' : '';?>>low（低）</option>
+								<option value="medium" <?php echo $setting['reasoning_effort'] == 'medium' ? 'selected' : '';?>>medium（中）</option>
+								<option value="high" <?php echo $setting['reasoning_effort'] == 'high' ? 'selected' : '';?>>high（高）</option>
+								<option value="max" <?php echo $setting['reasoning_effort'] == 'max' ? 'selected' : '';?>>max（最大）</option>
+							</select>
+							<small class="form-text text-muted">DeepSeek 支持 low / high / max；OpenAI 支持 minimal(low) / low / medium / high；关闭思考时此项忽略。</small>
 						</div>
 					</div>
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">最大输出 token：</label>
 						<div class="col-sm-9">
-							<input type="number" name="max_tokens" class="form-control" min="256" max="65536" value="<?php echo intval($setting['max_tokens']);?>">
-							<small class="text-muted">推理模型建议 4096 以上；开启思考时需更大</small>
+							<input type="number" name="max_tokens" class="form-control" min="256" max="393216" value="<?php echo intval($setting['max_tokens']);?>">
+							<small class="text-muted">DeepSeek V4.1 上下文 1M、最大输出 384K；推理模型建议 4096 以上，开启思考时需更大</small>
 						</div>
 					</div>
 					<div class="mb-3 row">
 						<label class="col-sm-3 col-form-label">Temperature：</label>
 						<div class="col-sm-9">
 							<input type="text" name="temperature" class="form-control" value="<?php echo aih($setting['temperature']);?>">
+							<small class="text-muted">DeepSeek / Claude 思考模式下会忽略或固定为 1；OpenAI 推理模型自动省略</small>
 						</div>
 					</div>
 					<div class="mb-3 row">
@@ -84,10 +138,84 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 						<div class="col-sm-3"><input type="number" name="retry" class="form-control" min="0" max="5" value="<?php echo intval($setting['retry']);?>"></div>
 					</div>
 
+					<hr>
+					<h5 class="mb-3">多模态能力（#29）</h5>
+					<div class="alert alert-secondary small">
+						图片理解复用上面的对话接口（<code>vision_model</code> 留空即用主模型；DeepSeek 使用 <code>deepseek-flash</code> 支持图片理解）；文生图 / 语音合成需填写对应模型与地址（留空地址则按 API 地址推导 <code>.../images/generations</code>、<code>.../audio/speech</code>）。开启后其他插件可调用
+						<code>my_ai_vision()</code> / <code>my_ai_image()</code> / <code>my_ai_tts()</code>。
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">图片理解模型：</label>
+						<div class="col-sm-9"><input type="text" name="vision_model" class="form-control" value="<?php echo aih($setting['vision_model']);?>" placeholder="留空则用主模型，如 deepseek-flash / doubao-1.5-vision-pro"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启文生图：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('image_enable', $setting['image_enable']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">文生图地址：</label>
+						<div class="col-sm-9"><input type="text" name="image_url" class="form-control" value="<?php echo aih($setting['image_url']);?>" placeholder="留空自动推导 .../images/generations"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">文生图模型：</label>
+						<div class="col-sm-9"><input type="text" name="image_model" class="form-control" value="<?php echo aih($setting['image_model']);?>" placeholder="如 gpt-image-1 / doubao-seedream-3-0-t2i-250415"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">默认尺寸：</label>
+						<div class="col-sm-9"><input type="text" name="image_size" class="form-control" value="<?php echo aih($setting['image_size']);?>" placeholder="1024x1024"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启语音合成：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('tts_enable', $setting['tts_enable']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">语音接口地址：</label>
+						<div class="col-sm-9"><input type="text" name="tts_url" class="form-control" value="<?php echo aih($setting['tts_url']);?>" placeholder="留空自动推导 .../audio/speech"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">语音模型：</label>
+						<div class="col-sm-9"><input type="text" name="tts_model" class="form-control" value="<?php echo aih($setting['tts_model']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">音色 / 格式：</label>
+						<div class="col-sm-4"><input type="text" name="tts_voice" class="form-control" value="<?php echo aih($setting['tts_voice']);?>" placeholder="alloy"></div>
+						<div class="col-sm-4"><input type="text" name="tts_format" class="form-control" value="<?php echo aih($setting['tts_format']);?>" placeholder="mp3"></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">成本计价（#30，元 / 每 1000 单位；0 = 不估算）</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">输入 token：</label>
+						<div class="col-sm-3"><input type="text" name="price_in" class="form-control" value="<?php echo aih($setting['price_in']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">输出 token：</label>
+						<div class="col-sm-3"><input type="text" name="price_out" class="form-control" value="<?php echo aih($setting['price_out']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">缓存命中输入价：</label>
+						<div class="col-sm-3"><input type="text" name="price_cache" class="form-control" value="<?php echo aih($setting['price_cache']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">0 表示缓存命中 token 按「输入 token」单价计算</span></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">每张图：</label>
+						<div class="col-sm-3"><input type="text" name="price_image" class="form-control" value="<?php echo aih($setting['price_image']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">每 1K 字符（TTS）：</label>
+						<div class="col-sm-3"><input type="text" name="price_tts" class="form-control" value="<?php echo aih($setting['price_tts']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启调用计量：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('meter_on', $setting['meter_on']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">用量保留天数：</label>
+						<div class="col-sm-3"><input type="number" name="meter_keep_days" class="form-control" min="0" max="3650" value="<?php echo intval($setting['meter_keep_days']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">0 表示永久保留</span></div>
+					</div>
+
 					<div class="mb-3 row mt-4">
 						<div class="col-sm-11 offset-sm-1">
 							<button type="submit" class="btn btn-primary" id="submit" data-loading-text="正在保存...">保存设置</button>
 							<button type="button" class="btn btn-outline-success" id="btn_test" data-loading-text="测试中...">连通性测试</button>
+							<a class="btn btn-outline-secondary" href="<?php echo url('plugin-setting-my_ai_core-usage');?>"><i class="icon-bar-chart"></i> 调用计量与成本</a>
 						</div>
 					</div>
 				</form>
@@ -98,12 +226,41 @@ $styles = array('auto' => '自动识别', 'chat' => 'Chat Completions', 'respons
 <?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
 <script>
 $(function() {
+	var providers = <?php echo xn_json_encode($providers);?>;
+	function showMsg(code, message) {
+		var text = (typeof message === 'string') ? message : (message && message.message ? message.message : JSON.stringify(message));
+		window.MyNotice ? (code == 0 ? MyNotice.success(text) : MyNotice.error(text)) : $.alert(text);
+	}
+	function fillModels(list) {
+		var dl = document.getElementById('model_list');
+		if(!dl) return;
+		dl.innerHTML = '';
+		(list || []).forEach(function(m) {
+			if(!m) return;
+			var o = document.createElement('option');
+			o.value = m;
+			dl.appendChild(o);
+		});
+	}
+	function syncModelOptions(key) {
+		var p = providers[key] || {};
+		fillModels(Object.keys(p.models || {}));
+		$('#provider_note').text(p.note || '');
+	}
+	$('#provider').on('change', function() {
+		var key = this.value, p = providers[key] || {};
+		syncModelOptions(key);
+		if(key === 'auto' || key === 'custom') return;
+		if(p.api_url) $('#api_url').val(p.api_url);
+		if(p.api_style) $('#api_style').val(p.api_style);
+		if(p.model) $('#model').val(p.model);
+	});
 	var jform = $('#form');
 	jform.on('submit', function() {
 		var jsubmit = jform.find('#submit');
 		jsubmit.button('loading');
 		$.xpost(jform.attr('action'), jform.serialize(), function(code, message) {
-			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			showMsg(code, message);
 			jsubmit.button('reset');
 		});
 		return false;
@@ -112,8 +269,24 @@ $(function() {
 		var jbtn = $(this);
 		jbtn.button('loading');
 		$.xpost('<?php echo url('plugin-setting-my_ai_core-test');?>', {}, function(code, message) {
-			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			showMsg(code, message);
 			jbtn.button('reset');
+		});
+	});
+	$('#btn_models').on('click', function() {
+		var jbtn = $(this);
+		jbtn.button('loading');
+		$.xpost('<?php echo url('plugin-setting-my_ai_core-models');?>', {refresh: 1}, function(code, message) {
+			jbtn.button('reset');
+			if(code == 0 && Array.isArray(message)) {
+				fillModels(message);
+				$('#models_hint').text('已获取 ' + message.length + ' 个可用模型，点击模型输入框选择');
+				showMsg(0, '已获取 ' + message.length + ' 个模型');
+			} else if(code == 0) {
+				showMsg(0, '请求成功，但未返回模型列表');
+			} else {
+				showMsg(code, message);
+			}
 		});
 	});
 });

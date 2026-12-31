@@ -1,0 +1,12 @@
+{
+    "name": "社区底层 · 板块 / 标签 / 状态",
+    "brief": "为 AIHI 人类与 AI 进化社区提供主题元数据：类型（讨论/求助/作品/教程/评测/任务/公告）、状态（进行中/已解决/已采纳/已归档）、标签与精华；提供板块筛选、全部版块目录、主题页状态操作与 AI 可读的 boards 目录。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": [],
+    "author": "Xiuno BBS contributors",
+    "author_homepage": "https://aihi.top"
+}

@@ -4,6 +4,6 @@
         <?php
         $my_notice_unread = function_exists('my_notice_unread_count') ? my_notice_unread_count($uid) : 0;
         ?>
-        <span class="badge badge-danger my-notice-badge" style="<?php echo $my_notice_unread > 0 ? '' : 'display:none';?>"><?php echo intval($my_notice_unread);?></span>
+        <span class="badge text-bg-danger my-notice-badge" style="<?php echo $my_notice_unread > 0 ? '' : 'display:none';?>"><?php echo intval($my_notice_unread);?></span>
     </a>
 </li>

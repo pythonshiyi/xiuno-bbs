@@ -1,0 +1,131 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<?php
+if(!function_exists('my_credits_h')) {
+    function my_credits_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }
+}
+$credit_name = isset($setting['credits_name']) ? $setting['credits_name'] : '积分';
+$credit_unit = isset($setting['credits_unit']) ? $setting['credits_unit'] : '分';
+?>
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?php echo url('plugin-setting-my_credits');?>">设置</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?php echo url('plugin-setting-my_credits-list');?>">积分日志</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="<?php echo url('plugin-setting-my_credits-redeem');?>">兑换码</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">生成兑换码</h5>
+                <p class="text-muted small">用户可在「我的积分」页输入兑换码领取<?php echo my_credits_h($credit_name);?>；同一账号同一兑换码仅可兑换一次。</p>
+                <form id="redeem_create_form" class="mb-4">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1"><?php echo my_credits_h($credit_name);?>数额</label>
+                            <input type="number" name="credits" class="form-control form-control-sm" min="1" value="100" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">可领取次数</label>
+                            <input type="number" name="max_uses" class="form-control form-control-sm" min="0" value="1" title="0 表示不限次数">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">有效期（天）</label>
+                            <input type="number" name="expire_days" class="form-control form-control-sm" min="0" value="30" title="0 表示永不过期">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1">备注</label>
+                            <input type="text" name="note" class="form-control form-control-sm" maxlength="100" placeholder="如：开站活动 / 创作者激励">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100" id="redeem_create_btn">生成兑换码</button>
+                        </div>
+                    </div>
+                </form>
+
+                <h5 class="card-title">兑换码列表 <span class="text-muted small fw-normal">共 <?php echo intval($total);?> 个</span></h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle small">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>兑换码</th><th class="text-end">积分</th><th class="text-center">已用 / 上限</th>
+                                <th>过期时间</th><th>备注</th><th class="text-center">状态</th><th class="text-center">操作</th><th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php if(empty($list)) { ?>
+                            <tr><td colspan="9" class="text-center text-muted py-3">暂无兑换码</td></tr>
+                        <?php } else { foreach($list as $r) {
+                            $remaining = intval($r['max_uses']) === 0 ? 999999 : max(0, intval($r['max_uses']) - intval($r['used_count']));
+                            $expired = !empty($r['expire_date']) && intval($r['expire_date']) < time();
+                            $usable = !empty($r['enabled']) && !$expired && $remaining > 0;
+                        ?>
+                            <tr data-id="<?php echo intval($r['id']);?>">
+                                <td class="text-muted"><?php echo intval($r['id']);?></td>
+                                <td><code class="redeem-code"><?php echo my_credits_h($r['code']);?></code></td>
+                                <td class="text-end"><?php echo number_format(intval($r['credits']));?></td>
+                                <td class="text-center"><?php echo intval($r['used_count']);?> / <?php echo intval($r['max_uses']) === 0 ? '∞' : intval($r['max_uses']);?></td>
+                                <td><?php echo !empty($r['expire_date']) ? date('Y-m-d H:i', intval($r['expire_date'])) : '永久';?></td>
+                                <td><?php echo my_credits_h($r['note']);?></td>
+                                <td class="text-center">
+                                    <?php if($usable) { ?><span class="badge bg-success">可用</span>
+                                    <?php } elseif(empty($r['enabled'])) { ?><span class="badge bg-secondary">已停用</span>
+                                    <?php } elseif($expired) { ?><span class="badge bg-warning text-dark">已过期</span>
+                                    <?php } else { ?><span class="badge bg-secondary">已领完</span><?php } ?>
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm redeem-toggle" data-enabled="<?php echo empty($r['enabled']) ? 1 : 0;?>"><?php echo empty($r['enabled']) ? '启用' : '停用';?></button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm redeem-delete">删除</button>
+                                </td>
+                                <td class="text-muted"><?php echo date('Y-m-d H:i', intval($r['create_date']));?></td>
+                            </tr>
+                        <?php }} ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php echo $pagination;?>
+            </div>
+        </div>
+    </div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function () {
+    var endpoint = '<?php echo url('plugin-setting-my_credits-redeem');?>';
+    function showMsg(code, message) {
+        var text = (typeof message === 'string') ? message : ((message && message.message) ? message.message : JSON.stringify(message));
+        window.MyNotice ? (code == 0 ? MyNotice.success(text) : MyNotice.error(text)) : alert(text);
+    }
+    $('#redeem_create_form').on('submit', function () {
+        var btn = $('#redeem_create_btn'); btn.button('loading');
+        $.xpost(endpoint, $(this).serialize() + '&do=create', function (code, message) {
+            btn.button('reset');
+            showMsg(code, message);
+            if(code == 0) setTimeout(function(){ location.reload(); }, 1800);
+        });
+        return false;
+    });
+    $('.redeem-toggle').on('click', function () {
+        var tr = $(this).closest('tr'), id = tr.data('id'), enabled = $(this).data('enabled');
+        $.xpost(endpoint, {do:'toggle', id:id, enabled:enabled}, function (code, message) {
+            showMsg(code, message);
+            if(code == 0) setTimeout(function(){ location.reload(); }, 600);
+        });
+    });
+    $('.redeem-delete').on('click', function () {
+        if(!confirm('确定删除该兑换码？（已兑换记录不受影响）')) return;
+        var tr = $(this).closest('tr'), id = tr.data('id');
+        $.xpost(endpoint, {do:'delete', id:id}, function (code, message) {
+            showMsg(code, message);
+            if(code == 0) tr.fadeOut(200, function(){ $(this).remove(); });
+        });
+    });
+});
+</script>

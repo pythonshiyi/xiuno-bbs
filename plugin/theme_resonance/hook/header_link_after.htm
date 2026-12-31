@@ -15,28 +15,20 @@ $ssr_theme     = in_array($cookie_theme, array('light', 'dark'), TRUE) ? $cookie
 	: (in_array($default_theme, array('light', 'dark'), TRUE) ? $default_theme : 'light');
 
 $logo_type        = isset($theme_setting['logo_type']) ? $theme_setting['logo_type'] : 'text';
-$logo_text        = isset($theme_setting['logo_text']) ? $theme_setting['logo_text'] : 'AiHi.Top';
+$logo_text        = isset($theme_setting['logo_text']) ? $theme_setting['logo_text'] : 'Xiuno BBS';
 $logo_font_size   = theme_resonance_size($theme_setting['logo_font_size'], '1.5rem');
 $logo_font_weight = intval($theme_setting['logo_font_weight']);
-$logo_color_start = theme_resonance_color($theme_setting['logo_text_color_start'], '#4f46e5');
-$logo_color_end   = theme_resonance_color($theme_setting['logo_text_color_end'], '#7c3aed');
 
 // 品牌标记：取字标首字符并大写（CJK 保持不变）
 $logo_initial = function_exists('mb_substr') ? mb_substr($logo_text, 0, 1, 'UTF-8') : substr($logo_text, 0, 1);
 $logo_initial === '' AND $logo_initial = 'A';
 function_exists('mb_strtoupper') AND $logo_initial = mb_strtoupper($logo_initial, 'UTF-8');
-$logo_glow  = theme_resonance_hex2rgba($logo_color_start, 0.45);
-$logo_glow2 = theme_resonance_hex2rgba($logo_color_end, 0.40);
 
-$accent_light   = theme_resonance_color($theme_setting['accent_color_light'], '#6d5dfc');
-$accent_dark    = theme_resonance_color($theme_setting['accent_color_dark'], '#8b7bff');
-$accent2_light  = theme_resonance_color($theme_setting['accent_secondary_light'], '#a855f7');
-$accent2_dark   = theme_resonance_color($theme_setting['accent_secondary_dark'], '#c084fc');
+$accent_light   = theme_resonance_color($theme_setting['accent_color_light'], '#2f4e7a');
+$accent_dark    = theme_resonance_color($theme_setting['accent_color_dark'], '#9db8de');
+$accent2_light  = theme_resonance_color($theme_setting['accent_secondary_light'], '#225951');
+$accent2_dark   = theme_resonance_color($theme_setting['accent_secondary_dark'], '#7fb3a6');
 
-$glow_light = theme_resonance_hex2rgba($accent_light, 0.3);
-$glow_dark  = theme_resonance_hex2rgba($accent_dark, 0.4);
-
-$navbar_style   = isset($theme_setting['navbar_style']) ? $theme_setting['navbar_style'] : 'light';
 $logo_url       = isset($theme_setting['logo_url']) ? $theme_setting['logo_url'] : '';
 $custom_css     = isset($theme_setting['custom_css']) ? $theme_setting['custom_css'] : '';
 $theme_manifest = theme_resonance_manifest();
@@ -54,6 +46,7 @@ if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_b
 <link rel="manifest" href="<?php echo htmlspecialchars($resonance_base . '/?manifest.htm', ENT_QUOTES); ?>">
 <?php } ?>
 <link rel="apple-touch-icon" href="<?php echo htmlspecialchars($resonance_logo, ENT_QUOTES); ?>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231a1815'/%3E%3Cpath d='M16 7 7.5 24h17z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='7' r='3' fill='%2363d2ba'/%3E%3Ccircle cx='7.5' cy='24' r='2.8' fill='%23fff'/%3E%3Ccircle cx='24.5' cy='24' r='2.8' fill='%23fff'/%3E%3C/svg%3E">
 <?php if(!empty($theme_setting['enable_rss'])) { ?>
 <link rel="alternate" type="application/rss+xml" title="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES); ?>" href="<?php echo htmlspecialchars($resonance_base . '/?rss.htm', ENT_QUOTES); ?>">
 <?php } ?>
@@ -83,7 +76,7 @@ if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_b
 	// 用户外观偏好：配色 / 密度 / 字号 / 版心（在首屏前应用，避免闪烁）
 	try {
 		var prefs = JSON.parse(localStorage.getItem('aurora_prefs') || '{}') || {};
-		var palette = ['default','indigo','forest','sunset','ocean','rose'];
+		var palette = ['default','indigo','cinnabar','forest','sunset','ocean','rose'];
 		var density = ['comfortable','compact'];
 		var font    = ['s','m','l','xl'];
 		var width   = ['normal','wide','full'];
@@ -97,8 +90,8 @@ if(!preg_match('#^https?://#i', $resonance_logo)) $resonance_logo = $resonance_b
 	setTimeout(function () { d.classList.remove('no-transition'); }, 50);
 })();
 </script>
-<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <a href="#body" class="skip-to-content" tabindex="0" aria-label="跳过导航，直接进入主要内容">跳过导航，直接进入主要内容</a>
 <?php
 $css_file = 'plugin/theme_resonance/view/css/resonance.min.css';
@@ -109,10 +102,10 @@ $css_url  = theme_resonance_asset_url($css_file);
 <link rel="preload" as="style" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
 <link rel="stylesheet" href="<?php echo htmlspecialchars($css_url, ENT_QUOTES); ?>">
 <style id="resonance-critical">
-:root{--bg-body:#f4f5fb;--bg-header:rgba(255,255,255,.78);--text-main:#22293a;--border-color:rgba(15,23,42,.08)}
-[data-theme="dark"]{--bg-body:#080a12;--bg-header:rgba(12,16,28,.8);--text-main:#d7dceb;--border-color:rgba(255,255,255,.08)}
+:root{--bg-body:#f3f4f6;--bg-header:rgba(255,255,255,.94);--text-main:#2c2923;--text-strong:#1a1815;--border-color:rgba(27,24,20,.12);--accent-primary:#2f4e7a;--on-accent:#fffdf8;--font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","Noto Serif CJK SC","SimSun",Georgia,serif}
+[data-theme="dark"]{--bg-body:#171512;--bg-header:rgba(23,21,18,.94);--text-main:#d9d2c5;--text-strong:#efeae0;--border-color:rgba(239,234,224,.12);--accent-primary:#9db8de;--on-accent:#1a1512}
 html{background:var(--bg-body)}
-body{margin:0;background:var(--bg-body);color:var(--text-main);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg-body);color:var(--text-main);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 header.navbar,.navbar{position:sticky;top:0;z-index:1040;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
 .container{width:100%;max-width:1240px;margin:0 auto;padding:0 22px}
 img{max-width:100%;height:auto}
@@ -122,58 +115,53 @@ img{max-width:100%;height:auto}
 :root {
 	--accent-primary: <?php echo $accent_light; ?>;
 	--accent-secondary: <?php echo $accent2_light; ?>;
-	--accent-glow: <?php echo $glow_light; ?>;
+	--accent-glow: transparent;
 	--grad: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
 }
 [data-theme="dark"] {
 	--accent-primary: <?php echo $accent_dark; ?>;
 	--accent-secondary: <?php echo $accent2_dark; ?>;
-	--accent-glow: <?php echo $glow_dark; ?>;
+	--accent-glow: transparent;
 	--grad: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
 }
 <?php if($logo_type == 'text') { ?>
-/* ===== 文字 Logo：品牌标记（首字母方块）+ 渐变流光字标 ===== */
+/* ===== 文字 Logo：墨印方块 + 宋体字标（静态、无渐变流光） ===== */
 .navbar-brand img, .navbar-brand .logo-2 { display: none !important; }
 .navbar-brand.text-truncate{
-	display: inline-flex; align-items: center; gap: .6rem;
+	display: inline-flex; align-items: center; gap: .55rem;
 	padding-top: 0; padding-bottom: 0; overflow: visible;
 }
 .navbar-brand.text-truncate > .hidden-lg{ display: none !important; }
 
-/* 品牌标记：首字符 */
+/* 品牌标记：朱砂墨印 */
 .navbar-brand.text-truncate::before{
 	content: <?php echo json_encode($logo_initial); ?>;
 	display: inline-flex; align-items: center; justify-content: center;
 	flex: 0 0 auto;
-	width: 34px; height: 34px;
-	font-weight: 800; font-size: 1.05rem; line-height: 1; letter-spacing: 0;
-	color: #fff;
-	background: linear-gradient(135deg, <?php echo $logo_color_start; ?> 0%, <?php echo $logo_color_end; ?> 100%);
-	box-shadow: 0 6px 16px -6px <?php echo $logo_glow; ?>, inset 0 1px 0 rgba(255,255,255,.38);
-	transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+	width: 30px; height: 30px;
+	font-family: var(--font-sans);
+	font-weight: 700; font-size: 1rem; line-height: 1; letter-spacing: 0;
+	color: var(--on-accent);
+	background: var(--accent-primary);
+	border-radius: 4px;
+	box-shadow: none;
+	transition: background-color var(--dur-fast) var(--ease);
 }
 .navbar-brand.text-truncate:hover::before{
-	transform: translateY(-1px);
-	box-shadow: 0 10px 22px -8px <?php echo $logo_glow; ?>, inset 0 1px 0 rgba(255,255,255,.5);
+	background: color-mix(in srgb, var(--accent-primary) 86%, #000);
 }
 
-/* 字标：三色渐变 + 横向流光 + 辉光 */
+/* 字标：宋体、墨色、静态 */
 .navbar-brand.text-truncate::after{
 	content: <?php echo json_encode($logo_text); ?>;
 	display: inline-block; white-space: nowrap;
-	font-weight: <?php echo $logo_font_weight; ?>;
+	font-family: var(--font-serif);
+	font-weight: <?php echo min(700, max(500, $logo_font_weight)); ?>;
 	font-size: <?php echo $logo_font_size; ?>;
-	line-height: 1.15; letter-spacing: -.02em;
-	background-image: linear-gradient(100deg, <?php echo $logo_color_start; ?> 0%, <?php echo $logo_color_end; ?> 45%, <?php echo $logo_color_start; ?> 100%);
-	background-size: 220% auto;
-	-webkit-background-clip: text; background-clip: text;
-	-webkit-text-fill-color: transparent; color: transparent;
-	filter: drop-shadow(0 2px 10px <?php echo $logo_glow; ?>);
-	animation: cyber-logo-sheen 7s linear infinite;
-}
-@keyframes cyber-logo-sheen{ 0%{ background-position: 0% center; } 100%{ background-position: 220% center; } }
-@media (prefers-reduced-motion: reduce){
-	.navbar-brand.text-truncate::after{ animation: none; }
+	line-height: 1.1; letter-spacing: -.01em;
+	color: var(--text-strong);
+	background: none; -webkit-text-fill-color: currentColor;
+	filter: none; animation: none;
 }
 
 /* 移动端底栏复用位置不显示标记 / 字标 */
@@ -183,29 +171,11 @@ img{max-width:100%;height:auto}
 <?php } elseif(!empty($logo_url)) { ?>
 /* 图片 Logo 覆盖（JS 兜底写入，见 theme.js） */
 <?php } ?>
-/* 导航栏风格：glass / dark 为可选，light 使用默认样式 */
-<?php if($navbar_style == 'glass') { ?>
-header.navbar {
-	background-color: rgba(255, 255, 255, 0.8) !important;
-	backdrop-filter: blur(14px) saturate(180%);
-	-webkit-backdrop-filter: blur(14px) saturate(180%);
-	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-[data-theme="dark"] header.navbar {
-	background-color: rgba(20, 20, 22, 0.78) !important;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-<?php } elseif($navbar_style == 'dark') { ?>
-header.navbar {
-	background-color: #1a1a1c !important;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-header.navbar .nav-link, header.navbar .navbar-brand, header.navbar .navbar-toggler { color: #f8f9fa !important; }
-header.navbar .navbar-toggler-icon { filter: invert(1); }
-<?php } ?>
+/* 顶栏风格已统一为纸墨实底细线，旧 glass / dark 预设已移除 */
 <?php if(!empty($custom_css)) { ?>
 /* ===== 站长自定义 CSS ===== */
 <?php echo theme_resonance_css_filter($custom_css); ?>
 
 <?php } ?>
 </style>
+<?php if(function_exists('my_menu_head_assets')) echo my_menu_head_assets(); ?>

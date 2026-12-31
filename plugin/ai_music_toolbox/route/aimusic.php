@@ -22,6 +22,14 @@ $sub    = param(1);
 $uid    = intval(isset($GLOBALS['uid']) ? $GLOBALS['uid'] : 0);
 $gid    = intval(isset($GLOBALS['gid']) ? $GLOBALS['gid'] : 0);
 
+// 复用历史作品：?aimusic.htm&reuse={work_id}
+$reuse_work = NULL;
+$reuse_id = intval(param('reuse', 0));
+if($reuse_id > 0 && $method == 'GET') {
+    $rw = my_aimusic_work_read($reuse_id);
+    if($rw && (intval($rw['uid']) === $uid || !empty($rw['is_public']))) $reuse_work = $rw;
+}
+
 $clean_code = function($s) {
 	if(preg_match('/^```(?:json|markdown|text)?\s*(.*?)\s*```$/s', trim($s), $m)) return $m[1];
 	return $s;
@@ -78,11 +86,13 @@ if($method == 'POST' && $action == 'generate') {
 	}
 	$sse = function($arr) { echo 'data: '.xn_json_encode($arr)."\n\n"; @ob_flush(); @flush(); };
 
-	$call_ai = function($messages, $temp, $max_tokens) use ($uid, $cost, $credits_reserved, $stream, $sse) {
+	$ai_scene = 'aimusic_' . $type;
+	$call_ai = function($messages, $temp, $max_tokens) use ($uid, $cost, $credits_reserved, $stream, $sse, $ai_scene) {
+		$opts = array('temperature'=>$temp, 'max_tokens'=>$max_tokens, 'thinking'=>'disabled', 'scene'=>$ai_scene);
 		if($stream && function_exists('my_ai_chat_stream')) {
-			$r = my_ai_chat_stream($messages, array('temperature'=>$temp, 'max_tokens'=>$max_tokens, 'thinking'=>'disabled'), function($d) use ($sse) { $sse(array('d'=>$d)); });
+			$r = my_ai_chat_stream($messages, $opts, function($d) use ($sse) { $sse(array('d'=>$d)); });
 		} else {
-			$r = my_ai_chat($messages, array('temperature'=>$temp, 'max_tokens'=>$max_tokens, 'thinking'=>'disabled'));
+			$r = my_ai_chat($messages, $opts);
 		}
 		if(empty($r['ok'])) {
 			$credits_reserved && my_credits_update($uid, $cost, 'AI工具箱失败退款', FALSE);
@@ -91,6 +101,10 @@ if($method == 'POST' && $action == 'generate') {
 			message(-1, $msg);
 		}
 		return $r['content'];
+	};
+	// JSON 阶段统一走网关 my_ai_json（JSON 输出模式 + 自动回退 + 场景计量）
+	$call_ai_json = function($messages, $temp, $max_tokens) use ($ai_scene) {
+		return my_ai_json($messages, array('temperature'=>$temp, 'max_tokens'=>$max_tokens, 'thinking'=>'disabled', 'scene'=>$ai_scene));
 	};
 
 	$pub = !empty($setting['plaza_public_default']) ? 1 : 0;
@@ -110,14 +124,20 @@ if($method == 'POST' && $action == 'generate') {
 
 	} elseif($type == 'prompts') {
 		$sys = my_aimusic_prompts_system(trim((string)$setting['prompt_prompts']));
-		$raw = $clean_code($call_ai(array(
+		$res = $call_ai_json(array(
 			array('role'=>'system','content'=>$sys),
 			array('role'=>'user','content'=>$prompt),
-		), $temperature, 1200));
-		$d = function_exists('my_ai_extract_json') ? my_ai_extract_json($raw) : xn_json_decode($raw);
-		if(!is_array($d)) {
-			// 兜底：把模型裸文本当 tags
-			$d = array('tags'=>trim($raw));
+		), $temperature, 1200);
+		if(!empty($res['ok']) && is_array($res['data'])) {
+			$d = $res['data'];
+		} else {
+			// 兜底：若模型返回了裸文本则当 tags；否则报错并退款
+			$raw = (!empty($res['raw']) && is_array($res['raw']) && isset($res['raw']['content'])) ? trim((string)$res['raw']['content']) : '';
+			if($raw === '') {
+				$credits_reserved && my_credits_update($uid, $cost, 'AI工具箱失败退款', FALSE);
+				message(-1, my_aimusic_friendly_error(isset($res['error']) ? $res['error'] : ''));
+			}
+			$d = array('tags'=>$raw);
 		}
 		$content = xn_json_encode($d);
 		$work += array(
@@ -151,21 +171,21 @@ if($method == 'POST' && $action == 'generate') {
 
 	} elseif($type == 'song') {
 		$sys1 = my_aimusic_lyric_system(array(), array(), trim((string)$setting['prompt_lyrics']), TRUE, $inline);
-		$raw1 = $clean_code($call_ai(array(
+		$res1 = $call_ai_json(array(
 			array('role'=>'system','content'=>$sys1),
 			array('role'=>'user','content'=>$prompt),
-		), $temperature, 4096));
-		$d1 = function_exists('my_ai_extract_json') ? my_ai_extract_json($raw1) : xn_json_decode($raw1);
+		), $temperature, 4096);
+		$d1 = (!empty($res1['ok']) && is_array($res1['data'])) ? $res1['data'] : array();
 		if(empty($d1) || empty($d1['lyric'])) {
 			$credits_reserved && my_credits_update($uid, $cost, 'AI工具箱失败退款', FALSE);
+			if(empty($res1['ok'])) message(-1, my_aimusic_friendly_error(isset($res1['error']) ? $res1['error'] : ''));
 			message(-1, '作词段解析失败，请重试');
 		}
-		$raw2 = $clean_code($call_ai(array(
+		$res2 = $call_ai_json(array(
 			array('role'=>'system','content'=>'你是资深音乐制作人，只返回严格 JSON，不要任何多余文字或代码块。'),
 			array('role'=>'user','content'=>my_aimusic_compose_brief($d1['lyric'], isset($d1['style_hint'])?$d1['style_hint']:'', isset($d1['mood_hint'])?$d1['mood_hint']:'')),
-		), $temperature_compose, 1500));
-		$d2 = function_exists('my_ai_extract_json') ? my_ai_extract_json($raw2) : xn_json_decode($raw2);
-		is_array($d2) OR $d2 = array();
+		), $temperature_compose, 1500);
+		$d2 = (!empty($res2['ok']) && is_array($res2['data'])) ? $res2['data'] : array();
 		$d = array(
 			'name'      => isset($d1['name']) ? $d1['name'] : '',
 			'lyric'     => $d1['lyric'],
@@ -202,6 +222,12 @@ if($method == 'POST' && $action == 'generate') {
 	$wid = my_aimusic_work_save($uid, $work);
 	$wid === FALSE AND message(-1, '作品保存失败，请联系管理员');
 	my_aimusic_usage_add($uid, $type, $cost, my_aimusic_multi_strlen($prompt), my_aimusic_multi_strlen($content), 1);
+	// 同步到 AI 内容广场（公开作品）
+	if(!empty($work['is_public'])) {
+		$work['id'] = intval($wid);
+		$work['uid'] = $uid;
+		my_aimusic_hub_sync($work);
+	}
 
 	$payload['work_id']  = intval($wid);
 	$payload['view_url'] = url('aimusic-work-'.$wid);
@@ -231,6 +257,7 @@ if($method == 'POST' && in_array($action, array('work_like','work_fav','work_del
 	}
 	if($action == 'work_delete') {
 		$is_owner OR message(-1, '无权删除');
+		my_aimusic_hub_remove($wid, isset($work['type']) ? $work['type'] : '');
 		my_aimusic_work_delete($wid, $uid);
 		message(0, '已删除');
 	}
@@ -238,6 +265,13 @@ if($method == 'POST' && in_array($action, array('work_like','work_fav','work_del
 		$is_owner OR message(-1, '无权操作');
 		$pub = param('public') ? 1 : 0;
 		my_aimusic_work_set_public($wid, $uid, $pub);
+		if($pub) {
+			$work['is_public'] = 1;
+			$work['uid'] = intval($work['uid']);
+			my_aimusic_hub_sync($work);
+		} else {
+			my_aimusic_hub_remove($wid, isset($work['type']) ? $work['type'] : '');
+		}
 		message(0, $pub ? '已公开到广场' : '已设为私密');
 	}
 }
@@ -282,26 +316,14 @@ if($sub == 'work') {
 	exit;
 }
 
-/* ========================= 作品广场 ========================= */
+/* ========================= 作品广场（已统一到 AI 内容广场枢纽） ========================= */
 if($sub == 'plaza') {
-	empty($setting['plaza_on']) AND message(-1, '作品广场已关闭');
+	// 工具箱自己的广场已收敛到 my_ai_hub 的统一广场，这里做兼容跳转
 	$type = param(2, '');
 	in_array($type, array('lyrics','prompts','polish','song'), TRUE) OR $type = '';
 	$page = max(1, intval(param(3, 1)));
-	$pagesize = 20;
-	$total = my_aimusic_work_plaza_count($type);
-	$list = my_aimusic_work_plaza($page, $pagesize, $type);
-	$wids = array();
-	foreach((array)$list as $w) { $wids[] = intval($w['id']); }
-	$acts = my_aimusic_action_bulk($wids, $uid);
-	$uids = array();
-	foreach((array)$list as $w) { $uids[] = intval($w['uid']); }
-	$users = $uids ? user_read_cache_bulk(array_values(array_unique($uids))) : array();
-	$pagination = pagination(url("aimusic-plaza".($type!==''?'-'.$type:'')."-{page}"), $total, $page, $pagesize);
-	$header['title'] = 'AI 作品广场 - '.$conf['sitename'];
-	$header['mobile_title'] = '作品广场';
-	include _include(APP_PATH.'plugin/ai_music_toolbox/view/htm/work_plaza.htm');
-	exit;
+	$u = url('plaza'.($type !== '' ? '-'.$type : '')).($page > 1 ? '&page='.$page : '');
+	http_location($u);
 }
 
 /* ========================== 工具首页 ========================== */
@@ -311,6 +333,7 @@ $header['description'] = 'AI音乐制作工具箱：歌词生成、风格提示�
 
 $usage = my_aimusic_usage_stats(30);
 $my_count = $uid ? my_aimusic_work_count($uid) : 0;
+$my_recent = $uid ? my_aimusic_work_list($uid, 1, 5) : array();
 $costs = array(
 	'lyrics'=>my_aimusic_cost('lyrics',$setting), 'prompts'=>my_aimusic_cost('prompts',$setting),
 	'polish'=>my_aimusic_cost('polish',$setting), 'song'=>my_aimusic_cost('song',$setting),

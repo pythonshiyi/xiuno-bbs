@@ -17,11 +17,40 @@ $fids = array();
 if(!empty($forumlist_show) && is_array($forumlist_show)) {
 	foreach($forumlist_show as $k => $f) { $fids[] = isset($f['fid']) ? intval($f['fid']) : intval($k); }
 }
-$threads = $fids ? thread_find_by_fids($fids, 1, 200, 'lastpid') : array();
+$threads = $fids ? thread_find_by_fids($fids, 1, 5000, 'lastpid') : array();
 if(is_array($threads)) {
 	foreach($threads as $t) {
 		$mod = !empty($t['last_date']) ? intval($t['last_date']) : intval($t['create_date']);
 		$urls[] = array('loc' => $base . '/' . ltrim(url("thread-$t[tid]"), '/'), 'lastmod' => $mod);
+	}
+}
+// 提示词工坊：入口与全部公开提示词
+if(function_exists('my_ai_prompt_list')) {
+	$urls[] = array('loc' => $base . '/' . ltrim(url('prompts'), '/'), 'lastmod' => 0);
+	$prompt_res = my_ai_prompt_list(array(), 1, 60, 'new');
+	$prompt_all = $prompt_res['list'];
+	$prompt_pages = (int)ceil(intval($prompt_res['total']) / 60);
+	for($pp = 2; $pp <= $prompt_pages; $pp++) {
+		$more = my_ai_prompt_list(array(), $pp, 60, 'new');
+		foreach((array)$more['list'] as $mp) $prompt_all[] = $mp;
+	}
+	foreach((array)$prompt_all as $pp) {
+		$urls[] = array('loc' => $base . '/' . ltrim(url('prompts-'.intval($pp['id'])), '/'), 'lastmod' => intval($pp['updated_at']));
+	}
+}
+// AI 内容广场：公开条目纳入站点地图
+if(function_exists('my_ai_hub_list')) {
+	$hub_items = my_ai_hub_list(array('is_public'=>1), 1, 1000, 'new');
+	foreach((array)$hub_items as $h) {
+		$urls[] = array('loc' => $base . '/' . ltrim(url('plaza-view-'.intval($h['id'])), '/'), 'lastmod' => intval($h['update_date']));
+	}
+}
+// 音乐播放器：音乐墙与公开音乐条目
+if(function_exists('my_music_list')) {
+	$urls[] = array('loc' => $base . '/' . ltrim(url('music'), '/'), 'lastmod' => 0);
+	$mm_items = my_music_list(array('is_public'=>1), 1, 1000, 'new');
+	foreach((array)$mm_items as $m) {
+		$urls[] = array('loc' => $base . '/' . ltrim(url('music-view-'.intval($m['id'])), '/'), 'lastmod' => intval($m['update_date']));
 	}
 }
 

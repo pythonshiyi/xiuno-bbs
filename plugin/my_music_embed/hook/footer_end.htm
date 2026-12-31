@@ -1,0 +1,17 @@
+<?php
+// 仅内容页按需加载：把帖子正文里的音乐链接自动转成播放器卡片
+if(function_exists('my_music_setting')) {
+	$mme_setting = my_music_setting();
+	$mme_route = isset($route) ? $route : '';
+	if(!empty($mme_setting['enable']) && !empty($mme_setting['auto_embed_posts'])
+		&& in_array($mme_route, array('index','forum','thread','post'), TRUE)) {
+		echo '<link rel="stylesheet" href="'.xn_asset('plugin/my_music_embed/view/css/music.css').'">'."\n";
+		echo '<script>window.MY_MUSIC='.xn_json_encode(array(
+			'endpoint' => url('music'),
+			'embed'    => intval($mme_setting['embed_enabled']) ? 1 : 0,
+			'logged'   => intval($uid) > 0 ? 1 : 0,
+		)).';</script>'."\n";
+		echo '<script src="'.xn_asset('plugin/my_music_embed/view/js/music.js').'" defer></script>'."\n";
+	}
+}
+?>

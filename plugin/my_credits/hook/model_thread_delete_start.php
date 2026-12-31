@@ -1,12 +1,16 @@
-// 删除主题时回收作者获得的奖励（主题发布 + 加精 + 置顶）。
-// 回帖奖励由 model_post_delete_start.php 逐条回收，此处不重复处理。
+// 删除主题时回收作者实际获得的主题奖励（按 ref 精确回退）；
+// 加精/置顶奖励保持原有按当前策略回收逻辑。
 $setting = my_credits_setting();
 if(isset($thread['uid']) && $thread['uid'] > 0) {
-    $delta = 0;
-    if($setting['policy_thread'] > 0) $delta -= $setting['policy_thread'];
-    if($setting['policy_digest'] > 0 && !empty($thread['digest'])) $delta -= $setting['policy_digest'];
-    if($setting['policy_top'] > 0 && !empty($thread['top'])) $delta -= $setting['policy_top'];
-    if($delta < 0) {
-        my_credits_update($thread['uid'], $delta, '删除主题及奖励', FALSE);
+    $tid_val = isset($tid) ? intval($tid) : (isset($thread['tid']) ? intval($thread['tid']) : 0);
+    $tlog = ($tid_val > 0 && function_exists('my_credits_log_by_ref')) ? my_credits_log_by_ref('thread_reward:'.$tid_val) : NULL;
+    if(!empty($tlog) && intval($tlog['credits']) > 0) {
+        my_credits_update(intval($thread['uid']), -abs(intval($tlog['credits'])), '删除主题及奖励', FALSE, 'revoke', 'thread_reward_refund:'.$tid_val);
+    }
+    if(isset($setting['policy_digest']) && intval($setting['policy_digest']) > 0 && !empty($thread['digest'])) {
+        my_credits_update(intval($thread['uid']), -abs(intval($setting['policy_digest'])), '删除主题及奖励（精华）', FALSE, 'revoke');
+    }
+    if(isset($setting['policy_top']) && intval($setting['policy_top']) > 0 && !empty($thread['top'])) {
+        my_credits_update(intval($thread['uid']), -abs(intval($setting['policy_top'])), '删除主题及奖励（置顶）', FALSE, 'revoke');
     }
 }

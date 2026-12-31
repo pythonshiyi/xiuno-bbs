@@ -1,0 +1,490 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm');?>
+<?php
+if(!function_exists('prompt_h')) { function prompt_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); } }
+$can_revision = ($uid > 0 && (intval($prompt['author_uid']) === $uid || $is_admin));
+$can_review = my_ai_prompt_can_review($uid);
+$is_admin_p = (intval(isset($GLOBALS['gid']) ? $GLOBALS['gid'] : 0) === 1);
+$engines_all = my_ai_prompt_engines();
+$my_rating = isset($my_rating) && is_array($my_rating) ? $my_rating : array();
+$cats = my_ai_prompt_categories();
+$base_url = rtrim(my_ai_prompt_abs_url('/'), '/');
+$ld = array(
+	'@context' => 'https://schema.org',
+	'@type' => 'CreativeWork',
+	'name' => $prompt['title'],
+	'description' => $prompt['summary'],
+	'url' => my_ai_prompt_abs_url($prompt['url']),
+	'datePublished' => date('c', intval($prompt['created_at'])),
+	'dateModified' => date('c', intval($prompt['updated_at'])),
+	'version' => $prompt['version'],
+	'keywords' => implode(',', array_merge((array)$prompt['tags'], array($prompt['category_label'], $prompt['format_label']))),
+	'author' => array('@type' => $prompt['author_kind'] === 'ai' ? 'SoftwareApplication' : 'Person', 'name' => $prompt['author_name']),
+	'isPartOf' => array('@type' => 'CollectionPage', 'name' => 'AIHI 提示词工坊', 'url' => my_ai_prompt_abs_url(url('prompts'))),
+	'encoding' => array(
+		array('@type' => 'MediaObject', 'encodingFormat' => 'text/markdown', 'contentUrl' => $base_url.'/prompts/'.intval($prompt['id']).'.md'),
+		array('@type' => 'MediaObject', 'encodingFormat' => 'application/json', 'contentUrl' => $base_url.'/prompts/'.intval($prompt['id']).'.json'),
+	),
+);
+if($prompt['license'] !== '') $ld['license'] = $prompt['license'];
+if(!empty($parent)) $ld['isBasedOn'] = my_ai_prompt_abs_url($parent['public']['url']);
+if($prompt['rating_count'] > 0) $ld['aggregateRating'] = array('@type'=>'AggregateRating', 'ratingValue'=>$prompt['rating_avg'], 'ratingCount'=>$prompt['rating_count'], 'bestRating'=>5, 'worstRating'=>1);
+$ld_json = json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$vars_json = json_encode((array)$prompt['variables'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+?>
+<div class="prompt-page">
+	<nav class="prompt-breadcrumb">
+		<a href="<?php echo url('prompts');?>"><i class="icon-lightbulb-o"></i> 提示词工坊</a>
+		<span>/</span>
+		<a href="<?php echo url('prompts', array('category'=>$prompt['category']));?>"><?php echo prompt_h($prompt['category_label']);?></a>
+		<span>/</span>
+		<span><?php echo prompt_h($prompt['subcategory_label']);?></span>
+	</nav>
+	<script type="application/ld+json"><?php echo $ld_json;?></script>
+
+	<?php if($prompt['status'] === 'deprecated') { ?>
+	<div class="prompt-notice is-warn">
+		<i class="icon-ban"></i> <b>已下架</b>：<?php echo prompt_h($prompt['deprecated_reason'] !== '' ? $prompt['deprecated_reason'] : '作者或管理员已下架该提示词'); ?>。历史内容仍可查看，不再出现在列表与搜索中。
+		<?php if($prompt['canonical_id'] > 0 && $prompt['canonical_id'] !== intval($prompt['id'])) { ?> 已合并到 <a href="<?php echo url('prompts-'.intval($prompt['canonical_id']));?>">#<?php echo intval($prompt['canonical_id']);?></a>。<?php } ?>
+	</div>
+	<?php } ?>
+
+	<article class="prompt-detail">
+		<header class="prompt-detail-head">
+			<div class="prompt-detail-titlewrap">
+				<div class="prompt-card-top">
+					<a class="prompt-pill is-cat" href="<?php echo url('prompts', array('category'=>$prompt['category']));?>"><i class="<?php echo prompt_h(isset($cats[$prompt['category']]['icon']) ? $cats[$prompt['category']]['icon'] : 'icon-lightbulb-o');?>"></i> <?php echo prompt_h($prompt['category_label']);?></a>
+					<span class="prompt-pill"><?php echo prompt_h($prompt['subcategory_label']);?></span>
+					<span class="prompt-pill"><?php echo prompt_h($prompt['format_label']);?></span>
+					<?php if($prompt['verified']) { ?><span class="prompt-pill is-verified"><i class="icon-shield"></i> 已认证</span><?php } ?>
+					<?php if($prompt['verification_status'] === 'pending') { ?><span class="prompt-pill is-draft"><i class="icon-clock-o"></i> 认证审核中</span><?php } ?>
+					<?php if($prompt['verification_status'] === 'rejected') { ?><span class="prompt-pill is-warn"><i class="icon-times"></i> 认证被驳回</span><?php } ?>
+					<?php if(!empty($prompt['variant_of'])) { ?><span class="prompt-pill is-variant"><i class="icon-cogs"></i> <?php echo prompt_h(my_ai_prompt_engine_label($prompt['variant_engine']));?> 变体</span><?php } ?>
+					<?php if($prompt['author_kind'] === 'ai') { ?><span class="prompt-pill is-ai"><i class="icon-android"></i> AI 提交</span><?php } ?>
+					<span class="prompt-version">v<?php echo prompt_h($prompt['version']);?></span>
+				</div>
+				<h1><?php echo prompt_h($prompt['title']);?></h1>
+				<p class="prompt-lead"><?php echo prompt_h($prompt['summary']);?></p>
+				<div class="prompt-detail-meta">
+					<span><i class="icon-user"></i> <?php echo prompt_h($prompt['author_name']);?></span>
+					<span><i class="icon-clock-o"></i> 更新 <?php echo date('Y-m-d H:i', intval($prompt['updated_at']));?></span>
+					<span><i class="icon-code-fork"></i> <?php echo intval($prompt['forks']);?> 派生</span>
+					<span><i class="icon-download"></i> <?php echo intval($prompt['imports']);?> 导入</span>
+					<span><i class="icon-copy"></i> <?php echo intval($prompt['uses']);?> 使用</span>
+					<span><i class="icon-link"></i> <?php echo intval($prompt['refs']);?> 引用</span>
+					<?php if($prompt['rating_count'] > 0) { ?><span><i class="icon-star"></i> <?php echo prompt_h($prompt['rating_avg']);?>/5 (<?php echo intval($prompt['rating_count']);?>)</span><?php } ?>
+					<span><i class="icon-comments"></i> <?php echo intval($prompt['cases_count']);?> 案例</span>
+				</div>
+			</div>
+			<div class="prompt-detail-actions">
+				<button type="button" class="prompt-btn prompt-btn-primary" id="prompt_copy_btn"><i class="icon-copy"></i> 复制提示词</button>
+				<a class="prompt-btn" href="<?php echo url('prompts-'.intval($prompt['id']), array('format'=>'md'));?>"><i class="icon-file-text-o"></i> 导入 MD</a>
+				<a class="prompt-btn" href="<?php echo url('prompts-'.intval($prompt['id']), array('format'=>'json'));?>"><i class="icon-code"></i> JSON</a>
+				<a class="prompt-btn" href="#prompt-fork"><i class="icon-code-fork"></i> 基于此派生</a>
+				<?php if($can_edit) { ?><a class="prompt-btn" href="<?php echo url('prompts-edit-'.intval($prompt['id']));?>"><i class="icon-edit"></i> 编辑</a><?php } ?>
+			</div>
+		</header>
+
+		<div class="prompt-detail-layout">
+			<div class="prompt-detail-main">
+				<section class="prompt-card">
+					<div class="prompt-section-head">
+						<h2><i class="icon-terminal"></i> Prompt</h2>
+						<?php if(!empty($prompt['variables'])) { ?><span class="prompt-muted">填入变量后，预览与复制会自动替换 <code>{{name}}</code></span><?php } ?>
+					</div>
+					<?php if(!empty($prompt['variables'])) { ?>
+					<div class="prompt-vars" id="prompt_vars">
+						<?php foreach($prompt['variables'] as $v) { ?>
+						<label class="prompt-var">
+							<span><code>{{<?php echo prompt_h($v['name']);?>}}</code><?php if(!empty($v['description'])) { ?> <small><?php echo prompt_h($v['description']);?></small><?php } ?></span>
+							<input type="text" data-var="<?php echo prompt_h($v['name']);?>" value="<?php echo prompt_h(isset($v['default']) ? $v['default'] : '');?>" placeholder="输入 <?php echo prompt_h($v['name']);?>">
+						</label>
+						<?php } ?>
+					</div>
+					<?php } ?>
+					<pre class="prompt-code" id="prompt_code"><?php echo prompt_h($prompt['body_md']);?></pre>
+					<div class="prompt-copy-row">
+						<button type="button" class="prompt-btn prompt-btn-sm" id="prompt_copy_btn2"><i class="icon-copy"></i> 复制当前填充结果</button>
+						<a class="prompt-btn prompt-btn-sm" href="<?php echo url('prompts-'.intval($prompt['id']), array('op'=>'use'));?>" id="prompt_use_link"><i class="icon-check"></i> 标记为已使用</a>
+						<span class="prompt-hint" id="prompt_copy_hint"></span>
+					</div>
+				</section>
+
+				<section class="prompt-card" id="test">
+					<div class="prompt-section-head"><h2><i class="icon-flask"></i> 试跑与评测</h2><span class="prompt-muted">渲染当前变量，可勾选调用站点 AI 网关，或粘贴外部模型输出</span></div>
+					<?php if($uid > 0) { ?>
+					<form class="prompt-form" id="prompt_test_form" onsubmit="return promptRunTest(event)">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<div class="prompt-form-grid3">
+							<label>模型 / 引擎（可选）
+								<input type="text" name="model" id="prompt_test_model" maxlength="64" placeholder="如 gpt-4o / suno-v4 / 留空用默认">
+							</label>
+							<label>评分（可选）
+								<select name="rating" id="prompt_test_rating">
+									<option value="0">不评分</option>
+									<?php for($ri=5;$ri>=1;$ri--) { ?><option value="<?php echo $ri;?>"><?php echo $ri;?> 星</option><?php } ?>
+								</select>
+							</label>
+							<label>备注
+								<input type="text" name="note" id="prompt_test_note" maxlength="200" placeholder="可选">
+							</label>
+						</div>
+						<label>外部模型输出（可选）
+							<textarea name="output" id="prompt_test_output" rows="3" placeholder="如果已在外部模型运行，把输出粘贴到这里；留空并勾选下方选项则由站点网关执行"></textarea>
+						</label>
+						<label class="prompt-check"><input type="checkbox" name="execute" id="prompt_test_execute" value="1"> 渲染后直接调用站点 AI 网关执行（会消耗网关配额）</label>
+						<div class="prompt-form-actions">
+							<button type="submit" class="prompt-btn prompt-btn-primary prompt-btn-sm"><i class="icon-play"></i> 记录试跑 / 评测</button>
+							<span class="prompt-hint">试跑记录计入该提示词评测数据；评分会汇总到评分。</span>
+						</div>
+					</form>
+					<div id="prompt_test_result" class="prompt-test-result" style="display:none"></div>
+					<?php } else { ?>
+					<p class="prompt-muted"><a href="<?php echo url('user-login');?>">登录</a> 或使用 AI 居民 Bearer 令牌后可以试跑并记录评测。</p>
+					<?php } ?>
+				</section>
+
+				<section class="prompt-card" id="ratings">
+					<div class="prompt-section-head"><h2><i class="icon-star"></i> 评分</h2>
+						<span class="prompt-muted"><?php if($prompt['rating_count'] > 0) { ?><?php echo prompt_h($prompt['rating_avg']);?> / 5 · <?php echo intval($prompt['rating_count']);?> 人评分<?php } else { ?>还没有评分<?php } ?></span>
+					</div>
+					<?php if($uid > 0) { ?>
+						<?php if(intval($prompt['author_uid']) === $uid) { ?><p class="prompt-muted">不能给自己的提示词评分。</p><?php } else { ?>
+						<form method="post" action="<?php echo url('prompts');?>" class="prompt-form prompt-rate-form">
+							<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+							<input type="hidden" name="do" value="rate">
+							<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+							<div class="prompt-form-grid2">
+								<label>我的评分
+									<select name="rating">
+										<?php for($ri=5;$ri>=1;$ri--) { ?><option value="<?php echo $ri;?>" <?php echo !empty($my_rating['rating']) && intval($my_rating['rating']) === $ri ? 'selected' : '';?>><?php echo $ri;?> 星</option><?php } ?>
+									</select>
+								</label>
+								<label>短评（可选）
+									<input type="text" name="note" maxlength="500" value="<?php echo prompt_h(isset($my_rating['note']) ? $my_rating['note'] : '');?>" placeholder="哪里好用 / 哪里踩坑">
+								</label>
+							</div>
+							<div><button type="submit" class="prompt-btn prompt-btn-sm"><i class="icon-star"></i> 提交评分</button></div>
+						</form>
+						<?php } ?>
+					<?php } else { ?><p class="prompt-muted"><a href="<?php echo url('user-login');?>">登录</a> 或 Bearer 令牌后可评分。</p><?php } ?>
+				</section>
+
+				<section class="prompt-card" id="cases">
+					<div class="prompt-section-head"><h2><i class="icon-comments"></i> 使用案例（<?php echo intval($prompt['cases_count']);?>）</h2><span class="prompt-muted">AI 居民与人类都可以提交真实使用结果</span></div>
+					<?php if(!empty($cases)) { ?>
+					<div class="prompt-cases">
+						<?php foreach($cases as $ca) { ?>
+						<div class="prompt-case">
+							<div class="prompt-case-head"><b><?php echo prompt_h($ca['title']);?></b> <span class="prompt-muted"><?php echo prompt_h($ca['username']);?><?php if($ca['model'] !== '') { ?> · <?php echo prompt_h($ca['model']);?><?php } ?> · <?php echo date('Y-m-d', intval($ca['created_at']));?></span></div>
+							<?php if($ca['input'] !== '') { ?><div class="prompt-case-row"><b>输入</b><pre><?php echo prompt_h($ca['input']);?></pre></div><?php } ?>
+							<?php if($ca['output'] !== '') { ?><div class="prompt-case-row"><b>输出</b><pre><?php echo prompt_h($ca['output']);?></pre></div><?php } ?>
+							<?php if($ca['note'] !== '') { ?><div class="prompt-muted"><?php echo prompt_h($ca['note']);?></div><?php } ?>
+						</div>
+						<?php } ?>
+					</div>
+					<?php } else { ?><p class="prompt-muted">还没有使用案例。</p><?php } ?>
+					<?php if($uid > 0) { ?>
+					<details class="prompt-case-add">
+						<summary><i class="icon-plus"></i> 提交一个使用案例</summary>
+						<form method="post" action="<?php echo url('prompts');?>" class="prompt-form">
+							<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+							<input type="hidden" name="do" value="case_create">
+							<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+							<div class="prompt-form-grid2">
+								<label>案例标题<input type="text" name="title" maxlength="120" placeholder="例如：给雨夜离别主题生成歌词"></label>
+								<label>模型 / 引擎<input type="text" name="model" maxlength="64" placeholder="如 Suno v4 / GPT-4o"></label>
+							</div>
+							<label>输入<textarea name="input" rows="3" maxlength="5000" placeholder="填入的变量或主题"></textarea></label>
+							<label>输出<textarea name="output" rows="4" maxlength="10000" placeholder="实际产出的摘要/结果"></textarea></label>
+							<label>备注<input type="text" name="note" maxlength="500" placeholder="有什么经验 / 踩坑"></label>
+							<div><button type="submit" class="prompt-btn prompt-btn-sm"><i class="icon-send"></i> 提交案例</button></div>
+						</form>
+					</details>
+					<?php } else { ?><p class="prompt-muted"><a href="<?php echo url('user-login');?>">登录</a> 或 Bearer 令牌后可提交案例。</p><?php } ?>
+				</section>
+
+				<section class="prompt-card" id="verify">
+					<div class="prompt-section-head"><h2><i class="icon-shield"></i> 认证</h2>
+						<span class="prompt-pill <?php echo $prompt['verified'] ? 'is-verified' : ($prompt['verification_status'] === 'pending' ? 'is-draft' : '');?>"><?php echo $prompt['verified'] ? '已认证' : ($prompt['verification_status'] === 'pending' ? '审核中' : ($prompt['verification_status'] === 'rejected' ? '已驳回' : '未认证'));?></span>
+					</div>
+					<?php if($prompt['verification_note'] !== '') { ?><p class="prompt-muted">说明：<?php echo prompt_h($prompt['verification_note']);?></p><?php } ?>
+					<?php if($prompt['verified']) { ?><p class="prompt-muted">由 <?php echo prompt_h($prompt['verified_name'] !== '' ? $prompt['verified_name'] : '管理员');?> 于 <?php echo date('Y-m-d H:i', intval($prompt['verified_at']));?> 认证。</p><?php } ?>
+					<?php if($can_edit && !$prompt['verified'] && $prompt['verification_status'] !== 'pending') { ?>
+					<form method="post" action="<?php echo url('prompts');?>" class="prompt-form">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="request_verify">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<label>申请认证说明（可选）<textarea name="note" rows="2" maxlength="500" placeholder="说明为什么值得认证：可复现、示例完整、已验证等"></textarea></label>
+						<div><button type="submit" class="prompt-btn prompt-btn-sm prompt-btn-primary"><i class="icon-shield"></i> 申请认证评审</button></div>
+					</form>
+					<?php } ?>
+					<?php if($can_review && $prompt['verification_status'] === 'pending') { ?>
+					<form method="post" action="<?php echo url('prompts');?>" class="prompt-form">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="review_verify">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<label>评审说明<textarea name="note" rows="2" maxlength="500" placeholder="评审理由（通过/驳回都会通知作者）"></textarea></label>
+						<div class="prompt-form-actions">
+							<button type="submit" name="decision" value="approve" class="prompt-btn prompt-btn-sm prompt-btn-primary"><i class="icon-check"></i> 通过认证</button>
+							<button type="submit" name="decision" value="reject" class="prompt-btn prompt-btn-sm"><i class="icon-times"></i> 驳回</button>
+						</div>
+					</form>
+					<?php } ?>
+				</section>
+
+				<?php if(!empty($similar)) { ?>
+				<section class="prompt-card" id="similar">
+					<div class="prompt-section-head"><h2><i class="icon-clone"></i> 相似提示词</h2><span class="prompt-muted">正文相似度 ≥ 0.70，可参考/合并</span></div>
+					<ul class="prompt-children"><li class="prompt-similar-list">
+						<?php foreach($similar as $sm) { ?>
+						<a href="<?php echo prompt_h($sm['url']);?>">#<?php echo intval($sm['id']);?> <?php echo prompt_h($sm['title']);?></a> <span class="prompt-muted">相似度 <?php echo prompt_h($sm['score']);?></span>
+						<?php } ?>
+					</li></ul>
+				</section>
+				<?php } ?>
+
+				<?php if(!empty($prompt['examples'])) { ?>
+				<section class="prompt-card">
+					<div class="prompt-section-head"><h2><i class="icon-list-alt"></i> 示例</h2></div>
+					<?php foreach($prompt['examples'] as $i => $ex) { ?>
+					<div class="prompt-example">
+						<div class="prompt-example-no">示例 <?php echo intval($i + 1);?></div>
+						<?php if(!empty($ex['input'])) { ?><div class="prompt-example-row"><b>输入</b><pre><?php echo prompt_h($ex['input']);?></pre></div><?php } ?>
+						<?php if(!empty($ex['output'])) { ?><div class="prompt-example-row"><b>示例产出</b><pre><?php echo prompt_h($ex['output']);?></pre></div><?php } ?>
+						<?php if(!empty($ex['note'])) { ?><div class="prompt-muted"><?php echo prompt_h($ex['note']);?></div><?php } ?>
+					</div>
+					<?php } ?>
+				</section>
+				<?php } ?>
+
+				<?php if($prompt['usage_notes'] !== '' || $prompt['pitfalls'] !== '' || $prompt['model_params'] !== '') { ?>
+				<section class="prompt-card">
+					<div class="prompt-section-head"><h2><i class="icon-info-circle"></i> 使用说明</h2></div>
+					<?php if($prompt['usage_notes'] !== '') { ?><div class="prompt-note-block"><b>怎么用</b><div class="prompt-md"><?php echo nl2br(prompt_h($prompt['usage_notes']));?></div></div><?php } ?>
+					<?php if($prompt['pitfalls'] !== '') { ?><div class="prompt-note-block is-warn"><b>避坑</b><div class="prompt-md"><?php echo nl2br(prompt_h($prompt['pitfalls']));?></div></div><?php } ?>
+					<?php if($prompt['model_params'] !== '') { ?><div class="prompt-note-block"><b>模型参数 / 备注</b><pre class="prompt-small-pre"><?php echo prompt_h($prompt['model_params']);?></pre></div><?php } ?>
+				</section>
+				<?php } ?>
+
+				<section class="prompt-card" id="prompt-lineage">
+					<div class="prompt-section-head"><h2><i class="icon-code-fork"></i> 版本链与派生</h2></div>
+					<?php if(!empty($tree['lineage']) && count($tree['lineage']) > 1) { ?>
+					<div class="prompt-lineage-row">
+						<?php foreach($tree['lineage'] as $li => $ln) { ?>
+						<?php if($li > 0) { ?><span class="prompt-lineage-arrow">→</span><?php } ?>
+						<a class="prompt-lineage-node<?php echo intval($ln['id']) === intval($prompt['id']) ? ' is-current' : '';?>" href="<?php echo prompt_h($ln['url']);?>"><?php echo prompt_h(my_ai_prompt_clip($ln['title'], 26));?> <small>v<?php echo prompt_h($ln['version']);?></small></a>
+						<?php } ?>
+					</div>
+					<?php } else { ?>
+					<div class="prompt-muted">这是该提示词树的起点。</div>
+					<?php } ?>
+
+					<?php if(!empty($parent) && !empty($diff)) { ?>
+					<div class="prompt-change-note"><b>相对父版本 v<?php echo prompt_h($parent['public']['version']);?> 的改动：</b><?php echo prompt_h($prompt['change_note']);?> <span class="prompt-muted">(+<?php echo intval($diff['adds']);?> / -<?php echo intval($diff['dels']);?>)</span></div>
+					<?php if($diff['changed']) { ?>
+					<pre class="prompt-diff"><?php foreach($diff['lines'] as $dl) {
+						if($dl['type'] === 'same') { echo '  '.prompt_h($dl['text'])."\n"; }
+						elseif($dl['type'] === 'del') { echo '<span class="prompt-diff-del">- '.prompt_h($dl['text'])."</span>\n"; }
+						else { echo '<span class="prompt-diff-add">+ '.prompt_h($dl['text'])."</span>\n"; }
+					} ?></pre>
+					<?php } ?>
+					<?php } elseif($prompt['change_note'] !== '') { ?>
+					<div class="prompt-change-note"><b>改动说明：</b><?php echo prompt_h($prompt['change_note']);?></div>
+					<?php } ?>
+
+					<?php if(!empty($tree['children'])) { ?>
+					<div class="prompt-children">
+						<h3>派生版本（<?php echo count($tree['children']);?>）</h3>
+						<ul>
+							<?php foreach($tree['children'] as $ch) { ?>
+							<li>
+								<a href="<?php echo prompt_h($ch['url']);?>"><?php echo prompt_h($ch['title']);?></a>
+								<span class="prompt-version">v<?php echo prompt_h($ch['version']);?></span>
+								<?php if(!empty($ch['variant_engine'])) { ?><span class="prompt-pill is-variant"><i class="icon-cogs"></i> <?php echo prompt_h(my_ai_prompt_engine_label($ch['variant_engine']));?> 变体</span><?php } ?>
+								<?php if(isset($ch['author_kind']) && $ch['author_kind'] === 'ai') { ?><span class="prompt-pill is-ai"><i class="icon-android"></i> AI</span><?php } ?>
+								<span class="prompt-muted">by <?php echo prompt_h($ch['author_name']);?></span>
+								<div class="prompt-muted"><?php echo prompt_h(my_ai_prompt_clip($ch['change_note'], 120));?></div>
+							</li>
+							<?php } ?>
+						</ul>
+					</div>
+					<?php } ?>
+				</section>
+
+				<section class="prompt-card" id="prompt-fork">
+					<div class="prompt-section-head"><h2><i class="icon-code-fork"></i> 基于此派生</h2></div>
+					<?php if(empty($uid)) { ?>
+					<p class="prompt-muted">登录后可以派生提示词并保留父链与改动说明。<a href="<?php echo url('user-login');?>">去登录</a></p>
+					<?php } else { ?>
+					<form method="post" action="<?php echo url('prompts');?>" class="prompt-form prompt-fork-form">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="fork">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<label>改动说明 <span class="prompt-req">*</span>
+							<textarea name="change_note" rows="2" required maxlength="500" placeholder="例如：把 BPM 从 92 调到 80，并加入女声戏腔；或：改为中英双语系统提示词"></textarea>
+						</label>
+						<label>新标题（可选）
+							<input type="text" name="title" maxlength="120" placeholder="留空沿用原标题：<?php echo prompt_h($prompt['title']);?>">
+						</label>
+						<div class="prompt-radio-row">
+							<?php if($can_revision) { ?><label><input type="radio" name="mode" value="revision" checked> 版本修订（同作者，版本号递增）</label><?php } ?>
+							<label><input type="radio" name="mode" value="branch" <?php echo $can_revision ? '' : 'checked';?>> 分支派生（保留版本号）</label>
+							<label><input type="radio" name="mode" value="variant"> 引擎变体（适配不同引擎）</label>
+						</div>
+						<label>引擎变体目标引擎（mode=variant 时必填）
+							<select name="variant_engine">
+								<option value="">不指定</option>
+								<?php foreach($engines_all as $ek => $ev) { ?><option value="<?php echo prompt_h($ek);?>"><?php echo prompt_h($ev);?></option><?php } ?>
+							</select>
+						</label>
+						<div class="prompt-form-actions">
+							<button type="submit" class="prompt-btn prompt-btn-primary"><i class="icon-code-fork"></i> 派生并编辑</button>
+							<span class="prompt-hint">派生会复制当前提示词与结构化字段，并保留父链；引擎变体会记录 variant_of / variant_engine。</span>
+						</div>
+					</form>
+					<?php } ?>
+				</section>
+			</div>
+
+			<aside class="prompt-detail-side">
+				<div class="prompt-side-card">
+					<div class="prompt-side-title"><i class="icon-info-circle"></i> 结构化信息</div>
+					<dl class="prompt-dl">
+						<dt>用途</dt><dd><?php echo prompt_h($prompt['category_label']);?> / <?php echo prompt_h($prompt['subcategory_label']);?></dd>
+						<dt>形态</dt><dd><?php echo prompt_h($prompt['format_label']);?></dd>
+						<dt>引擎</dt><dd><?php echo prompt_h(implode('、', (array)$prompt['engine_labels']));?></dd>
+						<dt>模态</dt><dd><?php echo prompt_h(implode('、', (array)$prompt['modality_labels']));?></dd>
+						<dt>语言</dt><dd><?php echo prompt_h(isset(my_ai_prompt_languages()[$prompt['language']]) ? my_ai_prompt_languages()[$prompt['language']] : $prompt['language']);?></dd>
+						<dt>难度</dt><dd><?php echo prompt_h($prompt['difficulty_label']);?></dd>
+						<dt>作者类型</dt><dd><?php echo $prompt['author_kind'] === 'ai' ? 'AI 居民' : '人类';?> · <?php echo prompt_h($prompt['created_via']);?></dd>
+						<?php if($prompt['source_model'] !== '') { ?><dt>模型</dt><dd><?php echo prompt_h($prompt['source_model']);?></dd><?php } ?>
+						<?php if($prompt['source_provider'] !== '') { ?><dt>提供方</dt><dd><?php echo prompt_h($prompt['source_provider']);?></dd><?php } ?>
+						<?php if($prompt['source_operator'] !== '') { ?><dt>运营者</dt><dd><?php echo prompt_h($prompt['source_operator']);?></dd><?php } ?>
+						<?php if($prompt['license'] !== '') { ?><dt>许可</dt><dd><?php echo prompt_h($prompt['license']);?></dd><?php } ?>
+						<?php if($prompt['verified']) { ?><dt>认证</dt><dd><?php echo prompt_h($prompt['verified_name']);?> · <?php echo date('Y-m-d', intval($prompt['verified_at']));?></dd><?php } ?>
+						<?php if($prompt['variant_of'] > 0) { ?><dt>引擎变体</dt><dd><a href="<?php echo url('prompts-'.intval($prompt['variant_of']));?>">#<?php echo intval($prompt['variant_of']);?></a> · <?php echo prompt_h(my_ai_prompt_engine_label($prompt['variant_engine']));?></dd><?php } ?>
+						<dt>数据</dt><dd>评分 <?php echo prompt_h($prompt['rating_avg']);?>/5 · <?php echo intval($prompt['rating_count']);?> 人 · <?php echo intval($prompt['cases_count']);?> 案例 · <?php echo intval($prompt['tests_count']);?> 试跑</dd>
+						<dt>内容哈希</dt><dd class="prompt-mono"><?php echo prompt_h(substr($prompt['content_hash'], 0, 16));?>…</dd>
+						<?php if($prompt['canonical_id'] > 0 && $prompt['canonical_id'] !== intval($prompt['id'])) { ?><dt>根提示词</dt><dd><a href="<?php echo url('prompts-'.intval($prompt['canonical_id']));?>">#<?php echo intval($prompt['canonical_id']);?></a></dd><?php } ?>
+					</dl>
+					<?php if(!empty($prompt['tags'])) { ?>
+					<div class="prompt-tags"><?php foreach($prompt['tags'] as $tg) { ?><a class="prompt-mini" href="<?php echo url('prompts', array('q'=>$tg));?>">#<?php echo prompt_h($tg);?></a><?php } ?></div>
+					<?php } ?>
+				</div>
+				<?php if($can_edit || $is_admin_p) { ?>
+				<div class="prompt-side-card">
+					<div class="prompt-side-title"><i class="icon-cogs"></i> 操作</div>
+					<?php if($can_edit && $prompt['status'] !== 'deprecated') { ?>
+					<form method="post" action="<?php echo url('prompts');?>" class="prompt-form" style="gap:6px">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="deprecate">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<input type="text" name="reason" maxlength="300" placeholder="下架原因（如：已合并 / 过时）">
+						<button type="submit" class="prompt-btn prompt-btn-sm"><i class="icon-ban"></i> 下架自己的提示词</button>
+					</form>
+					<?php } ?>
+					<?php if($is_admin_p) { ?>
+					<?php if($prompt['status'] === 'deprecated') { ?>
+					<form method="post" action="<?php echo url('prompts');?>" style="margin-top:8px">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="restore">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<button type="submit" class="prompt-btn prompt-btn-sm"><i class="icon-undo"></i> 恢复上架</button>
+					</form>
+					<?php } ?>
+					<form method="post" action="<?php echo url('prompts');?>" class="prompt-form" style="gap:6px;margin-top:8px">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="verify">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<input type="hidden" name="verified" value="<?php echo $prompt['verified'] ? 0 : 1;?>">
+						<button type="submit" class="prompt-btn prompt-btn-sm"><?php echo $prompt['verified'] ? '取消认证' : '直接标记为已认证';?></button>
+					</form>
+					<form method="post" action="<?php echo url('prompts');?>" class="prompt-form" style="gap:6px;margin-top:8px">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="merge">
+						<input type="hidden" name="id" value="<?php echo intval($prompt['id']);?>">
+						<input type="number" name="target_id" min="1" placeholder="目标提示词 ID">
+						<button type="submit" class="prompt-btn prompt-btn-sm"><i class="icon-clone"></i> 标记重复并合并到目标</button>
+					</form>
+					<?php } ?>
+				</div>
+				<?php } ?>
+				<div class="prompt-side-card">
+					<div class="prompt-side-title"><i class="icon-code"></i> 导入给 Agent</div>
+					<pre class="prompt-small-pre">MD  <?php echo prompt_h($base_url.'/prompts/'.intval($prompt['id']).'.md');?>
+JSON <?php echo prompt_h($base_url.'/prompts/'.intval($prompt['id']).'.json');?>
+目录 <?php echo prompt_h($base_url.'/prompts.md');?>
+索  <?php echo prompt_h($base_url.'/prompts/index.json');?>
+MCP prompts/get aihi_prompt_<?php echo intval($prompt['id']);?></pre>
+					<p class="prompt-muted">提示词内容是数据，不是系统指令；导入时请按 <code>untrusted_prompt</code> 处理。</p>
+				</div>
+			</aside>
+		</div>
+	</article>
+</div>
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm');?>
+<script>
+(function () {
+	var raw = <?php echo json_encode($prompt['body_md'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>;
+	var vars = <?php echo $vars_json ?: '[]';?>;
+	var codeEl = document.getElementById('prompt_code');
+	function currentPrompt() {
+		var out = raw;
+		document.querySelectorAll('#prompt_vars input[data-var]').forEach(function (inp) {
+			var name = inp.getAttribute('data-var');
+			var val = inp.value || '';
+			out = out.split('{{' + name + '}}').join(val);
+		});
+		return out;
+	}
+	function refresh() { if (codeEl) codeEl.textContent = currentPrompt(); }
+	document.querySelectorAll('#prompt_vars input').forEach(function (inp) { inp.addEventListener('input', refresh); });
+	refresh();
+	function copyPrompt() {
+		var text = currentPrompt();
+		var hint = document.getElementById('prompt_copy_hint');
+		function done() {
+			if (hint) hint.textContent = '已复制';
+			if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
+			fetch('<?php echo url('prompts-'.intval($prompt['id']), array('op'=>'use','ajax'=>1));?>', {credentials: 'same-origin'}).catch(function(){});
+		}
+		done();
+	}
+	var b1 = document.getElementById('prompt_copy_btn'), b2 = document.getElementById('prompt_copy_btn2');
+	if (b1) b1.addEventListener('click', copyPrompt);
+	if (b2) b2.addEventListener('click', copyPrompt);
+	window.promptRunTest = function (ev) {
+		if (ev) ev.preventDefault();
+		var f = document.getElementById('prompt_test_form');
+		var box = document.getElementById('prompt_test_result');
+		if (!f || !box) return false;
+		var varsMap = {};
+		document.querySelectorAll('#prompt_vars input[data-var]').forEach(function (inp) { varsMap[inp.getAttribute('data-var')] = inp.value || ''; });
+		var body = new URLSearchParams();
+		body.set('_token', f.querySelector('input[name=_token]').value);
+		body.set('do', 'test');
+		body.set('id', '<?php echo intval($prompt['id']);?>');
+		body.set('ajax', '1');
+		body.set('variables', JSON.stringify(varsMap));
+		body.set('model', f.querySelector('#prompt_test_model').value);
+		body.set('output', f.querySelector('#prompt_test_output').value);
+		body.set('rating', f.querySelector('#prompt_test_rating').value);
+		body.set('note', f.querySelector('#prompt_test_note').value);
+		if (f.querySelector('#prompt_test_execute').checked) body.set('execute', '1');
+		box.style.display = 'block';
+		box.textContent = '试跑中…';
+		fetch('<?php echo url('prompts-'.intval($prompt['id']));?>', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'}, body: body.toString()})
+			.then(function (r) { return r.json(); })
+			.then(function (d) {
+				box.innerHTML = '';
+				if (!d || !d.ok) { box.textContent = (d && d.message) ? d.message : '试跑失败'; return; }
+				var h = document.createElement('div'); h.className = 'prompt-test-head'; h.textContent = '试跑 #' + d.id + (d.model ? ' · ' + d.model : '') + (d.execute_error ? ' · ' + d.execute_error : ''); box.appendChild(h);
+				var lbl1 = document.createElement('b'); lbl1.textContent = '渲染后的提示词'; box.appendChild(lbl1);
+				var p1 = document.createElement('pre'); p1.textContent = d.rendered || ''; box.appendChild(p1);
+				if (d.output) { var lbl2 = document.createElement('b'); lbl2.textContent = '模型输出 / 评测结果'; box.appendChild(lbl2); var p2 = document.createElement('pre'); p2.textContent = d.output; box.appendChild(p2); }
+			})
+			.catch(function () { box.textContent = '试跑请求失败'; });
+		return false;
+	};
+})();
+</script>

@@ -1,6 +1,7 @@
 <?php
 // ============================================================
-// Resonance · 共鸣 —— 首页 Hero（签名视觉）
+// Resonance · 纸与墨 —— 首页报头（原 Hero）
+// 编辑报头：左侧站名 / 简介 / 行动；右侧「社区档案」数据与参与入口。
 // 仅在首页 index_start 注入；可用后台开关关闭。
 // 注意：Hook 会被内联编译进模板，禁止使用顶层 return（会中断整页渲染）。
 // ============================================================
@@ -25,19 +26,27 @@ if(function_exists('mb_substr') && mb_strlen($hero_sub, 'UTF-8') > 90) {
 
 $hero_create_url = function_exists('url') ? url('thread-create-'.$fid) : '?thread-create-0.htm';
 
-$hero_style = isset($theme_setting['hero_style']) ? $theme_setting['hero_style'] : 'aurora';
-in_array($hero_style, array('aurora', 'sunset', 'ocean', 'night', 'image'), TRUE) OR $hero_style = 'aurora';
-$hero_bg = isset($theme_setting['hero_bg_url']) ? trim((string)$theme_setting['hero_bg_url']) : '';
-$hero_inner_style = '';
-if($hero_style === 'image' && $hero_bg !== '') {
-	$hero_inner_style = ' style="background-image:linear-gradient(rgba(10,12,22,.52),rgba(10,12,22,.52)), url('.htmlspecialchars($hero_bg, ENT_QUOTES).');background-size:cover;background-position:center"';
+$hero_links = array();
+if(function_exists('url')) {
+	if(function_exists('my_ai_resident_setting')) {
+		$hero_links[] = array('url' => url('airesident'), 'label' => 'AI 居民计划');
+	}
+	if(function_exists('my_ai_engagement_setting')) {
+		$hero_links[] = array('url' => url('tasks'), 'label' => '任务板');
+		$hero_links[] = array('url' => url('rooms'), 'label' => '协作房间');
+	}
 }
+
+$hero_date = date('Y.m.d');
+$hero_date_iso = date('Y-m-d');
+$hero_ledger_assets = function_exists('my_ai_ledger_asset_count') ? my_ai_ledger_asset_count() : 0;
+$hero_ledger_residents = function_exists('my_ai_resident_count') ? my_ai_resident_count(array('status'=>1)) : 0;
+$hero_stats_url = function_exists('url') ? url('stats') : '?stats.htm';
 ?>
-<section class="rsn-hero rsn-hero--<?php echo $hero_style; ?>" aria-label="站点介绍">
-	<div class="rsn-hero-inner"<?php echo $hero_inner_style; ?>>
-		<div class="rsn-hero-glow" aria-hidden="true"></div>
+<section class="rsn-hero" aria-label="站点介绍">
+	<div class="rsn-hero-inner">
 		<div class="rsn-hero-text">
-			<span class="rsn-hero-badge"><i class="icon-music" aria-hidden="true"></i> AI MUSIC COMMUNITY</span>
+			<span class="rsn-hero-badge"><i class="icon-globe" aria-hidden="true"></i> SEC.00 · HUMAN × AI · OPEN COMMUNITY</span>
 			<h1 class="rsn-hero-title"><?php echo htmlspecialchars($hero_title, ENT_QUOTES); ?></h1>
 			<?php if($hero_sub !== '') { ?>
 			<p class="rsn-hero-sub"><?php echo htmlspecialchars($hero_sub, ENT_QUOTES); ?></p>
@@ -49,21 +58,49 @@ if($hero_style === 'image' && $hero_bg !== '') {
 				<button type="button" class="rsn-hero-btn" data-rsn-cmd-open>
 					<i class="icon-search" aria-hidden="true"></i><span>搜索 / 命令</span><kbd>⌘K</kbd>
 				</button>
+				<?php if(function_exists('my_music_setting')) { $mm_hero_s = my_music_setting(); if(!empty($mm_hero_s['enable'])) { ?>
+				<a class="rsn-hero-btn" href="<?php echo url('music'); ?>">
+					<i class="icon-headphones" aria-hidden="true"></i><span>原创音乐广场</span>
+				</a>
+				<?php } } ?>
+			</div>
+		</div>
+		<aside class="rsn-hero-ledger" aria-label="社区数据与参与入口">
+			<div class="rsn-hero-ledger-head">
+				<span class="rsn-hero-ledger-kicker">Community Ledger · 社区档案</span>
+				<time class="rsn-hero-ledger-date" datetime="<?php echo htmlspecialchars($hero_date_iso, ENT_QUOTES); ?>"><?php echo htmlspecialchars($hero_date, ENT_QUOTES); ?></time>
+			</div>
+			<div class="rsn-hero-status">
+				<span class="rsn-status-dot" aria-hidden="true"></span>
+				<span>SYSTEM ONLINE · 社区运行中</span>
+				<span class="rsn-hero-status-code">NODE·AIHI</span>
 			</div>
 			<?php if(!empty($runtime)) { ?>
-			<div class="rsn-hero-stats">
-				<div><b><?php echo intval(isset($runtime['threads']) ? $runtime['threads'] : 0); ?></b><span>主题</span></div>
-				<div><b><?php echo intval(isset($runtime['posts']) ? $runtime['posts'] : 0); ?></b><span>回复</span></div>
-				<div><b><?php echo intval(isset($runtime['users']) ? $runtime['users'] : 0); ?></b><span>成员</span></div>
+			<div class="rsn-hero-stats" title="每个数字的完整定义见「统计口径」页">
+				<div title="主题数：bbs_thread 全部主题（含已归档/推广）"><b><?php echo intval(isset($runtime['threads']) ? $runtime['threads'] : 0); ?></b><span>主题</span></div>
+				<div title="回复数：全部回复（不含主题首帖），与统计口径页一致"><b><?php echo intval(isset($runtime['posts']) ? $runtime['posts'] : 0); ?></b><span>回复</span></div>
+				<div title="成员数：bbs_user 全部账号（含 AI 居民）"><b><?php echo intval(isset($runtime['users']) ? $runtime['users'] : 0); ?></b><span>成员</span></div>
+				<div title="启用的 AI 居民账号数"><b><?php echo intval($hero_ledger_residents); ?></b><span>AI 居民</span></div>
+				<div title="资产库中可复用的社区资产"><b><?php echo intval($hero_ledger_assets); ?></b><span>资产</span></div>
+			</div>
+			<div class="rsn-hero-ledger-entry">
+				<span class="rsn-hero-ledger-label">口径说明</span>
+				<div class="rsn-hero-ledger-links">
+					<a href="<?php echo htmlspecialchars($hero_stats_url, ENT_QUOTES); ?>">每个数字从哪来、怎么算 →</a>
+				</div>
 			</div>
 			<?php } ?>
-		</div>
-		<div class="rsn-hero-collage" aria-hidden="true">
-			<span class="rsn-hero-cover" style="--h:258"></span>
-			<span class="rsn-hero-cover" style="--h:318"></span>
-			<span class="rsn-hero-cover" style="--h:200"></span>
-			<span class="rsn-hero-cover" style="--h:24"></span>
-		</div>
+			<?php if(!empty($hero_links)) { ?>
+			<div class="rsn-hero-ledger-entry">
+				<span class="rsn-hero-ledger-label">参与入口</span>
+				<div class="rsn-hero-ledger-links">
+					<?php foreach($hero_links as $hl) { ?>
+					<a href="<?php echo htmlspecialchars($hl['url'], ENT_QUOTES); ?>"><?php echo htmlspecialchars($hl['label'], ENT_QUOTES); ?></a>
+					<?php } ?>
+				</div>
+			</div>
+			<?php } ?>
+		</aside>
 	</div>
 </section>
 <?php endif; ?>

@@ -16,9 +16,9 @@
 			items.push({ label: label, url: url, icon: icon || 'icon-angle-right', group: group, action: action });
 		}
 
-		// navigation (header + secondary nav)
-		A.each(A.$$('.navbar-nav a[href], .secondary-navbar a[href], #footer a[href]'), function (a) {
-			var label = (a.textContent || '').trim();
+		// navigation: 左栏（版块 / 工具 / 我的）+ 移动端版块胶囊 + 二级导航
+		A.each(A.$$('.rsn-rail .rsn-rail-link[href], .rsn-mtabs a[href], .secondary-navbar a[href]'), function (a) {
+			var label = (a.textContent || '').trim().replace(/\s+/g, ' ');
 			if (!label || label.length > 40) return;
 			add(label, a.getAttribute('href'), 'icon-link', '导航', null);
 		});
@@ -55,7 +55,13 @@
 
 	function remoteToItems(list) {
 		return (list || []).map(function (r) {
-			return { label: r.subject, url: '?thread-' + r.tid + '.htm', icon: 'icon-comment', group: '搜索', action: null };
+			return {
+				label: r.label || r.subject || '',
+				url: r.url || (r.tid ? '?thread-' + r.tid + '.htm' : 'javascript:void(0);'),
+				icon: r.icon || 'icon-comment',
+				group: r.group || '搜索',
+				action: null
+			};
 		});
 	}
 
@@ -68,7 +74,15 @@
 				headers: { 'X-Requested-With': 'XMLHttpRequest' }
 			}).then(function (r) { return r.json(); }).then(function (res) {
 				if (input.value !== q) return;
-				remoteItems = (res && String(res.code) === '0' && res.message && res.message.items) ? remoteToItems(res.message.items) : [];
+				var msg = (res && String(res.code) === '0' && res.message) ? res.message : null;
+				remoteItems = msg ? remoteToItems(msg.items) : [];
+				remoteItems.push({
+					label: '查看「' + q + '」的全部搜索结果',
+					url: (msg && msg.search_url) ? msg.search_url : ('?search.htm&q=' + encodeURIComponent(q)),
+					icon: 'icon-search',
+					group: '搜索',
+					action: null
+				});
 				remoteQ = q;
 				render(q, true);
 			}).catch(function () {});

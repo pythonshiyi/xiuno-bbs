@@ -1,0 +1,10 @@
+{
+    "name": "全站聚合搜索",
+    "brief": "聚合搜索论坛主题、AI 内容广场、原创音乐与用户；支持关键词高亮、分类筛选、分页，并接入 ⌘K 命令面板。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": [],
+    "dependencies": []
+}

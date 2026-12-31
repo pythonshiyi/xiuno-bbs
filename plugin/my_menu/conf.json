@@ -1,0 +1,12 @@
+{
+    "name": "全站菜单中枢 · Menu",
+    "brief": "统一管理全站菜单位置、条目顺序与样式：顶部主导航（首页 / 内容广场 / 提示词工坊，第三位为提示词工坊）、移动端快捷条；提供菜单注册与渲染 API，其他插件可按菜单位置扩展；后台支持 JSON 覆盖条目。",
+    "version": "1.0.0",
+    "bbs_version": "4.0",
+    "installed": 1,
+    "enable": 1,
+    "hooks_rank": {},
+    "dependencies": [],
+    "author": "AIHI Community",
+    "author_homepage": "https://aihi.top"
+}

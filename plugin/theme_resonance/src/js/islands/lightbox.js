@@ -62,8 +62,8 @@
 		A.on(document, 'keydown', function (e) {
 			if (!overlay || overlay.hidden) return;
 			if (e.key === 'Escape') close();
-			else if (e.key === 'ArrowLeft') step(-1);
-			else if (e.key === 'ArrowRight') step(1);
+			else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+			else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
 			else if (e.key === '+' || e.key === '=') imgEl.classList.add('is-zoomed');
 			else if (e.key === '-') imgEl.classList.remove('is-zoomed');
 			else if (e.key === 'Tab') { e.preventDefault(); focusTrap(e.shiftKey); }
@@ -156,6 +156,10 @@
 		overlay.hidden = true;
 		document.documentElement.classList.remove('rsn-lb-open');
 		imgEl.removeAttribute('src');
+		// 清除可能残留的飞入动画内联样式
+		imgEl.style.transform = '';
+		imgEl.style.transition = '';
+		imgEl.style.opacity = '';
 		if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
 	}
 	function step(d) { if (list.length < 2) return; idx = (idx + d + list.length) % list.length; render(); }

@@ -32,6 +32,22 @@ function cron_prewarm_cache() {
 	// hook model_cron_prewarm_end.php
 }
 
+// 清理过期的 KV / MySQL 缓存行（访客未再次访问的过期键不会自动消失）
+function cron_cleanup_expired_meta() {
+	global $db, $conf, $time;
+	if(empty($db)) return 0;
+	$now = intval($time ? $time : time());
+	$tp = $db->tablepre;
+	$n = 0;
+	$r = @db_exec("DELETE FROM `{$tp}kv` WHERE `expiry`>0 AND `expiry`<{$now}");
+	if($r) $n += intval($r);
+	if(!empty($conf['cache']['type']) && in_array($conf['cache']['type'], array('mysql', 'pdo_mysql'), TRUE)) {
+		$r = @db_exec("DELETE FROM `{$tp}cache` WHERE `expiry`>0 AND `expiry`<{$now}");
+		if($r) $n += intval($r);
+	}
+	return $n;
+}
+
 // 计划任务
 function cron_run($force = 0) {
 	// hook model_cron_run_start.php
@@ -77,6 +93,9 @@ function cron_run($force = 0) {
 		if($lock === NULL) {
 			cache_set('cron_lock_2', 1, 10); // 设置 10 秒超时
 			
+			// 每日按实际数据校准全站计数，修复可能的历史漂移
+			if(function_exists('runtime_recount')) runtime_recount();
+			
 			// 每日统计清 0
 			runtime_set('todayposts', 0);
 			runtime_set('todaythreads', 0);
@@ -92,6 +111,8 @@ function cron_run($force = 0) {
 			
 			// 清理过期的队列数据
 			queue_gc();
+			// 清理过期的 KV / MySQL 缓存行
+			if(function_exists('cron_cleanup_expired_meta')) cron_cleanup_expired_meta();
 			
 			// 清理过期后台审计日志（保留 90 天）；仅当函数已加载时执行
 			if(function_exists('admin_operate_log_gc')) {

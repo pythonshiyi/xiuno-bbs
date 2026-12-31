@@ -20,7 +20,13 @@
 			document.cookie = 'theme=' + theme + '; path=/; max-age=31536000; SameSite=Lax';
 		}
 		updateUI(theme);
+		syncThemeColor(theme);
 		setTimeout(function () { html.classList.remove('no-transition'); }, 50);
+	}
+
+	function syncThemeColor(theme) {
+		var color = theme === 'dark' ? '#0b0d12' : '#f4f5f8';
+		A.each(A.$$('meta[name="theme-color"]'), function (m) { m.setAttribute('content', color); });
 	}
 
 	function updateUI(theme) {
@@ -39,6 +45,7 @@
 	A.island('theme', {
 		mount: function (root) {
 			updateUI(currentTheme());
+			syncThemeColor(currentTheme());
 
 			A.each(A.$$('#theme-toggle, #theme-fab', root), function (btn) {
 				if (btn.getAttribute('data-rsn-bound')) return;

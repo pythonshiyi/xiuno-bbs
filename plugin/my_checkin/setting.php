@@ -31,7 +31,14 @@ if($action == 'setting') {
 		'credits_max'    => $credits_max,
 		'streak_days'    => max(0, min(3650, intval(param('streak_days', 0)))),
 		'streak_credits' => max(0, min(100000, intval(param('streak_credits', 0)))),
+		'streak_tiers'   => '',
 	);
+	$raw_tiers = (string)param('streak_tiers', '', FALSE);
+	$tmp = array('streak_tiers' => $raw_tiers);
+	$tiers = function_exists('my_checkin_parse_tiers') ? my_checkin_parse_tiers($tmp) : array();
+	$parts = array();
+	foreach($tiers as $d=>$c) { $parts[] = intval($d).':'.intval($c); }
+	$setting['streak_tiers'] = implode(',', $parts);
 
 	kv_set('my_checkin_setting', $setting);
 	message(0, '设置保存成功');

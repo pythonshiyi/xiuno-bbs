@@ -23,6 +23,11 @@ $conf = (@include APP_PATH.'conf/conf.php') OR exit('<script>window.location="in
 !isset($conf['update_views_delay']) AND $conf['update_views_delay'] = 1; // 兼容旧配置：默认启用浏览量延迟落库
 $conf['version'] = '4.0.7';		// 定义版本号！避免手工修改 conf/conf.php
 
+// 兼容 nginx 内部 rewrite 的稳定地址（如 /prompts/5.md -> /index.php?prompts-5.htm&format=md）
+if(!empty($_SERVER['QUERY_STRING']) && isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '?') === FALSE) {
+	$_SERVER['REQUEST_URI'] = '/?'.$_SERVER['QUERY_STRING'];
+}
+
 // 转换为绝对路径，防止被包含时出错。
 substr($conf['log_path'], 0, 2) == './' AND $conf['log_path'] = APP_PATH.$conf['log_path']; 
 substr($conf['tmp_path'], 0, 2) == './' AND $conf['tmp_path'] = APP_PATH.$conf['tmp_path']; 

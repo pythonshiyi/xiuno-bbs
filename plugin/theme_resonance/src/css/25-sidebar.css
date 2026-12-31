@@ -3,14 +3,21 @@
    全部基于主题令牌，深浅色自适应；插件侧栏请复用 .side-* 组件，避免各自写内联样式。 */
 
 /* 注意：Bootstrap 的 .d-lg-block 会以 display:block !important 覆盖 display:flex，
-   因此这里必须用 !important 才能让 flex+gap 生效（侧栏列同时带有 d-lg-block）。 */
+   因此宽屏下必须用 !important 才能让 flex+gap 生效（侧栏列同时带有 d-lg-block）。
+   窄屏必须保持隐藏：模板上的 .d-none 不能被这里的 display 覆盖，否则侧栏会堆到正文下方。 */
 .aside{
-	display:flex !important; flex-direction:column; gap:16px; padding:2px;
+	flex-direction:column; gap:16px; padding:2px;
 	position:sticky; top:calc(var(--header-h) + 16px);
 	align-self:flex-start; height:auto;
 	max-height:calc(100vh - var(--header-h) - 28px);
 	overflow-y:auto; overflow-x:hidden;
 	scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;
+}
+@media (min-width:992px){
+	.aside{ display:flex !important; }
+}
+@media (max-width:991.98px){
+	main#body .row > .aside{ display:none !important; }
 }
 .aside::-webkit-scrollbar{ width:6px; }
 .aside::-webkit-scrollbar-thumb{ background:var(--border-strong); }

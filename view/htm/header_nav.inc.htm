@@ -7,8 +7,8 @@
 			
 			<!--{hook header_nav_logo_before.htm}-->
 			
-			<a class="navbar-brand text-truncate" href="<?php echo $header['mobile_link'];?>">
-				<img src="<?php echo $conf['logo_mobile_url'];?>" class="logo-2">
+			<a class="navbar-brand text-truncate" href="<?php echo $header['mobile_link'];?>" aria-label="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?>">
+				<img src="<?php echo $conf['logo_mobile_url'];?>" class="logo-2" alt="<?php echo htmlspecialchars($conf['sitename'], ENT_QUOTES);?>">
 				<?php if($header['mobile_title']) { ?>
 					<span class="hidden-lg"><?php echo $header['mobile_title'];?></span>
 				<?php } ?>
@@ -46,7 +46,7 @@
 					<li class="nav-item"><a class="nav-link nav-cta" href="<?php echo url('user-login');?>"><i class="icon-user"></i> <?php echo lang('login');?></a></li>
 					<!--<li class="nav-item"><a class="nav-link" href="<?php echo url('user-create');?>"><?php echo lang('register');?></a></li>-->
 				<?php } else { ?>
-					<li class="nav-item username"><a class="nav-link" href="<?php echo url('my');?>"><img class="avatar-1" src="<?php echo $user['avatar_url'];?>"> <span class="d-none d-md-inline"><?php echo $user['username'];?></span></a></li>
+					<li class="nav-item username"><a class="nav-link" href="<?php echo url('my');?>" aria-label="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的主页"><img class="avatar-1" src="<?php echo $user['avatar_url'];?>" alt="<?php echo htmlspecialchars($user['username'], ENT_QUOTES);?> 的头像"> <span class="d-none d-md-inline"><?php echo $user['username'];?></span></a></li>
 					<!-- 管理员 -->
 					<?php if($gid == 1) { ?>
 					<li class="nav-item"><a class="nav-link" href="admin/" title="<?php echo lang('admin_page');?>" aria-label="<?php echo lang('admin_page');?>"><i class="icon-home"></i><span class="d-none d-xl-inline"> <?php echo lang('admin_page');?></span></a></li>

@@ -1,0 +1,129 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+<?php echo admin_plugin_head($dir);?>
+<?php
+if(!function_exists('hub_sh')) { function hub_sh($s) { return htmlspecialchars((string)$s, ENT_QUOTES); } }
+?>
+<div class="row">
+	<div class="col-lg-10 mx-auto">
+		<div class="card">
+			<div class="card-body">
+				<h4 class="card-title">AI 内容广场 · 中枢设置</h4>
+				<p class="text-muted small mb-3">
+					广场是全站 AI 内容的统一展示与互动底层。工具插件通过
+					<code>my_ai_hub_publish()</code> 把产出推送进来；此处配置展示、互动与热度规则。
+				</p>
+				<div class="mb-3">
+					<a class="btn btn-outline-secondary btn-sm" href="<?php echo url('plugin-setting-my_ai_hub-items');?>"><i class="icon-list-ul"></i> 条目管理 / 精选</a>
+				</div>
+
+				<form action="<?php echo url('plugin-setting-my_ai_hub');?>" method="post" id="form">
+					<h5 class="mb-3">基本设置</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启广场：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('enable', $setting['enable']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">每页数量：</label>
+						<div class="col-sm-3"><input type="number" name="per_page" class="form-control" min="4" max="60" value="<?php echo intval($setting['per_page']);?>"></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">互动与评论</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">开启评论：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('comments_on', $setting['comments_on']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">评论需登录：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('comments_need_login', $setting['comments_need_login']);?></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">输出合规：</label>
+						<div class="col-sm-9"><?php echo form_radio_yes_no('moderate_output', $setting['moderate_output']);?>
+							<small class="text-muted d-block">复用「AI巡逻卫士」关键词拦截评论</small>
+						</div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">额外屏蔽词：</label>
+						<div class="col-sm-9"><textarea name="block_words" class="form-control" rows="2" placeholder="每行一个或逗号分隔"><?php echo hub_sh($setting['block_words']);?></textarea></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">积分联动：</label>
+						<div class="col-sm-3"><input type="number" name="credits_like" class="form-control" min="0" value="<?php echo intval($setting['credits_like']);?>" title="被点赞奖励"></div>
+						<div class="col-sm-3"><input type="number" name="credits_fav" class="form-control" min="0" value="<?php echo intval($setting['credits_fav']);?>" title="被收藏奖励"></div>
+						<div class="col-sm-3"><input type="number" name="credits_comment" class="form-control" min="0" value="<?php echo intval($setting['credits_comment']);?>" title="被评论奖励"></div>
+					</div>
+					<div class="mb-3 row">
+						<div class="col-sm-3"></div>
+						<div class="col-sm-9"><small class="text-muted">依次为：被点赞 / 被收藏 / 被评论 时作者的积分奖励（0=不发放）</small></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">每日积分上限：</label>
+						<div class="col-sm-3"><input type="number" name="credits_daily_cap" class="form-control" min="0" value="<?php echo intval($setting['credits_daily_cap']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">单用户每日从广场互动获得的积分上限（0=不限）</span></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">精选奖励：</label>
+						<div class="col-sm-3"><input type="number" name="feature_reward" class="form-control" min="0" value="<?php echo intval($setting['feature_reward']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">作品首次被设为「精选」时奖励创作者积分（同一作品仅一次，0=不奖励）</span></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">发布到论坛版块：</label>
+						<div class="col-sm-3"><input type="number" name="forum_fid" class="form-control" min="0" value="<?php echo intval($setting['forum_fid']);?>"></div>
+						<div class="col-sm-6 d-flex align-items-center"><span class="text-muted small">填写目标版块 fid（0 = 关闭「发布到论坛」按钮）</span></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">热度算法（热门排序）</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">浏览权重：</label>
+						<div class="col-sm-3"><input type="number" name="hot_views" class="form-control" min="0" value="<?php echo intval($setting['hot_views']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">点赞权重：</label>
+						<div class="col-sm-3"><input type="number" name="hot_likes" class="form-control" min="0" value="<?php echo intval($setting['hot_likes']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">收藏权重：</label>
+						<div class="col-sm-3"><input type="number" name="hot_favs" class="form-control" min="0" value="<?php echo intval($setting['hot_favs']);?>"></div>
+						<label class="col-sm-3 col-form-label text-end">评论权重：</label>
+						<div class="col-sm-3"><input type="number" name="hot_comments" class="form-control" min="0" value="<?php echo intval($setting['hot_comments']);?>"></div>
+					</div>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">候选窗口（天）：</label>
+						<div class="col-sm-3"><input type="number" name="hot_window_days" class="form-control" min="1" value="<?php echo intval($setting['hot_window_days']);?>"></div>
+					</div>
+
+					<hr>
+					<h5 class="mb-3">类型注册表（高级）</h5>
+					<div class="mb-3 row">
+						<label class="col-sm-3 col-form-label">自定义类型：</label>
+						<div class="col-sm-9">
+							<textarea name="type_registry" class="form-control" rows="4" placeholder='可选 JSON，如 {"video":{"name":"视频","icon":"icon-video-camera","color":"#0ea5e9"}}'><?php echo hub_sh($setting['type_registry']);?></textarea>
+							<small class="text-muted d-block">用于覆盖内置类型名称/图标/颜色，或新增工具类型。</small>
+						</div>
+					</div>
+
+					<div class="mb-3 row mt-4">
+						<div class="col-sm-11 offset-sm-1">
+							<button type="submit" class="btn btn-primary" id="submit" data-loading-text="正在保存...">保存设置</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>
+<script>
+$(function() {
+	var jform = $('#form');
+	jform.on('submit', function() {
+		var jsubmit = jform.find('#submit');
+		jsubmit.button('loading');
+		$.xpost(jform.attr('action'), jform.serialize(), function(code, message) {
+			window.MyNotice ? (code == 0 ? MyNotice.success(message) : MyNotice.error(message)) : $.alert(message);
+			jsubmit.button('reset');
+		});
+		return false;
+	});
+});
+</script>

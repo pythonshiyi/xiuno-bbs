@@ -11,9 +11,6 @@
 	function addCover(li) {
 		if (li.getAttribute('data-rsn-cover')) return;
 		var tid = parseInt(li.getAttribute('data-tid') || '0', 10) || 0;
-		var subj = li.querySelector('.subject');
-		var m = subj ? (subj.textContent || '').match(/[\u4e00-\u9fa5A-Za-z0-9]/) : null;
-		var mark = m ? m[0] : '♪';
 		var hue = (tid * 47) % 360;
 
 		var cover = A.el('div', 'thread-cover');

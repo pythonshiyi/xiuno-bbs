@@ -102,6 +102,20 @@
 		if (window.MyNotice) MyNotice.success('已复制备选标签');
 	});
 
+	/* 复用历史作品：自动切到对应标签并填入原提示词 */
+	if (TB.reuse && TB.reuse.type) {
+		var reuseMap = { lyrics: '#lyrics_form', prompts: '#prompts_form', polish: '#polish_form', song: '#song_form' };
+		var reuseSel = reuseMap[TB.reuse.type];
+		if (reuseSel) {
+			var $ri = $(reuseSel).find('[name=prompt]');
+			if ($ri.length && TB.reuse.input) $ri.val(TB.reuse.input);
+			var $rt = $('.tb-switch a[href="#' + TB.reuse.type + '_tab"]');
+			if ($rt.length && window.bootstrap && window.bootstrap.Tab) {
+				window.bootstrap.Tab.getOrCreateInstance($rt[0]).show();
+			}
+		}
+	}
+
 	/* ---------------- Hash 定位 ---------------- */
 	$(function () {
 		var hash = window.location.hash;
@@ -153,7 +167,7 @@
 		var safe = esc(content).replace(/\n/g, '<br>');
 		var footer = '<br><br><hr><div class="alert alert-light border shadow-sm mt-4" style="border-left:4px solid #007bff !important;">' +
 			'<h6 class="alert-heading font-weight-bold"><i class="icon-copyright"></i> 版权声明</h6>' +
-			'<p class="mb-1 small">本作品由作者 <span class="text-primary font-weight-bold">' + esc(USERNAME) + '</span> 使用 <a href="http://aihi.top" class="alert-link" target="_blank">aihi.top AI工具</a> 生成发布。</p>' +
+			'<p class="mb-1 small">本作品由作者 <span class="text-primary font-weight-bold">' + esc(USERNAME) + '</span> 使用本站 AI 工具生成发布。</p>' +
 			'<p class="mb-0 small text-muted">用户消耗积分生成的作品，其完整版权归属于生成者本人。</p></div>';
 
 		$('#post_thread_form input[name="message"]').val(safe + footer);

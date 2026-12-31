@@ -598,7 +598,12 @@ function xn_log($s, $file = 'error') {
 	$s = str_replace(array("\r\n", "\n", "\t"), ' ', $s);
 	$s = "<?php exit;?>\t$mtime\t$ip\t$url\t$uid\t$s\r\n";
 	
-	@error_log($s, 3, $logpath."/$file.php");
+	$logfile = $logpath."/$file.php";
+	// 单文件超过 2MB 自动轮转（保留 .1 备份），避免日志无限膨胀
+	if(is_file($logfile) && @filesize($logfile) > 2097152) {
+		@rename($logfile, $logfile.'.1');
+	}
+	@error_log($s, 3, $logfile);
 }
 
 /*

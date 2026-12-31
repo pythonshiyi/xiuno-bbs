@@ -61,7 +61,7 @@
 					                <?php } else { foreach($top_users as $uid => $count) { ?>
 					                    <li class="list-group-item d-flex justify-content-between align-items-center">
 					                        <span>UID: <?php echo $uid; ?></span>
-					                        <span class="badge badge-primary rounded-pill"><?php echo $count; ?>次</span>
+					                        <span class="badge text-bg-primary rounded-pill"><?php echo $count; ?>次</span>
 					                    </li>
 					                <?php }} ?>
 					            </ul>
@@ -76,7 +76,7 @@
 					                <?php } else { foreach($top_ips as $ip => $count) { ?>
 					                    <li class="list-group-item d-flex justify-content-between align-items-center">
 					                        <?php echo $ip; ?>
-					                        <span class="badge badge-primary rounded-pill"><?php echo $count; ?>次</span>
+					                        <span class="badge text-bg-primary rounded-pill"><?php echo $count; ?>次</span>
 					                    </li>
 					                <?php }} ?>
 					            </ul>
@@ -91,7 +91,7 @@
 					                <?php } else { foreach($top_keywords as $kw => $count) { ?>
 					                    <li class="list-group-item d-flex justify-content-between align-items-center">
 					                        <?php echo htmlspecialchars($kw); ?>
-					                        <span class="badge badge-primary rounded-pill"><?php echo $count; ?>次</span>
+					                        <span class="badge text-bg-primary rounded-pill"><?php echo $count; ?>次</span>
 					                    </li>
 					                <?php }} ?>
 					            </ul>

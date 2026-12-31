@@ -10,8 +10,26 @@ $('form').keyup(function(e) {
 // 点击响应整行：方便手机浏览  / check response line
 $('.tap').on('click', function(e) {
 	var href = $(this).attr('href') || $(this).data('href');
+	if(e.defaultPrevented) return true;
 	if(e.target.nodeName == 'INPUT') return true;
 	if($(window).width() > 992) return;
+	// 点在链接 / 按钮等交互元素上时交还原生行为，避免与即时导航重复触发整页跳转
+	var t = e.target;
+	if(t && t.closest && t.closest('a, button, label, select, textarea, input')) return true;
+	// 整行点击复用与 data-href 对应的链接（主题标题），交给即时导航做无刷新切换
+	var link = null;
+	if(this.querySelectorAll) {
+		var links = this.querySelectorAll('a[href]');
+		for(var i = 0; i < links.length; i++) {
+			if(links[i].getAttribute('href') === href) { link = links[i]; break; }
+		}
+	}
+	if(!link && this.querySelector) link = this.querySelector('.subject a[href]') || null;
+	if(link && window.Resonance && window.Resonance.nav && typeof window.Resonance.nav.can === 'function') {
+		try {
+			if(window.Resonance.nav.can(link.href)) { link.click(); return false; }
+		} catch (err) {}
+	}
 	if(e.ctrlKey) {
 		window.open(href);
 		return false;

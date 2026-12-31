@@ -40,21 +40,10 @@
 		return h + '</ul>';
 	}
 
-	function related(list) {
-		if (!list || !list.length) return '';
-		var h = '<div class="rsn-ai-related"><span class="rsn-ai-related-title"><i class="icon-comments-o" aria-hidden="true"></i> 相关讨论</span><ul>';
-		list.forEach(function (r) {
-			if (!/^\d+$/.test(String(r.tid))) return;
-			h += '<li><a href="?thread-' + r.tid + '.htm">' + r.subject + '</a></li>';
-		});
-		return h + '</ul></div>';
-	}
-
 	function render(body, d) {
 		body.innerHTML = '<p class="rsn-ai-sum">' + d.summary + '</p>'
 			+ points(d.keypoints)
-			+ chips(d.tags)
-			+ related(d.related);
+			+ chips(d.tags);
 	}
 
 	A.island('ai-summary', {
@@ -71,7 +60,7 @@
 			box.setAttribute('aria-label', 'AI 摘要');
 			box.innerHTML =
 				'<div class="rsn-ai-head">'
-				+ '<span class="rsn-ai-title"><i class="icon-magic" aria-hidden="true"></i> AI 摘要</span>'
+				+ '<span class="rsn-ai-title"><span class="rsn-node-glyph" aria-hidden="true"></span><span>AI 摘要</span><span class="rsn-ai-code"><span class="rsn-status-dot" aria-hidden="true"></span>AI·SUMMARY</span></span>'
 				+ '<span class="rsn-ai-tools">'
 				+ '<button type="button" class="rsn-ai-btn" data-ai-generate>生成摘要</button>'
 				+ '<button type="button" class="rsn-ai-collapse" data-ai-collapse aria-label="收起 / 展开摘要" aria-pressed="false"><i class="icon-angle-up" aria-hidden="true"></i></button>'
@@ -79,9 +68,14 @@
 				+ '</div>'
 				+ '<div class="rsn-ai-body"><span class="rsn-ai-hint">滚动到此处后加载摘要…</span></div>';
 
-			var anchor = card.querySelector('.rsn-read-tools');
-			if (anchor && anchor.nextSibling) card.insertBefore(box, anchor.nextSibling);
-			else card.insertBefore(box, card.firstChild);
+			var slot = card.querySelector('.rsn-ai-slot');
+			if (slot) {
+				slot.appendChild(box);
+			} else {
+				var anchor = card.querySelector('.rsn-read-tools');
+				if (anchor && anchor.nextSibling) card.insertBefore(box, anchor.nextSibling);
+				else card.insertBefore(box, card.firstChild);
+			}
 
 			var body = box.querySelector('.rsn-ai-body');
 			var btn = box.querySelector('[data-ai-generate]');
@@ -226,8 +220,8 @@
 		A.on(document, 'keydown', function (e) {
 			if (!overlay || overlay.hidden) return;
 			if (e.key === 'Escape') close();
-			else if (e.key === 'ArrowLeft') step(-1);
-			else if (e.key === 'ArrowRight') step(1);
+			else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+			else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
 			else if (e.key === '+' || e.key === '=') imgEl.classList.add('is-zoomed');
 			else if (e.key === '-') imgEl.classList.remove('is-zoomed');
 			else if (e.key === 'Tab') { e.preventDefault(); focusTrap(e.shiftKey); }
@@ -320,6 +314,10 @@
 		overlay.hidden = true;
 		document.documentElement.classList.remove('rsn-lb-open');
 		imgEl.removeAttribute('src');
+		// 清除可能残留的飞入动画内联样式
+		imgEl.style.transform = '';
+		imgEl.style.transition = '';
+		imgEl.style.opacity = '';
 		if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
 	}
 	function step(d) { if (list.length < 2) return; idx = (idx + d + list.length) % list.length; render(); }
@@ -371,6 +369,10 @@
 		if (!/^https?:\/\//i.test(href)) return false;
 		if (a.querySelector('img')) return false;
 		if (/\.(?:jpg|jpeg|png|gif|webp|svg|mp3|mp4|mov|zip|rar|pdf)(?:$|[?#])/i.test(href)) return false;
+		// 音乐平台链接交给 my_music_embed 插件渲染为播放器，避免被降级为普通预览卡
+		var host = '';
+		try { host = new URL(href, location.href).hostname.toLowerCase(); } catch (e) { host = ''; }
+		if (/(^|\.)(music\.163\.com|y\.music\.163\.com|163\.com|126\.net|163cn\.tv|y\.qq\.com|i\.y\.qq\.com|c\.y\.qq\.com|c6\.y\.qq\.com|qq\.com|url\.cn|qishui\.com|douyin\.com|kuaishou\.com)$/.test(host)) return false;
 		return /^https?:\/\//i.test(text); // pasted as a raw URL
 	}
 
@@ -560,6 +562,8 @@
 		if (!li || li.nodeType !== 1 || !li.classList || !li.classList.contains('post')) return;
 		// 让图片懒加载 / 灯箱 / 代码复制 / 外链等作用于新回复
 		A.remount(li);
+		// 有新回复后，丢弃即时导航对该页的缓存，避免返回时看到旧楼层
+		if (A.nav && A.nav.invalidate) A.nav.invalidate(location.href);
 		if (window.MyNotice && window.MyNotice.success) window.MyNotice.success('回复成功');
 		li.classList.add('rsn-post-new');
 		setTimeout(function () { li.classList.remove('rsn-post-new'); }, 2200);
@@ -607,6 +611,17 @@
 
 	function curTid() { return (location.search.match(/thread-(\d+)/) || [])[1] || ''; }
 	function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+	function placeToc(toc) {
+		if (!toc) return;
+		var slot = A.$('#rsn-toc-slot');
+		var wide = window.matchMedia && window.matchMedia('(min-width: 992px)').matches;
+		if (wide && slot) {
+			if (toc.parentNode !== slot) slot.appendChild(toc);
+		} else if (toc.parentNode !== document.body) {
+			document.body.appendChild(toc);
+		}
+	}
 
 	// 窄屏：目录作为抽屉；宽屏：目录常驻
 	function tocOpen(on) {
@@ -668,7 +683,7 @@
 			A.each(list, function (item) { tocIO.observe(item.el); });
 		}
 		toc.setAttribute('data-tid', curTid());
-		document.body.appendChild(toc);
+		placeToc(toc);
 		return toc;
 	}
 
@@ -692,7 +707,9 @@
 		btn.title = '隐藏侧栏与其他干扰，专注正文';
 		A.on(btn, 'click', function () { setReading(!document.documentElement.classList.contains('rsn-reading')); });
 		tools.appendChild(btn);
-		card.insertBefore(tools, card.firstChild);
+		var host = A.$('#rsn-thread-tools');
+		if (host) host.appendChild(tools);
+		else card.insertBefore(tools, card.firstChild);
 		return tools;
 	}
 
@@ -733,6 +750,11 @@
 			}
 			var sameThread = staleToc && staleToc.getAttribute('data-tid') === curTid();
 			if (staleToc && !sameThread) staleToc.remove();
+			if (sameThread) placeToc(staleToc);
+			if (!A._tocResizeWired) {
+				A._tocResizeWired = true;
+				A.on(window, 'resize', function () { placeToc(A.$('.rsn-toc')); });
+			}
 
 			var tools = ensureTools(card);
 			var msg = card.querySelector('.message');
@@ -844,11 +866,15 @@
 
 	function applyOrder(desc) {
 		var l = list(); if (!l) return;
+		var wasDesc = l.classList.contains('rsn-order-desc');
 		l.classList.toggle('rsn-order-desc', desc);
-		var items = replies();
-		if (desc) items.reverse();
-		var anchor = A.$('.postlist > li.newpost');
-		A.each(items, function (li) { if (anchor) l.insertBefore(li, anchor); else l.appendChild(li); });
+		// 仅在方向变化时反序；否则反复切换会导致无法回到正序
+		if (desc !== wasDesc) {
+			var items = replies();
+			items.reverse();
+			var anchor = A.$('.postlist > li.newpost');
+			A.each(items, function (li) { if (anchor) l.insertBefore(li, anchor); else l.appendChild(li); });
+		}
 		A.each(A.$$('[data-rsn-order]'), function (b) {
 			b.setAttribute('aria-pressed', desc ? 'true' : 'false');
 			b.classList.toggle('is-active', desc);

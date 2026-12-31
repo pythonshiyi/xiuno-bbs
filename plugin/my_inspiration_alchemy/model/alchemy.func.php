@@ -189,6 +189,11 @@ if(!function_exists('my_alchemy_defaults')) {
 	/* --------------------- 输入消毒 / 提示词构造 --------------------- */
 
 	// 用户药引消毒：去控制符/换行、清元指令、限长（防止提示词注入与刷 token）
+	function my_alchemy_friendly_error($err) {
+		if(function_exists('my_ai_core_friendly_error')) return my_ai_core_friendly_error($err, '炼丹失败，请稍后重试');
+		return '炼丹失败，请稍后重试';
+	}
+
 	function my_alchemy_sanitize_input($s, $len = 32) {
 		$s = (string)$s;
 		$t = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s);
@@ -615,4 +620,180 @@ if(!function_exists('my_alchemy_defaults')) {
 		) AS t");
 		return intval($r['n']) + 1;
 	}
+
+	/* ===================== 广场中枢同步（my_ai_hub） ===================== */
+
+	function my_alchemy_hub_sync($id, $uid, $d) {
+		if(!function_exists('my_ai_hub_publish')) return;
+		$id = intval($id); $uid = intval($uid);
+		if($id <= 0) return;
+		$rarity = isset($d['rarity']) ? (string)$d['rarity'] : '';
+		$name   = isset($d['name']) ? (string)$d['name'] : '';
+		$body = '# 【'.$rarity.'】'.$name."\n\n";
+		!empty($d['recipe_name'])  AND $body .= '**丹方**：'.$d['recipe_name']."\n";
+		$body .= '**品阶**：'.$rarity.(isset($d['score']) ? '（评分 '.intval($d['score']).'）' : '')."\n\n";
+		if(!empty($d['inspiration'])) { $body .= "## 灵感\n".$d['inspiration']."\n\n"; }
+		if(!empty($d['prompt']))      { $body .= "## 风格提示词\n".$d['prompt']."\n\n"; }
+		if(!empty($d['vibe']))        { $body .= '**听感**：'.$d['vibe']."\n"; }
+		if(!empty($d['instruments'])) { $body .= '**编曲**：'.$d['instruments']."\n"; }
+		if(!empty($d['lyric']))       { $body .= "\n## 歌词\n".$d['lyric']."\n"; }
+		$tags = array($rarity);
+		!empty($d['recipe_name']) AND $tags[] = $d['recipe_name'];
+		my_ai_hub_publish(array(
+			'type'       => 'alchemy',
+			'ref_id'     => $id,
+			'uid'        => $uid,
+			'title'      => '【'.$rarity.'】'.$name,
+			'summary'    => isset($d['inspiration']) ? $d['inspiration'] : '',
+			'tags'       => $tags,
+			'body_md'    => $body,
+			'source_url' => url('alchemy-view-'.$id),
+			'is_public'  => 1,
+		));
+	}
+
+	function my_alchemy_hub_remove($id) {
+		function_exists('my_ai_hub_unpublish') AND my_ai_hub_unpublish('alchemy', intval($id));
+	}
+	/* ===================== 同步/异步共用：执行一次炼丹（AI 作词+作曲+保存） ===================== */
+	function my_alchemy_execute_fish($uid, $params = array()) {
+		$uid = intval($uid);
+		$setting = my_alchemy_setting();
+		$ing = (isset($params['ing']) && is_array($params['ing'])) ? $params['ing'] : array();
+		$recipe = (isset($params['recipe']) && is_array($params['recipe'])) ? $params['recipe'] : array();
+		$is_daily = !empty($params['is_daily']);
+		$auto = !empty($params['auto']) ? 1 : 0;
+		$cost = intval(isset($params['cost']) ? $params['cost'] : 0);
+		$reserved = !empty($params['reserved']);
+		$is_free = !empty($params['is_free']);
+		$daily = (isset($params['daily']) && is_array($params['daily'])) ? $params['daily'] : NULL;
+		$user = user_read($uid);
+		$now = isset($GLOBALS['time']) ? intval($GLOBALS['time']) : time();
+		$fire_desc = my_alchemy_fire_desc(isset($ing['fire']) ? $ing['fire'] : 50);
+		$ing['detox'] = my_alchemy_detox_filter($ing, array(), isset($ing['detox']) ? $ing['detox'] : '');
+		$refund = function() use ($uid, $cost, $reserved) {
+			$reserved AND my_credits_update($uid, $cost, '炼丹失败退款', FALSE, 'refund');
+		};
+
+		$recent = (!empty($setting['avoid_recent']) && $uid) ? my_alchemy_recent_themes($uid, 3) : array();
+		$lp = my_alchemy_build_lyric_prompt($ing, array(), $setting, $recent);
+		$ai1 = my_ai_json(array(
+			array('role'=>'system', 'content'=>$lp['system']),
+			array('role'=>'user',   'content'=>$lp['user']),
+		), array('temperature'=>floatval($setting['temperature']), 'max_tokens'=>4096, 'thinking'=>'disabled', 'scene'=>'alchemy_lyric'));
+		if(empty($ai1['ok'])) {
+			function_exists('xn_log') AND xn_log('alchemy_ai_lyric_error: '.$ai1['error']);
+			$refund();
+			return array('ok'=>FALSE, 'error'=>'炼丹失败（作词段）：'.my_alchemy_friendly_error($ai1['error']));
+		}
+		$data1 = $ai1['data'];
+		$name        = (isset($data1['name']) && trim($data1['name']) !== '') ? trim($data1['name']) : '';
+		$inspiration = isset($data1['inspiration']) ? (string)$data1['inspiration'] : '';
+		$lyric       = isset($data1['lyric']) ? (string)$data1['lyric'] : '';
+		$mood        = isset($data1['mood']) ? trim((string)$data1['mood']) : '';
+
+		$eff_recipe = $recipe;
+		if($is_daily) $eff_recipe['bonus'] = (isset($recipe['bonus']) ? floatval($recipe['bonus']) : 1.0) * 1.5;
+		$grade_idx = my_alchemy_grade($ing['fire'], $eff_recipe, $auto, $setting);
+		$pity = my_alchemy_apply_pity($uid, $grade_idx, $setting);
+		$grade_idx = intval($pity['grade']);
+		$g = $GLOBALS['alchemy_grades'][$grade_idx];
+		$adj = my_alchemy_pick($GLOBALS['alchemy_name_adj']);
+		$name === '' AND $name = my_alchemy_fallback_name($recipe, $adj);
+		$score = intval($g['score']) + intval($ing['fire']) + mt_rand(0, 60);
+		$is_hidden = !empty($g['hidden']) ? 1 : 0;
+
+		$cp = my_alchemy_build_compose_prompt($ing, array(), $recipe, $fire_desc, $mood, $lyric);
+		$ai2 = my_ai_json(array(
+			array('role'=>'system', 'content'=>$cp['system']),
+			array('role'=>'user',   'content'=>$cp['user']),
+		), array('temperature'=>floatval($setting['temperature_compose']), 'max_tokens'=>1200, 'thinking'=>'disabled', 'scene'=>'alchemy_compose'));
+		if(empty($ai2['ok'])) {
+			function_exists('xn_log') AND xn_log('alchemy_ai_compose_error: '.$ai2['error']);
+			$refund();
+			return array('ok'=>FALSE, 'error'=>'炼丹失败（作曲段）：'.my_alchemy_friendly_error($ai2['error']));
+		}
+		$data2 = $ai2['data'];
+		$prompt = isset($data2['prompt']) ? trim((string)$data2['prompt']) : '';
+		$vibe   = isset($data2['vibe'])   ? trim((string)$data2['vibe'])   : '';
+		$instruments = isset($data2['instruments']) ? trim((string)$data2['instruments']) : '';
+		$prompt === '' AND $prompt = $ing['chen'].' song, emotional';
+
+		$block_words = my_alchemy_parse_words(isset($setting['block_words']) ? $setting['block_words'] : '');
+		if($block_words) {
+			$hit = my_alchemy_scan_block($name."\n".$inspiration."\n".$prompt."\n".$vibe."\n".$instruments."\n".$lyric, $block_words);
+			if($hit !== '') {
+				$refund();
+				return array('ok'=>FALSE, 'error'=>'丹炉察觉丹中有不合规之物（'.$hit.'），已将其化去并退回积分');
+			}
+		}
+
+		$id = my_alchemy_save($uid, array(
+			'name'=>$name, 'grade'=>$grade_idx, 'rarity'=>$g['name'], 'score'=>$score,
+			'recipe_key'=>$recipe['key'], 'recipe_name'=>$recipe['name'], 'ingredients'=>$ing,
+			'inspiration'=>$inspiration, 'prompt'=>$prompt, 'vibe'=>$vibe, 'instruments'=>$instruments, 'lyric'=>$lyric,
+			'create_date'=>$now, 'is_hidden'=>$is_hidden,
+		));
+		if($id === FALSE) {
+			$refund();
+			return array('ok'=>FALSE, 'error'=>'炼丹结果保存失败，请重试');
+		}
+
+		my_alchemy_hub_sync($id, $uid, array(
+			'name'=>$name, 'rarity'=>$g['name'], 'score'=>$score, 'recipe_name'=>$recipe['name'],
+			'inspiration'=>$inspiration, 'prompt'=>$prompt, 'vibe'=>$vibe, 'instruments'=>$instruments, 'lyric'=>$lyric,
+		));
+
+		$new_titles = my_alchemy_check_new_titles($uid);
+		foreach($new_titles as $t) {
+			if(function_exists('my_notice_create')) {
+				my_notice_create($uid, '解锁称号：'.$t['name'].'（'.$t['desc'].'）', 2, 0);
+			}
+		}
+		my_alchemy_maybe_broadcast($uid, $name, $grade_idx, isset($user['username']) ? $user['username'] : '', $setting);
+
+		$full_text = "【{$g['name']}】{$name}\n"
+			. "丹方：{$recipe['name']}　火候：{$ing['fire']}%\n\n"
+			. "【灵感】\n{$inspiration}\n\n【提示词】\n{$prompt}\n";
+		$vibe !== '' AND $full_text .= "【听感】\n{$vibe}\n";
+		$instruments !== '' AND $full_text .= "【编曲】\n{$instruments}\n";
+		$full_text .= "\n【歌词】\n{$lyric}";
+
+		return array('ok'=>TRUE, 'result'=>array(
+			'id'            => intval($id),
+			'name'          => $name,
+			'grade'         => $grade_idx,
+			'rarity'        => $g['name'],
+			'rarity_key'    => $g['key'],
+			'rarity_color'  => $g['color'],
+			'rarity_desc'   => $g['desc'],
+			'score'         => $score,
+			'is_hidden'     => $is_hidden,
+			'recipe'        => $recipe['name'],
+			'recipe_key'    => $recipe['key'],
+			'ingredients'   => $ing,
+			'fire_desc'     => $fire_desc,
+			'inspiration'   => $inspiration,
+			'prompt'        => $prompt,
+			'vibe'          => $vibe,
+			'instruments'   => $instruments,
+			'lyric'         => $lyric,
+			'full_text'     => $full_text,
+			'is_free'       => $is_free ? 1 : 0,
+			'cost'          => $is_free ? 0 : $cost,
+			'credits_balance' => function_exists('my_credits_balance') ? intval(my_credits_balance($uid)) : NULL,
+			'stats'         => my_alchemy_user_stats($uid),
+			'new_titles'    => $new_titles,
+			'title'         => my_alchemy_top_title($uid),
+			'is_daily'      => $is_daily ? 1 : 0,
+			'daily'         => $daily ? $daily['name'] : '',
+			'pity'          => intval($pity['pity']),
+			'pity_max'      => intval($pity['max']),
+			'pity_triggered'=> !empty($pity['triggered']) ? 1 : 0,
+			'collect_url'   => url('alchemy-list'),
+			'hall_url'      => url('alchemy-hall'),
+			'view_url'      => url('alchemy-view-'.$id),
+		));
+	}
+
 }

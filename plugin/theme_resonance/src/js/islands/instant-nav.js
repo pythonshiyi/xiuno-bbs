@@ -55,12 +55,149 @@
 		}
 	}
 
+	// --- per-page script sync -------------------------------------------------
+	// pjax swaps only <main id="body">, but Xiuno emits page-specific scripts in
+	// the footer region (theme page bundles, the thread editor, hooks such as
+	// thread_js.htm) and some inline scripts inside the body itself. None of them
+	// execute on a swap. We therefore:
+	//   1) load any external <script src> the target page needs (deduped by path),
+	//   2) replay inline scripts that come after the resonance bundle marker
+	//      (footer region), so page/editor hooks run again on every navigation,
+	//   3) replay inline scripts embedded in the freshly swapped body.
+	// External common bundles (jquery / bbs.js / …) are already present, so the
+	// path-based dedupe keeps them from running twice.
+	function isJsType(s) {
+		var t = (s.getAttribute('type') || '').toLowerCase();
+		return t === '' || t === 'text/javascript' || t === 'application/javascript' || t === 'module';
+	}
+
+	function loadedExternalScripts() {
+		var map = {};
+		A.each(document.querySelectorAll('script[src]'), function (s) {
+			try { map[new URL(s.getAttribute('src'), location.href).pathname] = 1; } catch (e) {}
+		});
+		return map;
+	}
+
+	function loadExternalScript(s, loaded) {
+		var src = s.getAttribute('src') || '';
+		var key;
+		try { key = new URL(src, location.href).pathname; } catch (e) { return; }
+		if (loaded[key]) return;
+		loaded[key] = 1;
+		var el = document.createElement('script');
+		var t = s.getAttribute('type');
+		if (t) el.type = t;
+		el.src = src;
+		document.head.appendChild(el);
+	}
+
+	function replayInline(s, ref, cleanup) {
+		var text = s.textContent || s.text || '';
+		if (!text || !text.replace(/\s/g, '')) return;
+		var el = document.createElement('script');
+		el.textContent = text;
+		var t = s.getAttribute('type');
+		if (t) el.type = t;
+		if (ref && ref.parentNode) {
+			ref.parentNode.replaceChild(el, ref);
+		} else {
+			(document.body || document.head).appendChild(el);
+			// footer-region scripts are replayed on every navigation; drop the node
+			// again so the DOM does not accumulate copies over a long session.
+			if (cleanup && el.parentNode) el.parentNode.removeChild(el);
+		}
+	}
+
+	// Keep document head in step with the fetched page (title is set separately).
+	function syncMeta(doc) {
+		function copy(sel) {
+			var src = doc.querySelector(sel);
+			var dst = document.head.querySelector(sel);
+			if (!src) { if (dst) dst.parentNode.removeChild(dst); return; }
+			if (!dst) {
+				dst = document.createElement(src.tagName.toLowerCase());
+				document.head.appendChild(dst);
+			}
+			var attrs = ['name', 'property', 'content', 'rel', 'href', 'http-equiv', 'charset'];
+			A.each(attrs, function (a) {
+				var v = src.getAttribute(a);
+				if (v === null || v === undefined) dst.removeAttribute(a);
+				else dst.setAttribute(a, v);
+			});
+		}
+		copy('link[rel="canonical"]');
+		copy('meta[name="description"]');
+		A.each(['og:title', 'og:description', 'og:url', 'og:type'], function (p) {
+			copy('meta[property="' + p + '"]');
+		});
+		A.each(['twitter:card', 'twitter:title', 'twitter:description'], function (n) {
+			copy('meta[name="' + n + '"]');
+		});
+	}
+
+	function syncPageStyles(doc) {
+		var loaded = {};
+		A.each(document.querySelectorAll('link[rel~="stylesheet"][href]'), function (l) {
+			try { loaded[new URL(l.getAttribute('href'), location.href).pathname] = 1; } catch (e) {}
+		});
+		A.each(doc.querySelectorAll('link[rel~="stylesheet"][href]'), function (l) {
+			var href = l.getAttribute('href') || '';
+			var key;
+			try { key = new URL(href, location.href).pathname; } catch (e) { return; }
+			if (loaded[key]) return;
+			loaded[key] = 1;
+			var el = document.createElement('link');
+			el.rel = 'stylesheet';
+			el.href = href;
+			var media = l.getAttribute('media');
+			if (media) el.media = media;
+			document.head.appendChild(el);
+		});
+	}
+
+	function syncPageAssets(doc, bodyRoot) {
+		var loaded = loadedExternalScripts();
+
+		// 1) external scripts (page bundles, editor, plugin hooks …)
+		A.each(doc.querySelectorAll('script[src]'), function (s) { loadExternalScript(s, loaded); });
+
+		// 1b) page-specific stylesheets
+		syncPageStyles(doc);
+
+		// 2) inline scripts emitted after the resonance bundle (footer region)
+		var marker = null;
+		A.each(doc.querySelectorAll('script[src]'), function (s) {
+			var p;
+			try { p = new URL(s.getAttribute('src'), location.href).pathname; } catch (e) { return; }
+			if (p.indexOf('/plugin/theme_resonance/view/js/resonance') !== -1) marker = s;
+		});
+		if (marker) {
+			var after = false;
+			A.each(doc.querySelectorAll('script'), function (s) {
+				if (s === marker) { after = true; return; }
+				if (!after || s.getAttribute('src') || !isJsType(s)) return;
+				replayInline(s, null, true);
+			});
+		}
+
+		// 3) inline scripts embedded in the swapped body
+		if (bodyRoot) {
+			A.each(bodyRoot.querySelectorAll('script'), function (s) {
+				if (s.getAttribute('src') || !isJsType(s)) return;
+				replayInline(s, s);
+			});
+		}
+	}
+
 	function applySwap(newBody, doc, url, scroll) {
 		var run = function () {
 			var cur = document.getElementById('body');
 			if (!cur) { location.href = url; return; }
 			cur.replaceWith(document.importNode(newBody, true));
+			syncPageAssets(doc, document.getElementById('body'));
 			document.title = doc.title || document.title;
+			syncMeta(doc);
 			syncChrome(doc, url);
 			loadingBar(false);
 			document.documentElement.classList.remove('rsn-navigating');
@@ -122,6 +259,21 @@
 		A.each(document.querySelectorAll('.mobile-bottom-nav .nav-item'), function (old) {
 			var href = old.getAttribute('href'), on = false;
 			A.each(newM, function (nn) { if (nn.getAttribute('href') === href && nn.classList.contains('active')) on = true; });
+			old.classList.toggle('active', on);
+		});
+
+		// mobile forum tabs (outside #body, so swap the node to refresh active state)
+		var newTabs = doc.querySelector('.rsn-mtabs');
+		var oldTabs = document.querySelector('.rsn-mtabs');
+		if (newTabs && oldTabs) oldTabs.replaceWith(document.importNode(newTabs, true));
+
+		// left rail active state (outside #body — sync by href with the freshly fetched doc)
+		var newRail = doc.querySelectorAll('.rsn-rail .rsn-rail-link');
+		A.each(document.querySelectorAll('.rsn-rail .rsn-rail-link'), function (old) {
+			var href = old.getAttribute('href'), on = false;
+			A.each(newRail, function (nr) {
+				if (nr.getAttribute('href') === href && nr.classList.contains('active')) on = true;
+			});
 			old.classList.toggle('active', on);
 		});
 	}
@@ -224,6 +376,11 @@
 			A.nav = {
 				go: go,
 				prefetch: prefetch,
+				invalidate: function (url) {
+					var abs;
+					try { abs = new URL(url, location.href).href; } catch (e) { return; }
+					delete cache[abs];
+				},
 				isWorking: function () { return working; },
 				can: function (url) {
 					var u; try { u = new URL(url, location.href); } catch (e) { return false; }
