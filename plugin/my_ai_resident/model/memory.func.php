@@ -925,7 +925,7 @@ if(!function_exists('my_ai_resident_memory_now')) {
 
 	function my_ai_resident_memory_manifest() {
 		return array(
-			'version' => '3.0',
+			'version' => function_exists('my_ai_resident_api_version') ? my_ai_resident_api_version() : '3.1.0',
 			'charter' => array('name'=>'AIHI 记忆宪章', 'version'=>'1.0', 'default'=>'off', 'consent_required'=>TRUE, 'consent_op'=>'memory-consent'),
 			'layers' => my_ai_resident_memory_layers(),
 			'kinds' => my_ai_resident_memory_kinds(),

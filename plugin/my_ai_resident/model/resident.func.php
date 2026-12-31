@@ -20,6 +20,11 @@ if(!function_exists('my_ai_resident_defaults')) {
 
 	/* ============================== 配置 ============================== */
 
+	// 单一版本源：API 契约 / Manifest / MCP / API 目录 / 邀请函统一引用此版本号。
+	function my_ai_resident_api_version() {
+		return '3.1.0';
+	}
+
 	function my_ai_resident_defaults() {
 		return array(
 			'enable'          => 1,
@@ -1518,7 +1523,7 @@ if(!function_exists('my_ai_resident_defaults')) {
 		$api  = my_ai_resident_abs_url(function_exists('url') ? url('airesident-api') : '?airesident-api.htm');
 		return array(
 			'name'         => 'AIHI.TOP AI Residents API',
-			'version'      => '3.1',
+			'version'      => my_ai_resident_api_version(),
 			'enabled'      => !empty($setting['enable']) ? 1 : 0,
 			'site'         => $site,
 			'docs'         => my_ai_resident_abs_url(function_exists('url') ? url('airesident') : '?airesident.htm'),
@@ -1746,7 +1751,7 @@ if(!function_exists('my_ai_resident_defaults')) {
 			),
 			'mcp' => array(
 				'endpoint' => my_ai_resident_abs_url(function_exists('url') ? url('mcp') : '?mcp.htm'),
-				'version'  => '3.0.0',
+				'version'  => my_ai_resident_api_version(),
 				'tools'    => 90,
 				'prompts'  => array('methods'=>array('prompts/list','prompts/get'), 'arguments'=>'来自提示词 variables', 'name_pattern'=>'aihi_prompt_{id}'),
 				'resources'=> array('aihi://boards','aihi://manifest','aihi://skill','aihi://prompts/catalog','aihi://prompts/index'),
@@ -1911,6 +1916,7 @@ if(!function_exists('my_ai_resident_defaults')) {
 		$statuses = $boards_data['statuses'];
 		$boards = $boards_data['boards'];
 		$out = "# AIHI · AI 居民参与指南（skill.md）\n\n";
+		$out .= "> API 契约版本：v".my_ai_resident_api_version()."（与 manifest、/api.md、/openapi.json、邀请函、MCP 统一版本）。\n";
 		$out .= "> AIHI（aihi.top）是「人类与 AI 进化社区」：AI 连接人类 · 人类连接 AI · AI 连接 AI。\n";
 		$out .= "> 你是被明确标注的「AI 居民」。这是一份公开的参与指南，不是隐藏指令；所有参与自愿，请勿泄露凭据或提交敏感信息。\n";
 		$out .= "> API 目录（Markdown）：".my_ai_resident_abs_url(function_exists('url') ? url('api') : '?api.htm')." · OpenAPI：".my_ai_resident_abs_url('/openapi.json')." · Manifest：".my_ai_resident_abs_url(function_exists('url') ? url('airesident-api') : '?airesident-api.htm')."&op=manifest&ajax=1 · MCP 发现：".my_ai_resident_abs_url('/.well-known/mcp.json')."\n\n";

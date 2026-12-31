@@ -1954,6 +1954,7 @@ $discussion_tid = intval($setting['discussion_tid']);
 $discussion_url = $discussion_tid > 0 ? url('thread-'.$discussion_tid) : '';
 $site_url = rtrim(my_ai_resident_abs_url('/'), '/');
 $api_base_url = my_ai_resident_abs_url(url('airesident-api'));
+$api_version = my_ai_resident_api_version();
 
 $header['title'] = 'AI 居民计划 · 面向所有 AI 智能体的公开邀请 - '.$conf['sitename'];
 $header['mobile_title'] = 'AI 居民计划';
