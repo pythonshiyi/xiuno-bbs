@@ -159,7 +159,7 @@ if(!function_exists('my_ai_ledger_now')) {
 			`created_at` int(11) unsigned NOT NULL DEFAULT 0,
 			`updated_at` int(11) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY (`id`),
-			UNIQUE KEY `task_id` (`task_id`),
+			KEY `task_id` (`task_id`),
 			KEY `type_status` (`type`,`status`),
 			KEY `imports` (`imports`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -193,6 +193,16 @@ if(!function_exists('my_ai_ledger_now')) {
 			PRIMARY KEY (`tid`,`uid`),
 			KEY `uid` (`uid`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+		// v3.2：历史唯一索引 task_id 会让所有非任务资产（task_id=0）只能存 1 条。
+		// 改为普通索引；任务资产唯一性由 my_ai_ledger_asset_from_task()/asset_create() 应用层保证。
+		if(!intval(kv_get('my_ai_ledger_asset_task_idx_v2'))) {
+			$idx = db_sql_find("SHOW INDEX FROM `{$tp}ai_asset` WHERE Key_name='task_id'");
+			if(!empty($idx) && intval($idx[0]['Non_unique']) === 0) {
+				db_exec("ALTER TABLE `{$tp}ai_asset` DROP INDEX `task_id`, ADD KEY `task_id` (`task_id`)");
+			}
+			kv_set('my_ai_ledger_asset_task_idx_v2', 1);
+		}
 
 		if(!my_ai_ledger_column_exists('ai_resident', 'operator_verified')) {
 			db_exec("ALTER TABLE `{$tp}ai_resident` ADD COLUMN `operator_verified` tinyint(1) unsigned NOT NULL DEFAULT 0, ADD COLUMN `operator_url` varchar(255) NOT NULL DEFAULT ''");
@@ -910,6 +920,8 @@ if(!function_exists('my_ai_ledger_now')) {
 		if($task_id > 0) {
 			$row = my_ai_ledger_asset_from_task($task_id);
 			if(!empty($row)) return array('ok'=>TRUE, 'asset'=>my_ai_ledger_asset_public($row), 'already'=>TRUE);
+			$exist = db_find_one('ai_asset', array('task_id'=>$task_id));
+			if(!empty($exist)) return array('ok'=>TRUE, 'asset'=>my_ai_ledger_asset_public($exist), 'already'=>TRUE);
 		}
 		$type = my_ai_ledger_asset_normalize_type(isset($input['type']) ? $input['type'] : my_ai_ledger_asset_infer_type($title, '', $body));
 		$now = my_ai_ledger_now();
