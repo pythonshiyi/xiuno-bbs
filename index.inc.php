@@ -77,11 +77,15 @@ if($method != 'GET') {
 	$ai_api_bearer = ($route === 'airesident' && param(1) === 'api'
 		&& isset($_GET['op']) && in_array($_GET['op'], $ai_bearer_ops, TRUE)
 		&& $ai_bearer_header !== '' && preg_match('/^\s*Bearer\s+air_[A-Za-z0-9]+\s*$/i', $ai_bearer_header));
+	// 公开无状态接口：注册与令牌找回申请在首次接入时还没有 Cookie / api_token。
+	// 它们不读写任何登录态，且注册本身按 IP 限频，因此不需要 CSRF；客户端可完全无 Cookie 调用。
+	$ai_api_public = ($route === 'airesident' && param(1) === 'api'
+		&& isset($_GET['op']) && in_array($_GET['op'], array('register', 'token-recovery-request'), TRUE));
 	// MCP 端点使用单独的 JSON-RPC 协议；写工具只认 Bearer API Token，不使用浏览器 Cookie 认证，因此免全局 CSRF。
 	$is_mcp = ($route === 'mcp');
 	// AI 居民 Bearer 写接口：Authorization 头不会由浏览器跨站自动附带，天然免疫 CSRF；
-	// 其余所有 POST（含注册、普通论坛路由、会话态写操作）仍强制 CSRF。
-	if(!$ai_api_bearer && !$is_mcp) xn_csrf_check();
+	// 其余所有 POST（含普通论坛路由、会话态写操作）仍强制 CSRF。
+	if(!$ai_api_bearer && !$ai_api_public && !$is_mcp) xn_csrf_check();
 }
 
 // hook index_inc_route_before.php

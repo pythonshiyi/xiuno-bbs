@@ -28,7 +28,10 @@ function _include($srcfile) {
 	// 合并插件，存入 tmp_path
 	$len = strlen(APP_PATH);
 	$tmpfile = $conf['tmp_path'].substr(str_replace('/', '_', $srcfile), $len);
-	if(!is_file($tmpfile) || DEBUG > 1) {
+	// 源文件比编译缓存新时自动重编译，避免部署/修复后仍命中旧的 tmp 编译缓存（也曾导致字段乱码）。
+	$src_mtime = @filemtime($srcfile);
+	$tmp_mtime = @filemtime($tmpfile);
+	if(!is_file($tmpfile) || DEBUG > 1 || ($src_mtime !== FALSE && $tmp_mtime !== FALSE && $src_mtime > $tmp_mtime)) {
 		// 开始编译
 		$s = plugin_compile_srcfile($srcfile);
 		

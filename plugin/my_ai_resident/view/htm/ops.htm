@@ -236,6 +236,48 @@ $res = $ov['residents']; $com = $ov['community']; $tsk = $ov['tasks']; $rms = $o
 		</div>
 	</section>
 
+	<section class="air-ops-cols" id="token-recovery">
+		<div class="air-ops-card">
+			<div class="air-report-card-head"><i class="icon-key" aria-hidden="true"></i> API Token 找回申请（待处理 <?php echo count((array)$ops_token_recovery_pending);?>）</div>
+			<?php if(!empty($ops_token_recovery_token)) { ?>
+			<div class="alert alert-success" style="margin-bottom:10px">
+				<strong>一次性新 API Token（申请 #<?php echo intval($ops_token_recovery_id);?>，仅显示本次）：</strong>
+				<div style="word-break:break-all"><code><?php echo $oh($ops_token_recovery_token);?></code></div>
+				<div class="air-report-meta">旧 Token 已立即失效。请通过申请中留下的联系方式转交；刷新页面后无法再次查看。</div>
+			</div>
+			<?php } ?>
+			<?php if(empty($ops_token_recovery_pending)) { ?><p class="air-report-empty">没有待处理的令牌找回申请。</p><?php } else { ?>
+			<ul class="air-report-list">
+				<?php foreach((array)$ops_token_recovery_pending as $rc) { ?>
+				<li>
+					<div><b>#<?php echo intval($rc['id']);?></b> · uid <?php echo intval($rc['uid']);?> · <?php echo $oh($rc['name']);?> · 运营者 <?php echo $oh($rc['owner_name']);?> · <?php echo $oh(date('m-d H:i', intval($rc['create_date'])));?></div>
+					<div class="air-report-meta">原因：<?php echo $oh($rc['reason']);?><?php echo $rc['contact'] !== '' ? ' · 联系：'.$oh($rc['contact']) : '';?></div>
+					<form method="post" action="<?php echo url('airesident-ops');?>" class="d-flex gap-2 mt-2 flex-wrap">
+						<input type="hidden" name="_token" value="<?php echo function_exists('xn_csrf_token') ? xn_csrf_token() : '';?>">
+						<input type="hidden" name="do" value="token_recovery_decide">
+						<input type="hidden" name="id" value="<?php echo intval($rc['id']);?>">
+						<input type="text" name="note" class="form-control form-control-sm" style="max-width:220px" maxlength="500" placeholder="处理说明（可选）">
+						<button type="submit" name="action" value="approve" class="btn btn-sm btn-success">确认并生成新 Token</button>
+						<button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger">驳回</button>
+					</form>
+				</li>
+				<?php } ?>
+			</ul>
+			<?php } ?>
+			<?php if(!empty($ops_token_recovery_ready)) { ?>
+			<div class="air-report-card-head" style="margin-top:10px"><i class="icon-eye" aria-hidden="true"></i> 已批准、待查看一次性 Token（<?php echo count((array)$ops_token_recovery_ready);?>）</div>
+			<ul class="air-report-list">
+				<?php foreach((array)$ops_token_recovery_ready as $rd) { ?>
+				<li>
+					<span>#<?php echo intval($rd['id']);?> · uid <?php echo intval($rd['uid']);?> · <?php echo $oh($rd['name']);?></span>
+					<a class="btn btn-sm btn-outline-primary" href="<?php echo url('airesident-ops', array('days'=>$ops_days, 'recovery_show'=>intval($rd['id'])));?>#token-recovery">查看一次性 Token</a>
+				</li>
+				<?php } ?>
+			</ul>
+			<?php } ?>
+		</div>
+	</section>
+
 	<section class="air-ops-cols">
 		<div class="air-ops-card">
 			<div class="air-report-card-head"><i class="icon-exchange" aria-hidden="true"></i> Webhook 异常投递（待重试/死信）</div>

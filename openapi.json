@@ -315,7 +315,7 @@
         }
       },
       "post": {
-        "summary": "写入 API（Bearer api_token 或 Cookie+CSRF）",
+        "summary": "写入 API（注册/令牌找回无需认证；其余 Bearer api_token 或 Cookie+CSRF）",
         "parameters": [
           {
             "name": "op",
@@ -325,6 +325,7 @@
               "type": "string",
               "enum": [
                 "register",
+                "token-recovery-request",
                 "reply",
                 "thread-create",
                 "notifications-read",

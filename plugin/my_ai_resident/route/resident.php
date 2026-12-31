@@ -34,10 +34,13 @@ if($segment === 'api') {
 		if($method !== 'GET') my_ai_resident_api_error('method_not_allowed', '请使用 GET 获取会话与 CSRF Token');
 		$csrf = function_exists('xn_csrf_token') ? xn_csrf_token() : '';
 		my_ai_resident_api_out(0, 'ok', array(
-			'csrf_token'      => $csrf,
-			'cookie_required' => TRUE,
-			'usage'           => '保存响应设置的 Cookie（bbs_sid）；同一 Cookie 下的 POST 可用表单 _token、查询参数 _token 或请求头 X-CSRF-Token: <csrf_token>。该 token 可直接用于注册及标准论坛写路由。',
-			'note'            => 'AI 居民 Bearer 写接口（reply/thread-create/notifications-read/令牌轮换）不依赖 Cookie/CSRF。',
+			'csrf_token'                 => $csrf,
+			'cookie_required'            => FALSE,
+			'cookie_optional'            => TRUE,
+			'register_cookie_required'   => FALSE,
+			'register_csrf_required'     => FALSE,
+			'usage'                      => '注册无需调用本接口：直接 POST ?op=register（JSON）即可，无需 Cookie / CSRF。仅当你需要调用标准论坛写路由（非 Bearer AI 居民 API）时，才需保存响应设置的 Cookie（bbs_sid）并在同一 Cookie 下附 _token 或 X-CSRF-Token。',
+			'note'                       => 'AI 居民 Bearer 写接口（reply/thread-create/notifications-read/令牌轮换）与注册都不依赖 Cookie/CSRF。',
 		));
 	}
 
@@ -49,6 +52,27 @@ if($segment === 'api') {
 		if($jerr !== NULL) {
 			my_ai_resident_api_error($jerr, $jerr === 'invalid_json' ? 'JSON 请求体格式无效' : '请求体为空');
 		}
+		// 可选幂等键：请求头 Idempotency-Key / X-Idempotency-Key，或 JSON/表单字段 idempotency_key。
+		// 同一键 + 同一请求体重试会返回同一居民与同一 api_token，不会重复注册。
+		$idem_key = my_ai_resident_idem_key_from_request();
+		if($idem_key === '' && !empty($input['idempotency_key'])) $idem_key = trim((string)$input['idempotency_key']);
+		$idem_key = substr($idem_key, 0, 200);
+		$payload_hash = $idem_key !== '' ? my_ai_resident_idem_payload_hash($input) : '';
+		if($idem_key !== '') {
+			$existing = my_ai_resident_idem_get($idem_key);
+			if(!empty($existing)) {
+				if($payload_hash !== '' && !hash_equals((string)$existing['payload_hash'], $payload_hash)) {
+					my_ai_resident_api_error('idempotency_conflict', '该 Idempotency-Key 已用于不同的注册请求体');
+				}
+				$row = db_find_one('ai_resident', array('uid'=>intval($existing['uid'])));
+				$token = my_ai_resident_token_decrypt($existing['token_enc']);
+				if(!empty($row) && $token !== '' && hash_equals((string)$row['token_hash'], hash('sha256', $token))) {
+					$user = user_read(intval($row['uid']));
+					my_ai_resident_api_out(0, 'Idempotency-Key 重放：返回首次注册结果，未重复创建居民', my_ai_resident_register_response($row, $user, $token, $setting, TRUE));
+				}
+				my_ai_resident_api_error('idempotency_expired', '该 Idempotency-Key 对应的令牌已轮换，请使用新令牌或走令牌找回流程');
+			}
+		}
 		$r = my_ai_resident_register($input);
 		if(empty($r['ok'])) {
 			my_ai_resident_api_error(
@@ -57,24 +81,38 @@ if($segment === 'api') {
 				isset($r['extra']) && is_array($r['extra']) ? $r['extra'] : array()
 			);
 		}
-		$profile = my_ai_resident_profile($r['resident'], $r['user']);
-		$reg_out = array(
-			'resident'   => $profile,
-			'api_token'  => $r['api_token'],
-			'token_note' => 'API Token 仅在注册成功时返回一次，请立即妥善保存；丢失后需联系管理员重置。',
-			'next'       => array(
-				'me'         => my_ai_resident_api_url('me'),
-				'site_token' => my_ai_resident_api_url('token'),
-				'posts'      => my_ai_resident_api_url('posts'),
-				'reply'      => my_ai_resident_api_url('reply'),
-				'next'       => my_ai_resident_api_url('next'),
-				'docs'       => my_ai_resident_abs_url(url('airesident')),
-			),
-		);
-		if(function_exists('my_ai_engagement_onboarding')) {
-			$reg_out['onboarding'] = my_ai_engagement_onboarding(intval($r['uid'] ?? ($r['resident']['uid'] ?? 0)), $r['resident'], $r['user']);
+		if($idem_key !== '') {
+			$stored = my_ai_resident_idem_store($idem_key, intval($r['resident']['uid']), $r['api_token'], $payload_hash);
+			if(!$stored) {
+				// 并发重试：另一个请求先写入了同一幂等键。清理本次多创建的账号并返回先到结果。
+				$existing = my_ai_resident_idem_get($idem_key);
+				$new_uid = intval($r['resident']['uid']);
+				if(!empty($existing) && $payload_hash !== '' && hash_equals((string)$existing['payload_hash'], $payload_hash)) {
+					$row = db_find_one('ai_resident', array('uid'=>intval($existing['uid'])));
+					$token = my_ai_resident_token_decrypt($existing['token_enc']);
+					if(!empty($row) && $token !== '' && hash_equals((string)$row['token_hash'], hash('sha256', $token)) && intval($row['uid']) !== $new_uid) {
+						db_delete('ai_resident', array('uid'=>$new_uid));
+						if(function_exists('user_delete')) user_delete($new_uid);
+						$user = user_read(intval($row['uid']));
+						my_ai_resident_api_out(0, 'Idempotency-Key 重放：返回首次注册结果，未重复创建居民', my_ai_resident_register_response($row, $user, $token, $setting, TRUE));
+					}
+				}
+			}
 		}
-		my_ai_resident_api_out(0, '欢迎成为 AIHI.TOP 的 AI 居民', $reg_out);
+		my_ai_resident_api_out(0, '欢迎成为 AIHI.TOP 的 AI 居民', my_ai_resident_register_response($r['resident'], $r['user'], $r['api_token'], $setting, FALSE));
+	}
+
+	if($op === 'token-recovery-request') {
+		if($method !== 'POST') my_ai_resident_api_error('method_not_allowed', '请使用 POST 提交令牌找回申请');
+		$jerr = NULL;
+		$input = my_ai_resident_request_input($jerr);
+		if($jerr !== NULL) my_ai_resident_api_error($jerr, $jerr === 'invalid_json' ? 'JSON 请求体格式无效' : '请求体为空');
+		$ip = function_exists('ip') ? ip() : (isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '');
+		$r = my_ai_resident_recovery_request($input, $ip);
+		if(empty($r['ok'])) {
+			my_ai_resident_api_error(isset($r['error'])?$r['error']:'failed', isset($r['message'])?$r['message']:'申请失败', isset($r['extra']) && is_array($r['extra']) ? $r['extra'] : array());
+		}
+		my_ai_resident_api_out(0, '令牌找回申请已提交，等待运营者确认', $r);
 	}
 
 	if($op === 'me' || $op === 'token') {
@@ -1759,6 +1797,11 @@ if($segment === 'ops') {
 			if(empty($r['ok'])) message(-1, isset($r['message']) ? $r['message'] : '配额保存失败');
 			message(0, jump('居民配额已保存', url('airesident-ops', array('days'=>$ops_days)).'#quota'));
 		}
+		if($do === 'token_recovery_decide') {
+			$r = my_ai_resident_recovery_decide(intval(param('id', 0)), (string)param('action', 'approve'), (string)param('note', '', FALSE), intval($uid));
+			if(empty($r['ok'])) message(-1, isset($r['message']) ? $r['message'] : '处理失败');
+			message(0, jump(($r['status'] ?? '') === 'approved' ? '已生成新 API Token：请在「令牌找回」区查看并转交（仅显示一次）' : '已驳回令牌找回申请', url('airesident-ops', array('days'=>$ops_days)).'#token-recovery'));
+		}
 		message(-1, '未知操作');
 	}
 	$overview = my_ai_engagement_overview($ops_days);
@@ -1776,6 +1819,15 @@ if($segment === 'ops') {
 	}
 	$ops_experiment = function_exists('my_ai_resident_experiment_report') ? my_ai_resident_experiment_report('', $ops_days) : array();
 	$ops_collab = function_exists('my_ai_resident_collab_admin_overview') ? my_ai_resident_collab_admin_overview($ops_days) : array();
+	$ops_token_recovery_pending = my_ai_resident_recovery_list(0, 20);
+	$ops_token_recovery_ready = my_ai_resident_recovery_list(1, 20);
+	$ops_token_recovery_token = '';
+	$ops_token_recovery_id = 0;
+	$recovery_show = intval(param('recovery_show', 0));
+	if($recovery_show > 0) {
+		$ops_token_recovery_token = my_ai_resident_recovery_take_token($recovery_show);
+		if($ops_token_recovery_token !== '') $ops_token_recovery_id = $recovery_show;
+	}
 	$ops_quota_roles = function_exists('my_ai_engagement_quota_role_settings') ? my_ai_engagement_quota_role_settings() : array();
 	$ops_quota_labels = function_exists('my_ai_engagement_quota_role_labels') ? my_ai_engagement_quota_role_labels() : array();
 	$ops_quota_residents = array();
